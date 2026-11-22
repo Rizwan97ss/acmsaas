@@ -1,0 +1,241 @@
+<?php
+
+use App\Enums\TenantStatus;
+use App\Models\Central\PlatformAdmin;
+use App\Models\Central\Tenant;
+use App\Models\School;
+use App\Models\Student;
+use App\Models\User;
+use App\Multitenancy\TenantDatabase;
+use App\Multitenancy\TenantManager;
+use App\Multitenancy\TenantProvisioner;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Tests\Fixtures\RecordTenantCommand;
+use Tests\Fixtures\RecordTenantJob;
+
+const OWNER_PASSWORD = 'Secret-Passw0rd!';
+
+/**
+ * Provision a real tenant (its own SQLite database file) through the same code the
+ * platform console uses.
+ */
+function provisionTenant(string $slug): Tenant
+{
+    return app(TenantProvisioner::class)->create([
+        'name' => ucfirst($slug).' Academy',
+        'slug' => $slug,
+        'owner_name' => ucfirst($slug).' Owner',
+        'owner_email' => "owner@{$slug}.test",
+        'owner_password' => OWNER_PASSWORD,
+    ]);
+}
+
+function hostOf(string $slug): string
+{
+    return "http://{$slug}.acmsaas.test";
+}
+
+/**
+ * Tests share one in-memory session store and auth manager across requests. A real
+ * browser sends each host only its own (host-only) cookies, so start afresh when a
+ * test moves to another host.
+ */
+function newBrowser(): void
+{
+    app()->forgetInstance('session');
+    app()->forgetInstance('session.store');
+    app()->forgetInstance(StartSession::class);
+    app('auth')->forgetGuards();
+    Facade::clearResolvedInstance('session');
+    Facade::clearResolvedInstance('auth');
+}
+
+afterEach(function () {
+    $manager = app(TenantManager::class);
+
+    foreach (Tenant::query()->where('slug', '!=', 'testing')->get() as $tenant) {
+        app(TenantProvisioner::class)->delete($tenant);
+    }
+
+    $manager->end();
+});
+
+test('each tenant gets its own database with the full schema, roles and an owner account', function () {
+    $alpha = provisionTenant('alpha');
+
+    expect($alpha->status)->toBe(TenantStatus::Active)
+        ->and(File::exists(TenantDatabase::sqlitePath($alpha->database)))->toBeTrue()
+        ->and($alpha->domains()->value('domain'))->toBe('alpha.acmsaas.test');
+
+    app(TenantManager::class)->run($alpha, function () {
+        $owner = User::query()->sole();
+
+        expect(Schema::hasTable('students'))->toBeTrue()
+            ->and(Schema::hasTable('online_exams'))->toBeTrue()
+            ->and($owner->email)->toBe('owner@alpha.test')
+            ->and($owner->isSuperAdmin())->toBeTrue()
+            ->and(School::query()->value('name'))->toBe('Alpha Academy');
+    });
+});
+
+test('records created in one tenant never appear in another', function () {
+    $alpha = provisionTenant('alpha');
+    $beta = provisionTenant('beta');
+    $manager = app(TenantManager::class);
+
+    $manager->run($alpha, function () {
+        $school = School::query()->firstOrFail();
+        Student::factory()->count(3)->create(['school_id' => $school->id]);
+    });
+
+    expect($manager->run($alpha, fn () => Student::query()->withoutGlobalScopes()->count()))->toBe(3)
+        ->and($manager->run($beta, fn () => Student::query()->withoutGlobalScopes()->count()))->toBe(0)
+        ->and($manager->run($beta, fn () => User::query()->pluck('email')->all()))->toBe(['owner@beta.test']);
+});
+
+test('an account of one tenant cannot sign in on another', function () {
+    provisionTenant('alpha');
+    provisionTenant('beta');
+
+    $this->post(hostOf('beta').'/login', ['email' => 'owner@alpha.test', 'password' => OWNER_PASSWORD])
+        ->assertSessionHasErrors('email');
+    $this->assertGuest();
+    newBrowser();
+
+    $this->post(hostOf('alpha').'/login', ['email' => 'owner@alpha.test', 'password' => OWNER_PASSWORD])
+        ->assertRedirect();
+    $this->assertAuthenticated();
+});
+
+test('a session that belongs to one tenant is thrown away by another', function () {
+    $alpha = provisionTenant('alpha');
+    provisionTenant('beta');
+
+    $login = $this->post(hostOf('alpha').'/login', ['email' => 'owner@alpha.test', 'password' => OWNER_PASSWORD]);
+    $sessionId = (string) $login->getCookie('acmsaas_alpha_session')?->getValue();
+    expect($sessionId)->not->toBe('')
+        ->and(session()->get('multitenancy.tenant'))->toBe($alpha->id);
+
+    auth()->guard('web')->forgetUser();
+
+    // The same session id presented to beta (as if the session store were shared).
+    $this->withCookie('acmsaas_beta_session', $sessionId)
+        ->get(hostOf('beta').'/dashboard')
+        ->assertRedirect();
+
+    $this->assertGuest();
+});
+
+test('unknown hosts, the platform domain and suspended tenants cannot reach the school app', function () {
+    $alpha = provisionTenant('alpha');
+
+    $this->get(hostOf('nobody').'/login')->assertNotFound();
+    $this->get('http://acmsaas.test/login')->assertOk()->assertInertia(fn ($page) => $page->component('platform/login'));
+    $this->get('http://acmsaas.test/dashboard')->assertNotFound();
+    $this->get('http://acmsaas.test/people/students')->assertNotFound();
+    $this->getJson('http://acmsaas.test/api/v1/students')->assertNotFound();
+
+    $alpha->forceFill(['status' => TenantStatus::Suspended])->save();
+    $this->get(hostOf('alpha').'/login')->assertForbidden();
+});
+
+test('each tenant has its own files', function () {
+    $alpha = provisionTenant('alpha');
+    provisionTenant('beta');
+
+    app(TenantManager::class)->run($alpha, fn () => Storage::disk('public')->put('schools/logos/crest.png', 'alpha-logo'));
+
+    $this->get(hostOf('alpha').'/files/schools/logos/crest.png')->assertOk();
+    newBrowser();
+    $this->get(hostOf('beta').'/files/schools/logos/crest.png')->assertNotFound();
+    newBrowser();
+    $this->get(hostOf('alpha').'/files/..%2F..%2F.env')->assertNotFound();
+});
+
+test('queued jobs run inside the tenant that queued them', function () {
+    config(['queue.default' => 'database']);
+    $alpha = provisionTenant('alpha');
+    $manager = app(TenantManager::class);
+    RecordTenantJob::$seen = null;
+
+    $manager->run($alpha, function (): void {
+        RecordTenantJob::dispatch();
+    });
+    $manager->end();
+
+    $payload = json_decode((string) DB::connection('central')->table('jobs')->where('payload', 'like', '%RecordTenantJob%')->value('payload'), true);
+    expect($payload['tenant_id'])->toBe($alpha->id);
+
+    DB::connection('central')->table('jobs')->where('payload', 'not like', '%RecordTenantJob%')->delete();
+    Artisan::call('queue:work', ['connection' => 'database', '--once' => true, '--stop-when-empty' => true]);
+
+    expect(RecordTenantJob::$seen)->toBe(['tenant' => 'alpha', 'users' => 1])
+        ->and($manager->initialized())->toBeFalse();
+});
+
+test('tenants:run runs a command once in every active tenant', function () {
+    provisionTenant('alpha');
+    $beta = provisionTenant('beta');
+    $beta->forceFill(['status' => TenantStatus::Suspended])->save();
+
+    RecordTenantCommand::$visited = [];
+    app(Kernel::class)->registerCommand(new RecordTenantCommand);
+
+    expect(Artisan::call('tenants:run', ['artisan' => 'test:record-tenant']))->toBe(0)
+        ->and(RecordTenantCommand::$visited)->toBe(['alpha', 'testing'])
+        ->and(app(TenantManager::class)->current()?->slug)->toBe('testing');
+});
+
+test('only platform admins reach the console, which creates and deletes tenants', function () {
+    PlatformAdmin::query()->create(['name' => 'Root', 'email' => 'root@platform.test', 'password' => 'Platform-Passw0rd!']);
+
+    $this->get('http://acmsaas.test/tenants')->assertRedirect('http://acmsaas.test/login');
+    $this->get(hostOf('testing').'/tenants')->assertNotFound();
+
+    $this->post('http://acmsaas.test/login', ['email' => 'root@platform.test', 'password' => 'wrong'])->assertSessionHasErrors('email');
+    $this->post('http://acmsaas.test/login', ['email' => 'root@platform.test', 'password' => 'Platform-Passw0rd!'])
+        ->assertRedirect('http://acmsaas.test/tenants');
+
+    $this->post('http://acmsaas.test/tenants', [
+        'name' => 'Gamma School', 'slug' => 'gamma', 'branches_mode' => 'multi',
+        'owner_name' => 'Gamma Owner', 'owner_email' => 'owner@gamma.test',
+        'owner_password' => OWNER_PASSWORD, 'owner_password_confirmation' => OWNER_PASSWORD,
+    ])->assertSessionHasNoErrors();
+
+    $gamma = Tenant::query()->where('slug', 'gamma')->sole();
+    expect($gamma->isActive())->toBeTrue()->and($gamma->branches_mode)->toBe('multi');
+
+    $this->post("http://acmsaas.test/tenants/{$gamma->id}/suspend")->assertSessionHasNoErrors();
+    expect($gamma->refresh()->status)->toBe(TenantStatus::Suspended);
+
+    $this->delete("http://acmsaas.test/tenants/{$gamma->id}", ['confirm' => 'wrong'])->assertSessionHasErrors('confirm');
+    $this->delete("http://acmsaas.test/tenants/{$gamma->id}", ['confirm' => 'gamma'])->assertRedirect();
+
+    expect(Tenant::query()->where('slug', 'gamma')->exists())->toBeFalse()
+        ->and(File::exists(TenantDatabase::sqlitePath($gamma->database)))->toBeFalse()
+        ->and(DB::connection('central')->table('platform_audit_logs')->where('event', 'tenant.deleted')->exists())->toBeTrue();
+});
+
+test('reserved, duplicate and malformed addresses are refused, and custom domains cannot sit under the platform domain', function () {
+    $admin = PlatformAdmin::query()->create(['name' => 'Root', 'email' => 'root@platform.test', 'password' => 'Platform-Passw0rd!']);
+    $base = ['name' => 'X', 'branches_mode' => 'single', 'owner_name' => 'O', 'owner_email' => 'o@x.test', 'owner_password' => OWNER_PASSWORD, 'owner_password_confirmation' => OWNER_PASSWORD];
+
+    foreach (['admin', 'testing', 'Bad Slug', '1abc', 'a--b', 'x'] as $slug) {
+        $this->actingAs($admin, 'platform')->post('http://acmsaas.test/tenants', [...$base, 'slug' => $slug])->assertSessionHasErrors('slug');
+    }
+
+    $this->actingAs($admin, 'platform')->post('http://acmsaas.test/tenants', [...$base, 'slug' => 'weak', 'owner_password' => 'short', 'owner_password_confirmation' => 'short'])
+        ->assertSessionHasErrors('owner_password');
+
+    $this->actingAs($admin, 'platform')->post("http://acmsaas.test/tenants/{$this->tenant->id}/domains", ['domain' => 'evil.acmsaas.test'])->assertSessionHasErrors('domain');
+    $this->actingAs($admin, 'platform')->post("http://acmsaas.test/tenants/{$this->tenant->id}/domains", ['domain' => 'erp.testing-school.edu'])->assertSessionHasNoErrors();
+    newBrowser();
+    $this->get('http://erp.testing-school.edu/login')->assertOk();
+});
