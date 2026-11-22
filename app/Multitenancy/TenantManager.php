@@ -3,6 +3,7 @@
 namespace App\Multitenancy;
 
 use App\Models\Central\Tenant;
+use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Context;
@@ -243,8 +244,12 @@ class TenantManager
 
     private function resetServices(): void
     {
-        Cache::forgetDriver();
+        Cache::forgetDriver(array_keys((array) config('cache.stores')));
         Storage::forgetDisk(['local', 'public']);
+
+        if ($this->app->resolved(RateLimiter::class)) {
+            $this->app->make(RateLimiter::class)->useCache(Cache::driver(config('cache.limiter')));
+        }
         $this->app->forgetScopedInstances();
     }
 }

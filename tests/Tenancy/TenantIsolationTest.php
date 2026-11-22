@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Fixtures\RecordTenantCommand;
@@ -144,6 +145,30 @@ test('unknown hosts, the platform domain and suspended tenants cannot reach the 
 
     $alpha->forceFill(['status' => TenantStatus::Suspended])->save();
     $this->get(hostOf('alpha').'/login')->assertForbidden();
+});
+
+test('login throttling counts in the console and each tenant separately, in their own databases', function () {
+    config(['cache.limiter' => 'database']);
+    $manager = app(TenantManager::class);
+    $alpha = provisionTenant('alpha');
+
+    // The limiter is built while the app boots, before the host picks a context.
+    app(RateLimiter::class);
+    $manager->end();
+    $manager->useCentralContext();
+    RateLimiter::hit('login|203.0.113.5');
+
+    $alphaAttempts = $manager->run($alpha, function (): int {
+        RateLimiter::hit('login|203.0.113.5');
+        RateLimiter::hit('login|203.0.113.5');
+
+        return RateLimiter::attempts('login|203.0.113.5');
+    });
+
+    expect(RateLimiter::attempts('login|203.0.113.5'))->toBe(1)
+        ->and($alphaAttempts)->toBe(2)
+        ->and(DB::connection('central')->table('cache')->where('key', 'like', '%central_%')->exists())->toBeTrue()
+        ->and($manager->run($alpha, fn (): bool => DB::table('cache')->where('key', 'like', '%t_'.$alpha->id.'_%')->exists()))->toBeTrue();
 });
 
 test('each tenant has its own files', function () {

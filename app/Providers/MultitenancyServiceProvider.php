@@ -4,9 +4,11 @@ namespace App\Providers;
 
 use App\Models\Central\PlatformAdmin;
 use App\Models\Central\Tenant;
+use App\Multitenancy\TenantAwareRateLimiter;
 use App\Multitenancy\TenantManager;
 use App\Multitenancy\TenantResolver;
 use Illuminate\Auth\EloquentUserProvider;
+use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Queue\Events\JobExceptionOccurred;
@@ -29,6 +31,12 @@ class MultitenancyServiceProvider extends ServiceProvider
     {
         $this->app->singleton(TenantManager::class);
         $this->app->singleton(TenantResolver::class);
+        // extend(), not singleton(): the framework's deferred cache provider would replace a
+        // plain binding the first time the limiter is resolved. Named limiters are only
+        // registered after this runs, so nothing is lost by building a fresh one.
+        $this->app->extend(RateLimiter::class, fn (RateLimiter $limiter, Application $app): TenantAwareRateLimiter => new TenantAwareRateLimiter(
+            $app->make('cache')->driver($app->make('config')->get('cache.limiter')),
+        ));
     }
 
     public function boot(): void
