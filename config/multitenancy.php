@@ -12,10 +12,18 @@
 |
 */
 
+// The domain tenants live under: every tenant gets exactly one subdomain of it,
+// {slug}.{base}. Defaults to the first central domain without a leading "www.".
+$centralDomains = array_values(array_filter(array_map(fn (string $host): string => strtolower(trim($host)), explode(',', (string) env('TENANCY_CENTRAL_DOMAIN', 'acmsaas.test')))));
+$baseDomain = strtolower(trim((string) (env('TENANCY_BASE_DOMAIN') ?: preg_replace('/^www\./', '', $centralDomains[0] ?? 'acmsaas.test'))));
+
 return [
 
-    // Hosts that serve the platform console instead of a tenant.
-    'central_domains' => array_values(array_filter(array_map('trim', explode(',', (string) env('TENANCY_CENTRAL_DOMAIN', 'acmsaas.test'))))),
+    // Hosts that serve the platform console instead of a tenant. The base domain and
+    // its "www." always count, e.g. academia-erp.com and www.academia-erp.com.
+    'central_domains' => array_values(array_unique([...$centralDomains, $baseDomain, 'www.'.$baseDomain])),
+
+    'base_domain' => $baseDomain,
 
     // Subdomains that can never be given to a tenant.
     'reserved_subdomains' => ['www', 'admin', 'api', 'app', 'mail', 'smtp', 'ftp', 'central', 'platform', 'static', 'assets', 'cdn', 'status', 'support', 'help', 'docs', 'billing'],

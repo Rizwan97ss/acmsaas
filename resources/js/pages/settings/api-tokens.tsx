@@ -122,10 +122,7 @@ export default function ApiTokens({ tokens, abilities }: Props) {
         e.preventDefault();
         form.transform((data) => ({
             ...data,
-            expires_in_days:
-                data.expires_in_days === ''
-                    ? null
-                    : Number(data.expires_in_days),
+            expires_in_days: Number(data.expires_in_days),
         }));
         form.post(store.url(), {
             preserveScroll: true,
@@ -211,7 +208,6 @@ export default function ApiTokens({ tokens, abilities }: Props) {
                             <option value="30">In 30 days</option>
                             <option value="90">In 90 days</option>
                             <option value="365">In 1 year</option>
-                            <option value="">Never</option>
                         </NativeSelect>
                     </FormField>
 

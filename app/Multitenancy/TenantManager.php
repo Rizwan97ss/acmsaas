@@ -5,9 +5,12 @@ namespace App\Multitenancy;
 use App\Models\Central\Tenant;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Session\Store;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -242,14 +245,59 @@ class TenantManager
         $this->resetServices();
     }
 
+    /**
+     * Drop every service built for the previous tenant. Long-running processes (queue
+     * workers, tenants:run, Octane workers) switch tenants many times, and anything left
+     * behind would read or write the previous tenant's data.
+     */
     private function resetServices(): void
     {
         Cache::forgetDriver(array_keys((array) config('cache.stores')));
+        // The default store is also a container singleton (injected as the Cache contract,
+        // e.g. into SettingsService); it still holds the old tenant's prefix and connection.
+        $this->app->forgetInstance('cache.store');
         Storage::forgetDisk(['local', 'public']);
 
         if ($this->app->resolved(RateLimiter::class)) {
             $this->app->make(RateLimiter::class)->useCache(Cache::driver(config('cache.limiter')));
         }
+
         $this->app->forgetScopedInstances();
+    }
+
+    /**
+     * The session manager, its driver and StartSession remember the config (cookie name,
+     * database) they were built with, and an Octane worker keeps them between requests.
+     * Called once per web request, after the context is chosen and before the session
+     * starts: when the cookie differs (another tenant, or the console), rebuild them from
+     * the current config, and hand the new store to the redirector, which keeps the store
+     * it was created with and is where validation errors and old input are flashed. Never
+     * mid-request, which would drop the request's own session.
+     */
+    public function refreshSessionDriver(): void
+    {
+        if (! $this->app->resolved('session')) {
+            return;
+        }
+
+        $cookie = (string) config('session.cookie');
+        $stale = collect($this->app->make('session')->getDrivers())
+            ->contains(fn (Store $store): bool => $store->getName() !== $cookie);
+
+        if (! $stale) {
+            return;
+        }
+
+        $this->app->forgetInstance('session');
+        $this->app->forgetInstance('session.store');
+        $this->app->forgetInstance(StartSession::class);
+        Facade::clearResolvedInstance('session');
+
+        if ($this->app->resolved('redirect')) {
+            $this->app->make('redirect')->setSession($this->app->make('session.store'));
+        }
+
+        // Session guards hold a store as well, but none exists yet at this point: tenancy is
+        // the first middleware, and Octane forgets guards before every request.
     }
 }

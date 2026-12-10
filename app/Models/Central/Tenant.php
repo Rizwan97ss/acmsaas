@@ -82,12 +82,12 @@ class Tenant extends Model
     }
 
     /**
-     * The address of the tenant's app, e.g. https://greenfield.acmsaas.test.
+     * The address of the tenant's app, e.g. https://greenfield.academia-erp.com.
      */
     public function url(): string
     {
         $primary = $this->getRelationValue('primaryDomain');
-        $domain = $primary instanceof Domain ? $primary->domain : $this->slug.'.'.config('multitenancy.central_domains.0');
+        $domain = $primary instanceof Domain ? $primary->domain : $this->slug.'.'.config('multitenancy.base_domain');
         $scheme = parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'https';
 
         return "{$scheme}://{$domain}";

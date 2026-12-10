@@ -31,6 +31,7 @@ class InitializeTenancyByDomain
 
         if ($this->resolver->isCentral($host)) {
             $this->manager->useCentralContext();
+            $this->manager->refreshSessionDriver();
 
             return $next($request);
         }
@@ -42,6 +43,7 @@ class InitializeTenancyByDomain
         abort_unless($tenant->isActive(), 503, __('This institute is still being set up. Please try again in a few minutes.'));
 
         $this->manager->initialize($tenant);
+        $this->manager->refreshSessionDriver();
 
         return $next($request);
     }

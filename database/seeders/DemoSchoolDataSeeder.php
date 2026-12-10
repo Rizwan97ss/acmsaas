@@ -194,7 +194,10 @@ class DemoSchoolDataSeeder extends Seeder
                 ]);
             }
 
-            $exams->generatePapers($exam);
+            // Published results are locked; on a re-run leave those papers as they are.
+            if (! $exam->isPublished()) {
+                $exams->generatePapers($exam);
+            }
         }
     }
 

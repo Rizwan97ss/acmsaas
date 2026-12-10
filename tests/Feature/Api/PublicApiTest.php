@@ -253,7 +253,7 @@ describe('API tokens settings page', function () {
 
         $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()])
             ->post(route('api-tokens.store'), ['name' => 'Admin', 'abilities' => ['*']])
-            ->assertSessionHasErrors('abilities.0');
+            ->assertSessionHasErrors(['abilities.0', 'expires_in_days']);
     });
 
     test('users can revoke their own tokens but not someone else\'s', function () {

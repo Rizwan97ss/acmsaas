@@ -53,7 +53,7 @@ class MultitenancyServiceProvider extends ServiceProvider
 
         // Every queued job records the tenant it was queued in.
         Queue::createPayloadUsing(function (): array {
-            $tenant = $this->app->make(TenantManager::class)->current();
+            $tenant = app(TenantManager::class)->current();
 
             return $tenant === null ? [] : ['tenant_id' => $tenant->id];
         });
@@ -64,7 +64,7 @@ class MultitenancyServiceProvider extends ServiceProvider
                 return;
             }
 
-            $manager = $this->app->make(TenantManager::class);
+            $manager = app(TenantManager::class);
             $tenantId = $event->job->payload()['tenant_id'] ?? null;
 
             if (! is_string($tenantId)) {
@@ -85,7 +85,7 @@ class MultitenancyServiceProvider extends ServiceProvider
         // Leave the tenant after each job so nothing carries over to the next one.
         Event::listen([JobProcessed::class, JobFailed::class, JobExceptionOccurred::class], function (JobProcessed|JobFailed|JobExceptionOccurred $event): void {
             if ($event->connectionName !== 'sync') {
-                $this->app->make(TenantManager::class)->end();
+                app(TenantManager::class)->end();
             }
         });
     }

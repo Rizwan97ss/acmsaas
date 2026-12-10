@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use LogicException;
 
 /**
  * @property int $id
@@ -28,6 +29,16 @@ class AuditLog extends Model
     use BelongsToSchool;
 
     public const UPDATED_AT = null;
+
+    /**
+     * The audit trail is append-only: an entry can never be edited or deleted
+     * through the application.
+     */
+    protected static function booted(): void
+    {
+        static::updating(fn (): never => throw new LogicException('Audit log entries cannot be changed.'));
+        static::deleting(fn (): never => throw new LogicException('Audit log entries cannot be deleted.'));
+    }
 
     /**
      * @return array<string, string>

@@ -188,3 +188,39 @@ test('an unexpected appearance cookie is never written into the page', function 
         ->assertOk()
         ->assertDontSee('alert(1)', false);
 });
+
+test('the forgot-password form gives the same answer for unknown and known addresses', function () {
+    Notification::fake();
+    $user = User::factory()->create(['email' => 'known@example.com']);
+
+    $known = $this->from(route('password.request'))->post(route('password.email'), ['email' => 'known@example.com']);
+    $unknown = $this->from(route('password.request'))->post(route('password.email'), ['email' => 'nobody@example.com']);
+    // A second request for the known address is throttled by the broker, which must not show either.
+    $throttled = $this->from(route('password.request'))->post(route('password.email'), ['email' => 'known@example.com']);
+
+    foreach ([$known, $unknown, $throttled] as $response) {
+        $response->assertRedirect(route('password.request'))->assertSessionHasNoErrors()
+            ->assertSessionHas('status', __('If an account uses that email address, a password reset link has been sent to it.'));
+    }
+
+    Notification::assertSentToTimes($user, ResetPassword::class, 1);
+});
+
+test('audit log entries cannot be edited or deleted through the application', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->post(route('logout'));
+    $entry = AuditLog::query()->withoutGlobalScopes()->latest('id')->firstOrFail();
+
+    expect(fn () => $entry->update(['event' => 'tampered']))->toThrow(LogicException::class)
+        ->and(fn () => $entry->delete())->toThrow(LogicException::class)
+        ->and(AuditLog::query()->withoutGlobalScopes()->whereKey($entry->id)->value('event'))->not->toBe('tampered');
+});
+
+test('API tokens always expire and other sites cannot call the API from a browser', function () {
+    expect(config('sanctum.expiration'))->toBeInt()->toBeGreaterThan(0)
+        ->and(config('cors.allowed_origins'))->toBe([])
+        ->and(config('cors.supports_credentials'))->toBeFalse();
+
+    $this->call('OPTIONS', '/api/v1/me', server: ['HTTP_ORIGIN' => 'https://evil.example', 'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET'])
+        ->assertHeaderMissing('Access-Control-Allow-Origin');
+});

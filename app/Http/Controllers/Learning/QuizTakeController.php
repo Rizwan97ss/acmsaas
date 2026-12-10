@@ -42,7 +42,11 @@ class QuizTakeController extends LearningController
             : $quiz->questions;
 
         $reviewAnswers = $reviewed !== null && $quiz->show_results ? QuizAnswer::query()->where('quiz_attempt_id', $reviewed->id)->get()->keyBy('quiz_question_id') : collect();
-        $showKey = $reviewed !== null && $quiz->show_results && $reviewed->status === QuizAttemptStatus::Graded;
+        // The answer key is revealed only once the learner can no longer use it: nothing is in
+        // progress and no further attempt can be started (attempts used up or the quiz closed).
+        $canAttemptAgain = $quiz->isOpen() && $attempts->count() < $quiz->max_attempts;
+        $showKey = $reviewed !== null && $current === null && ! $canAttemptAgain
+            && $quiz->show_results && $reviewed->status === QuizAttemptStatus::Graded;
 
         return Inertia::render('learn/quiz', [
             'quiz' => [

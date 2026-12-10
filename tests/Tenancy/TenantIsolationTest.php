@@ -1,7 +1,7 @@
 <?php
 
+use App\Enums\SettingScope;
 use App\Enums\TenantStatus;
-use App\Models\Central\PlatformAdmin;
 use App\Models\Central\Tenant;
 use App\Models\School;
 use App\Models\Student;
@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Multitenancy\TenantDatabase;
 use App\Multitenancy\TenantManager;
 use App\Multitenancy\TenantProvisioner;
+use App\Services\Settings\SettingsService;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Artisan;
@@ -116,6 +118,11 @@ test('an account of one tenant cannot sign in on another', function () {
 });
 
 test('a session that belongs to one tenant is thrown away by another', function () {
+    // One session store shared by every tenant (as a single Redis server would be).
+    $files = storage_path('framework/testing/shared-sessions-'.getmypid());
+    File::ensureDirectoryExists($files);
+    config(['session.driver' => 'file', 'session.files' => $files]);
+
     $alpha = provisionTenant('alpha');
     provisionTenant('beta');
 
@@ -124,7 +131,8 @@ test('a session that belongs to one tenant is thrown away by another', function 
     expect($sessionId)->not->toBe('')
         ->and(session()->get('multitenancy.tenant'))->toBe($alpha->id);
 
-    auth()->guard('web')->forgetUser();
+    // A new request starts with no guards (as in production, and Octane forgets them).
+    app('auth')->forgetGuards();
 
     // The same session id presented to beta (as if the session store were shared).
     $this->withCookie('acmsaas_beta_session', $sessionId)
@@ -132,6 +140,75 @@ test('a session that belongs to one tenant is thrown away by another', function 
         ->assertRedirect();
 
     $this->assertGuest();
+    // Beta found alpha's session in the shared store and invalidated it.
+    expect(File::exists("{$files}/{$sessionId}"))->toBeFalse();
+    File::deleteDirectory($files);
+});
+
+test('an API token issued by one tenant is refused by another, even where token ids collide', function () {
+    $alpha = provisionTenant('alpha');
+    $beta = provisionTenant('beta');
+    $manager = app(TenantManager::class);
+
+    $alphaToken = $manager->run($alpha, fn () => User::query()->sole()->createToken('sync', ['*'], now()->addDay()));
+    $betaToken = $manager->run($beta, fn () => User::query()->sole()->createToken('sync', ['*'], now()->addDay()));
+    expect($alphaToken->accessToken->id)->toBe($betaToken->accessToken->id);
+
+    $this->getJson(hostOf('alpha').'/api/v1/me', ['Authorization' => 'Bearer '.$alphaToken->plainTextToken])
+        ->assertOk()->assertJsonPath('data.email', 'owner@alpha.test');
+    app('auth')->forgetGuards();
+
+    $this->getJson(hostOf('beta').'/api/v1/me', ['Authorization' => 'Bearer '.$alphaToken->plainTextToken])->assertUnauthorized();
+});
+
+test('tenant accounts cannot use the platform console and platform admins cannot use a tenant', function () {
+    provisionTenant('alpha');
+    [$admin] = platformAdminWithTwoFactor();
+
+    $this->post('http://acmsaas.test/login', ['email' => 'owner@alpha.test', 'password' => OWNER_PASSWORD])->assertSessionHasErrors('email');
+    $this->assertGuest('platform');
+    newBrowser();
+
+    $this->post(hostOf('alpha').'/login', ['email' => $admin->email, 'password' => 'Platform-Passw0rd!'])->assertRedirect();
+    $this->assertGuest();
+    newBrowser();
+
+    $this->actingAs($admin, 'platform')->get(hostOf('alpha').'/dashboard')->assertRedirect(hostOf('alpha').'/login');
+});
+
+test('the console answers on the base domain and its www, and tenants live exactly one level below it', function () {
+    $alpha = provisionTenant('alpha');
+
+    expect($alpha->domains()->value('domain'))->toBe('alpha.acmsaas.test')
+        ->and($alpha->url())->toEndWith('://alpha.acmsaas.test');
+
+    $this->get('http://www.acmsaas.test/login')->assertOk()->assertInertia(fn ($page) => $page->component('platform/login'));
+    newBrowser();
+
+    // Nothing below a tenant's subdomain is a tenant, and "www" can never be one.
+    $this->get('http://portal.alpha.acmsaas.test/login')->assertNotFound();
+    $this->get('http://www.alpha.acmsaas.test/login')->assertNotFound();
+    [$admin] = platformAdminWithTwoFactor();
+    $this->actingAs($admin, 'platform')->post('http://acmsaas.test/tenants', [
+        'name' => 'WWW', 'slug' => 'www', 'branches_mode' => 'single', 'owner_name' => 'X', 'owner_email' => 'x@www.test',
+        'owner_password' => OWNER_PASSWORD, 'owner_password_confirmation' => OWNER_PASSWORD,
+    ])->assertRedirect();
+    expect(Tenant::query()->where('slug', 'www')->exists())->toBeFalse();
+});
+
+test('a custom domain can never sit inside, or above, another tenant\'s domain', function () {
+    $alpha = provisionTenant('alpha');
+    $beta = provisionTenant('beta');
+    [$admin] = platformAdminWithTwoFactor();
+
+    $this->actingAs($admin, 'platform')->post("http://acmsaas.test/tenants/{$alpha->id}/domains", ['domain' => 'alnoor.edu'])->assertSessionHasNoErrors();
+
+    $this->actingAs($admin, 'platform')->post("http://acmsaas.test/tenants/{$beta->id}/domains", ['domain' => 'portal.alnoor.edu'])->assertSessionHasErrors('domain');
+    $this->actingAs($admin, 'platform')->post("http://acmsaas.test/tenants/{$beta->id}/domains", ['domain' => 'x.alpha.acmsaas.test'])->assertSessionHasErrors('domain');
+    $this->actingAs($admin, 'platform')->post("http://acmsaas.test/tenants/{$alpha->id}/domains", ['domain' => 'portal.alnoor.edu'])->assertSessionHasNoErrors();
+    $this->actingAs($admin, 'platform')->post("http://acmsaas.test/tenants/{$beta->id}/domains", ['domain' => 'beta-school.org'])->assertSessionHasNoErrors();
+
+    expect($beta->domains()->pluck('domain')->sort()->values()->all())->toBe(['beta-school.org', 'beta.acmsaas.test']);
 });
 
 test('unknown hosts, the platform domain and suspended tenants cannot reach the school app', function () {
@@ -219,13 +296,15 @@ test('tenants:run runs a command once in every active tenant', function () {
 });
 
 test('only platform admins reach the console, which creates and deletes tenants', function () {
-    PlatformAdmin::query()->create(['name' => 'Root', 'email' => 'root@platform.test', 'password' => 'Platform-Passw0rd!']);
+    [, $secret] = platformAdminWithTwoFactor();
 
     $this->get('http://acmsaas.test/tenants')->assertRedirect('http://acmsaas.test/login');
     $this->get(hostOf('testing').'/tenants')->assertNotFound();
 
     $this->post('http://acmsaas.test/login', ['email' => 'root@platform.test', 'password' => 'wrong'])->assertSessionHasErrors('email');
     $this->post('http://acmsaas.test/login', ['email' => 'root@platform.test', 'password' => 'Platform-Passw0rd!'])
+        ->assertRedirect('http://acmsaas.test/two-factor-challenge');
+    $this->post('http://acmsaas.test/two-factor-challenge', ['code' => totp($secret)])
         ->assertRedirect('http://acmsaas.test/tenants');
 
     $this->post('http://acmsaas.test/tenants', [
@@ -241,7 +320,7 @@ test('only platform admins reach the console, which creates and deletes tenants'
     expect($gamma->refresh()->status)->toBe(TenantStatus::Suspended);
 
     $this->delete("http://acmsaas.test/tenants/{$gamma->id}", ['confirm' => 'wrong'])->assertSessionHasErrors('confirm');
-    $this->delete("http://acmsaas.test/tenants/{$gamma->id}", ['confirm' => 'gamma'])->assertRedirect();
+    $this->delete("http://acmsaas.test/tenants/{$gamma->id}", ['confirm' => 'gamma', 'password' => 'Platform-Passw0rd!'])->assertRedirect();
 
     expect(Tenant::query()->where('slug', 'gamma')->exists())->toBeFalse()
         ->and(File::exists(TenantDatabase::sqlitePath($gamma->database)))->toBeFalse()
@@ -249,7 +328,7 @@ test('only platform admins reach the console, which creates and deletes tenants'
 });
 
 test('reserved, duplicate and malformed addresses are refused, and custom domains cannot sit under the platform domain', function () {
-    $admin = PlatformAdmin::query()->create(['name' => 'Root', 'email' => 'root@platform.test', 'password' => 'Platform-Passw0rd!']);
+    [$admin] = platformAdminWithTwoFactor();
     $base = ['name' => 'X', 'branches_mode' => 'single', 'owner_name' => 'O', 'owner_email' => 'o@x.test', 'owner_password' => OWNER_PASSWORD, 'owner_password_confirmation' => OWNER_PASSWORD];
 
     foreach (['admin', 'testing', 'Bad Slug', '1abc', 'a--b', 'x'] as $slug) {
@@ -263,4 +342,35 @@ test('reserved, duplicate and malformed addresses are refused, and custom domain
     $this->actingAs($admin, 'platform')->post("http://acmsaas.test/tenants/{$this->tenant->id}/domains", ['domain' => 'erp.testing-school.edu'])->assertSessionHasNoErrors();
     newBrowser();
     $this->get('http://erp.testing-school.edu/login')->assertOk();
+});
+
+test('cached settings never leak between tenants in one long-running process', function () {
+    // Queue workers, tenants:run and Octane workers resolve services once and then switch
+    // tenants many times. Each tenant has school #1 and global settings, so cache keys repeat.
+    $alpha = provisionTenant('alpha');
+    $beta = provisionTenant('beta');
+    $manager = app(TenantManager::class);
+
+    $manager->run($alpha, function (): void {
+        app(SettingsService::class)->put(SettingScope::Global, 0, ['branding.app_name' => 'Alpha Portal']);
+        app(CacheRepository::class)->put('probe', 'alpha');
+        expect(app(SettingsService::class)->get('branding.app_name'))->toBe('Alpha Portal');
+    });
+
+    $manager->run($beta, function (): void {
+        expect(app(CacheRepository::class)->get('probe'))->toBeNull()
+            ->and(app(SettingsService::class)->get('branding.app_name'))->not->toBe('Alpha Portal');
+    });
+});
+
+test('each request gets the session of its own host, as a long-running Octane worker needs', function () {
+    provisionTenant('alpha');
+
+    // The previous request on this worker was the platform console…
+    $this->get('http://acmsaas.test/login')->assertCookie('acmsaas_platform_session');
+
+    // …the next one is a school sign-in: its own session cookie, never the console's.
+    $this->post(hostOf('alpha').'/login', ['email' => 'owner@alpha.test', 'password' => OWNER_PASSWORD])
+        ->assertCookie('acmsaas_alpha_session')
+        ->assertCookieMissing('acmsaas_platform_session');
 });

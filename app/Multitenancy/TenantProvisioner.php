@@ -35,7 +35,7 @@ class TenantProvisioner
     public function create(array $data): Tenant
     {
         $slug = Str::lower($data['slug']);
-        $central = (string) config('multitenancy.central_domains.0');
+        $central = (string) config('multitenancy.base_domain');
 
         $tenant = Tenant::query()->create([
             'name' => $data['name'],

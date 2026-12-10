@@ -12,10 +12,12 @@ use App\Services\People\PortalScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class PaymentController extends Controller
 {
@@ -95,17 +97,37 @@ class PaymentController extends Controller
             'paid_on' => ['required', 'date', 'before_or_equal:today'],
             'reference' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:255'],
+            'idempotency_key' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9-]+$/'],
         ]);
 
-        $payment = $this->billing->recordPayment(
-            $request->user(),
-            $invoice,
-            Money::toCents($validated['amount']),
-            PaymentMethod::from($validated['method']),
-            CarbonImmutable::parse($validated['paid_on']),
-            $validated['reference'] ?? null,
-            $validated['notes'] ?? null,
-        );
+        // A repeated submission of the same form (double click, network retry) is
+        // recognised by its key and does not record a second payment.
+        $key = isset($validated['idempotency_key']) ? 'payment-request:'.$invoice->id.':'.$validated['idempotency_key'] : null;
+
+        if ($key !== null && ! Cache::add($key, true, now()->addDay())) {
+            Inertia::flash('toast', ['type' => 'info', 'message' => __('This payment was already recorded.')]);
+
+            return to_route('finance.invoices.show', $invoice);
+        }
+
+        try {
+            $payment = $this->billing->recordPayment(
+                $request->user(),
+                $invoice,
+                Money::toCents($validated['amount']),
+                PaymentMethod::from($validated['method']),
+                CarbonImmutable::parse($validated['paid_on']),
+                $validated['reference'] ?? null,
+                $validated['notes'] ?? null,
+            );
+        } catch (Throwable $exception) {
+            // Nothing was recorded, so the same form may be corrected and sent again.
+            if ($key !== null) {
+                Cache::forget($key);
+            }
+
+            throw $exception;
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Payment recorded — receipt :no.', ['no' => $payment->receipt_no])]);
 

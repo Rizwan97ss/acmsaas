@@ -41,14 +41,13 @@ class ApiTokenController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'abilities' => ['required', 'array', 'min:1'],
             'abilities.*' => ['string', 'distinct', Rule::in(ApiAbility::values())],
-            'expires_in_days' => ['nullable', 'integer', Rule::in([30, 90, 365])],
+            'expires_in_days' => ['required', 'integer', Rule::in([30, 90, 365])],
         ]);
 
-        $expiresInDays = $validated['expires_in_days'] ?? null;
         $token = $request->user()->createToken(
             $validated['name'],
             array_values($validated['abilities']),
-            $expiresInDays === null ? null : now()->addDays($expiresInDays),
+            now()->addDays((int) $validated['expires_in_days']),
         );
 
         $this->audit->log('api.token_issued', $token->accessToken, [], ['name' => $validated['name'], 'abilities' => $validated['abilities']]);

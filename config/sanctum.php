@@ -50,7 +50,9 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Upper bound for every API token, including ones issued before expiry was
+    // required (minutes; default one year).
+    'expiration' => (int) env('SANCTUM_TOKEN_EXPIRATION', 525600),
 
     /*
     |--------------------------------------------------------------------------

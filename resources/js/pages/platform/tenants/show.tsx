@@ -77,7 +77,7 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
         notes: tenant.notes ?? '',
     });
     const domain = useForm({ domain: '' });
-    const removal = useForm({ confirm: '' });
+    const removal = useForm({ confirm: '', password: '' });
 
     const saveDetails = (event: FormEvent): void => {
         event.preventDefault();
@@ -397,6 +397,21 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                             autoComplete="off"
                         />
                     </FormField>
+                    <FormField
+                        id="delete-password"
+                        label="Your password"
+                        error={removal.errors.password}
+                    >
+                        <Input
+                            id="delete-password"
+                            type="password"
+                            value={removal.data.password}
+                            onChange={(event) =>
+                                removal.setData('password', event.target.value)
+                            }
+                            autoComplete="current-password"
+                        />
+                    </FormField>
                     <DialogFooter>
                         <Button
                             variant="ghost"
@@ -408,10 +423,13 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                             variant="destructive"
                             disabled={
                                 removal.data.confirm !== tenant.slug ||
+                                removal.data.password === '' ||
                                 removal.processing
                             }
                             onClick={() =>
-                                removal.delete(destroy.url(tenant.id))
+                                removal.delete(destroy.url(tenant.id), {
+                                    onFinish: () => removal.reset('password'),
+                                })
                             }
                         >
                             {removal.processing && <Spinner />} Delete for good

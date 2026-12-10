@@ -1,8 +1,9 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Building2, LogOut, ShieldCheck } from 'lucide-react';
+import { Building2, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { logout } from '@/routes/central';
+import { show as security } from '@/routes/central/security';
 import { index as tenants } from '@/routes/central/tenants';
 
 export type PlatformProps = {
@@ -48,6 +49,12 @@ export default function PlatformLayout({
                         >
                             <Building2 className="size-4" aria-hidden />{' '}
                             Institutes
+                        </Link>
+                        <Link
+                            href={security()}
+                            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+                        >
+                            <KeyRound className="size-4" aria-hidden /> Security
                         </Link>
                     </nav>
                     {platform.admin && (

@@ -415,6 +415,41 @@ test('answers handed in after the time limit score nothing', function () {
     expect((float) $attempt->refresh()->score)->toBe(0.0)->and($attempt->status)->toBe(QuizAttemptStatus::Graded);
 });
 
+test('the answer key stays hidden while the learner can still retake the quiz', function () {
+    $setup = learningSchool();
+    $quiz = Quiz::query()->create([
+        'school_id' => $setup['school']->id, 'academic_year_id' => $setup['year']->id, 'school_class_id' => $setup['class']->id,
+        'subject_id' => $setup['subject']->id, 'type' => 'quiz', 'title' => 'Retake', 'show_results' => true,
+        'max_attempts' => 2, 'status' => PublishStatus::Published, 'created_by' => $setup['teacher']->id,
+    ]);
+    $question = $quiz->questions()->create(['school_id' => $quiz->school_id, 'type' => 'true_false', 'prompt' => 'Sky is blue', 'marks' => 1, 'answer_key' => ['true'], 'explanation' => 'Rayleigh', 'position' => 1]);
+
+    $attemptOnce = function () use ($setup, $quiz, $question): void {
+        $this->actingAs($setup['studentUser'])->post(route('learn.quizzes.start', $quiz))->assertRedirect();
+        $attempt = QuizAttempt::query()->where('status', QuizAttemptStatus::InProgress)->sole();
+        $this->actingAs($setup['studentUser'])->post(route('learn.quizzes.submit', [$quiz, $attempt]), ['answers' => [$question->id => 'false']])->assertRedirect();
+    };
+
+    $attemptOnce();
+    expect(QuizAttempt::query()->sole()->status)->toBe(QuizAttemptStatus::Graded);
+
+    // A second attempt is still allowed, so the key must not be sent.
+    $this->actingAs($setup['studentUser'])->get(route('learn.quizzes.show', $quiz))
+        ->assertInertia(fn (Assert $page) => $page->where('questions.0.answer_key', null)->where('questions.0.explanation', null));
+
+    // Nor while the retake is in progress.
+    $this->actingAs($setup['studentUser'])->post(route('learn.quizzes.start', $quiz))->assertRedirect();
+    $this->actingAs($setup['studentUser'])->get(route('learn.quizzes.show', $quiz))
+        ->assertInertia(fn (Assert $page) => $page->where('questions.0.answer_key', null)->where('questions.0.explanation', null));
+
+    $current = QuizAttempt::query()->where('status', QuizAttemptStatus::InProgress)->sole();
+    $this->actingAs($setup['studentUser'])->post(route('learn.quizzes.submit', [$quiz, $current]), ['answers' => [$question->id => 'true']])->assertRedirect();
+
+    // Attempts used up: the key may now be reviewed.
+    $this->actingAs($setup['studentUser'])->get(route('learn.quizzes.show', $quiz))
+        ->assertInertia(fn (Assert $page) => $page->where('questions.0.answer_key', ['true'])->where('questions.0.explanation', 'Rayleigh'));
+});
+
 /* ----------------------------------------------------------- assignments */
 
 test('assignments can carry files, target chosen students and take file hand-ins', function () {

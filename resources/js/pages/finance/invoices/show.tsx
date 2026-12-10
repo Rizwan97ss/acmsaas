@@ -72,6 +72,12 @@ function PaymentDialog({
         paid_on: new Date().toISOString().slice(0, 10),
         reference: '',
         notes: '',
+        // One key per open dialog: a double click or a resent request records the
+        // payment only once.
+        idempotency_key:
+            typeof crypto !== 'undefined' && 'randomUUID' in crypto
+                ? crypto.randomUUID()
+                : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     });
 
     const submit = (event: FormEvent): void => {

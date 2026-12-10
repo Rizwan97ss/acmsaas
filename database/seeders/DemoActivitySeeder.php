@@ -165,6 +165,7 @@ class DemoActivitySeeder extends Seeder
         $this->step('Library loans', fn () => $this->library());
         $this->step('Courses, live classes and quizzes', fn () => $this->learning());
         $this->step('Website enquiries and webhook', fn () => $this->administration());
+        $this->call(DemoExtrasSeeder::class);
 
         app(PermissionResolver::class)->flush();
     }

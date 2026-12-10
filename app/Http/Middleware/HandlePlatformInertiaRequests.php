@@ -31,7 +31,7 @@ class HandlePlatformInertiaRequests extends Middleware
             'name' => config('app.name'),
             'platform' => [
                 'admin' => $admin instanceof PlatformAdmin ? ['id' => $admin->id, 'name' => $admin->name, 'email' => $admin->email] : null,
-                'centralDomain' => config('multitenancy.central_domains.0'),
+                'centralDomain' => config('multitenancy.base_domain'),
             ],
         ];
     }

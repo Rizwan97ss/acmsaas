@@ -70,7 +70,7 @@ class TenantController extends Controller
     public function create(): Response
     {
         return Inertia::render('platform/tenants/create', [
-            'centralDomain' => config('multitenancy.central_domains.0'),
+            'centralDomain' => config('multitenancy.base_domain'),
             'reserved' => config('multitenancy.reserved_subdomains'),
         ]);
     }
@@ -125,7 +125,7 @@ class TenantController extends Controller
                 ])->values(),
             ],
             'stats' => $stats,
-            'centralDomain' => config('multitenancy.central_domains.0'),
+            'centralDomain' => config('multitenancy.base_domain'),
             'audit' => PlatformAuditLog::query()->with('admin:id,name')->where('tenant_id', $tenant->id)->latest('id')->limit(15)->get()
                 ->map(fn (PlatformAuditLog $log): array => [
                     'id' => $log->id,
@@ -186,7 +186,12 @@ class TenantController extends Controller
      */
     public function destroy(Request $request, Tenant $tenant): RedirectResponse
     {
-        $request->validate(['confirm' => ['required', 'string', 'in:'.$tenant->slug]], [
+        // Deleting drops the tenant's whole database, so the admin re-enters their
+        // password as well as typing the address.
+        $request->validate([
+            'confirm' => ['required', 'string', 'in:'.$tenant->slug],
+            'password' => ['required', 'string', 'current_password:platform'],
+        ], [
             'confirm.in' => __('Type :slug to confirm.', ['slug' => $tenant->slug]),
         ]);
 

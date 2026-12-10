@@ -37,18 +37,18 @@ A versioned public API (`/api/v1`, for mobile apps and third-party integrations)
 
 ## 2. Implemented foundation (phase 1)
 
-| Area                 | What exists                                                                                                                                                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Authentication       | Fortify login, password reset, email verification, TOTP 2FA with recovery codes, passkeys. Public registration is off: administrators create accounts. Login and 2FA use Fortify's limiters; `ThrottleAuthEndpoints` limits forgot-password, reset-password, confirm-password (and registration, if re-enabled) to 5/min per account and 20/min per IP. Deactivated accounts are rejected at login. |
+| Area                 | What exists                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authentication       | Fortify login, password reset, email verification, TOTP 2FA with recovery codes, passkeys. Public registration is off: administrators create accounts. Login and 2FA use Fortify's limiters; `ThrottleAuthEndpoints` limits forgot-password, reset-password, confirm-password (and registration, if re-enabled) to 5/min per account and 20/min per IP. Deactivated accounts are rejected at login.                                                                                                                                                                                                                                |
 | Account security     | Mandatory-2FA policy, idle-session timeout, sign-out when the account or its school is deactivated or deleted, a settings-driven password policy (production enforces a minimum of 12 characters with mixed case, numbers, symbols and a breached-password check). `SessionTerminator` ends other database sessions, rotates the remember token and revokes API tokens when a password is changed or reset, when an admin sets a password or deactivates an account, and when an admin turns off a user's 2FA (`DELETE /admin/users/{user}/two-factor`, `users.edit`, never your own account, audited as `user.two_factor_reset`). |
-| Browser hardening    | `AddSecurityHeaders` (global): `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP, and HSTS over HTTPS. `AddContentSecurityPolicy` (web): nonce-based `script-src` (shared with Vite and the inline theme script), `object-src 'none'`, `frame-ancestors 'self'`, `form-action 'self'`. Configured in `config/security.php`: `CSP_ENABLED` (off when `APP_ENV=local` and while the Vite dev server runs), `CSP_REPORT_ONLY`, `CSP_IMG_SOURCES`. The unencrypted `appearance` cookie is whitelisted before it reaches the page. |
-| Multi-school tenancy | `schools` with one level of branches; users are school-bound or platform-level; platform users switch the active school context.                                                                                                                                   |
-| RBAC (custom)        | Permission registry, system and school roles, role inheritance, per-user cached resolution, gate integration, privilege-escalation guards.                                                                                                                         |
-| Settings             | Registry-driven settings resolved user → school → global → default, with generic UI and validation.                                                                                                                                                                |
-| Audit log            | Model changes, role and permission changes, settings changes and authentication events, with sensitive values masked. Every entry is also written via `Log::channel('audit')` to `storage/logs/audit-YYYY-MM-DD.log` (kept `LOG_AUDIT_DAYS`, default 90). Every controller action (web and API) is logged by the `LogActivity` middleware via `Log::channel('activity')` to `storage/logs/activity-YYYY-MM-DD.log` (user, action, record IDs, submitted field names but never values, status, duration; kept `LOG_ACTIVITY_DAYS`, default 30). Operational failures (webhooks, analytics) go to the default log channel. |
-| Field encryption     | Laravel `encrypted` cast plus HMAC blind indexes for exact-match search (`users.phone`).                                                                                                                                                                           |
-| Dashboard            | Permission-aware widget registry with deferred loading.                                                                                                                                                                                                            |
-| Admin UI             | Users (incl. 2FA reset), roles (permission matrix), schools (logo upload), settings, audit log, activity log viewer (`ActivityLogReader`), personal preferences, and a role-aware Help & guide page (`/help`) with a setup checklist.                                                                                                                                                                |
+| Browser hardening    | `AddSecurityHeaders` (global): `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP, and HSTS over HTTPS. `AddContentSecurityPolicy` (web): nonce-based `script-src` (shared with Vite and the inline theme script), `object-src 'none'`, `frame-ancestors 'self'`, `form-action 'self'`. Configured in `config/security.php`: `CSP_ENABLED` (off when `APP_ENV=local` and while the Vite dev server runs), `CSP_REPORT_ONLY`, `CSP_IMG_SOURCES`. The unencrypted `appearance` cookie is whitelisted before it reaches the page.                                                                            |
+| Multi-school tenancy | `schools` with one level of branches; users are school-bound or platform-level; platform users switch the active school context.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| RBAC (custom)        | Permission registry, system and school roles, role inheritance, per-user cached resolution, gate integration, privilege-escalation guards.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Settings             | Registry-driven settings resolved user → school → global → default, with generic UI and validation.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Audit log            | Model changes, role and permission changes, settings changes and authentication events, with sensitive values masked. Every entry is also written via `Log::channel('audit')` to `storage/logs/audit-YYYY-MM-DD.log` (kept `LOG_AUDIT_DAYS`, default 90). Every controller action (web and API) is logged by the `LogActivity` middleware via `Log::channel('activity')` to `storage/logs/activity-YYYY-MM-DD.log` (user, action, record IDs, submitted field names but never values, status, duration; kept `LOG_ACTIVITY_DAYS`, default 30). Operational failures (webhooks, analytics) go to the default log channel.           |
+| Field encryption     | Laravel `encrypted` cast plus HMAC blind indexes for exact-match search (`users.phone`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Dashboard            | Permission-aware widget registry with deferred loading.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Admin UI             | Users (incl. 2FA reset), roles (permission matrix), schools (logo upload), settings, audit log, activity log viewer (`ActivityLogReader`), personal preferences, and a role-aware Help & guide page (`/help`) with a setup checklist.                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ## 3. Code organisation
 
@@ -253,6 +253,23 @@ Demo accounts (all with the password `password`, local only): `admin@example.com
 
 Run `php artisan rbac:sync` on every deploy, after migrations.
 
+### Running with Octane
+
+The app runs under [Laravel Octane](https://laravel.com/docs/octane) with the FrankenPHP server (binary in the project root, git-ignored; `php artisan octane:install --server=frankenphp` downloads it on a new machine).
+
+```bash
+php artisan octane:start                 # http://127.0.0.1:8000
+php artisan octane:start --watch         # reload on code changes (needs `npm i -D chokidar`)
+php artisan octane:reload                # after every deploy, so workers pick up new code
+```
+
+A worker keeps the application in memory between requests, so request state must never live longer than one request:
+
+- Bind per-request services as `scoped` (CurrentSchool, Tenancy, PermissionResolver are), never `singleton`, and keep no request data in static properties.
+- Class-based event listeners are built from the worker's base application: resolve `Request`, `AuditLogger` and other request-bound services with `app()` inside the handler, never through the constructor (see `RecordAuthenticationActivity`).
+- In service providers, resolve services inside callbacks with `app()`, not `$this->app` (the base application).
+- Tenancy: `InitializeTenancyByDomain` re-enters the tenant on every request and rebuilds the session manager when the cookie differs (`TenantManager::refreshSessionDriver`); every tenant switch also drops the cached default cache store. `config/octane.php` flushes `TenantManager`/`TenantResolver` from the base application after each request and disconnects from databases, so no tenant's connection stays open in a worker.
+
 ## 11. Adding a module (checklist)
 
 1. Declare the module and its actions in `config/rbac.php`, add defaults for the system roles, and run `rbac:sync`.
@@ -265,16 +282,16 @@ Run `php artisan rbac:sync` on every deploy, after migrations.
 
 ## 12. Roadmap
 
-| Phase | Modules                                                                                                                   |
-| ----- | ------------------------------------------------------------------------------------------------------------------------- |
-| 1 ✅  | Auth, RBAC, tenancy, settings, audit, dashboard, admin UI                                                                 |
-| 2 ✅  | Academic years and terms, classes and sections, subjects, bell schedule, timetable with clash detection                   |
-| 3 ✅  | Admissions workflow, students, guardians, staff (teaching and non-teaching), enrollment, portal accounts                  |
-| 4 ✅  | Attendance, examinations, grading scales, results and report cards, assignments and homework, "My progress"               |
-| 5 ✅  | Fees, invoices, payments, expenses, double-entry accounting, payroll, leave                                               |
-| 6 ✅  | Python analytics service, reports and exports, forecasting                                                                |
-| 7 ✅  | Library, transport, inventory, communication (announcements, events, messages, notifications), documents and certificates |
-| 8 ✅  | Webhooks, public API (`/api/v1`) with Sanctum tokens, mobile sign-in, API tokens settings page |
+| Phase | Modules                                                                                                                                  |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 ✅  | Auth, RBAC, tenancy, settings, audit, dashboard, admin UI                                                                                |
+| 2 ✅  | Academic years and terms, classes and sections, subjects, bell schedule, timetable with clash detection                                  |
+| 3 ✅  | Admissions workflow, students, guardians, staff (teaching and non-teaching), enrollment, portal accounts                                 |
+| 4 ✅  | Attendance, examinations, grading scales, results and report cards, assignments and homework, "My progress"                              |
+| 5 ✅  | Fees, invoices, payments, expenses, double-entry accounting, payroll, leave                                                              |
+| 6 ✅  | Python analytics service, reports and exports, forecasting                                                                               |
+| 7 ✅  | Library, transport, inventory, communication (announcements, events, messages, notifications), documents and certificates                |
+| 8 ✅  | Webhooks, public API (`/api/v1`) with Sanctum tokens, mobile sign-in, API tokens settings page                                           |
 | 9 ✅  | Learning management: courses, lessons, secure materials, live classes, quizzes & tests, assignment upgrades, learning analytics (Python) |
 
 ### Phase 2 notes
@@ -341,21 +358,18 @@ Run `php artisan rbac:sync` on every deploy, after migrations.
 - **SSRF protection** (`WebhookUrlGuard`): HTTPS only, no credentials in the URL, and every resolved address must be public. The connection is pinned to the checked address (curl `--resolve`), so DNS rebinding cannot redirect it, and redirects are not followed. `WEBHOOKS_ALLOW_PRIVATE_TARGETS=true` relaxes this for local testing only.
 - **Retries:** the backoff is 30 s, 2 min, 10 min, then 1 h. An endpoint is disabled after 20 consecutive failed deliveries and the event is reported. The last 30 deliveries are listed with their status codes. Webhooks need a queue worker (`php artisan queue:work`).
 - **Public API** (`/api/v1`, Laravel Sanctum bearer tokens):
-  - **Mobile sign-in:** `POST /api/v1/auth/token` (`email`, `password`, `device_name`, `code`) returns a 30-day token with all scopes. Accounts with 2FA must send a TOTP or recovery code (recovery codes are single use); deactivated, unverified, or 2FA-required-but-not-enrolled accounts are refused. Limited to 5 attempts per minute per email and address. `DELETE /api/v1/auth/token` revokes the token in use.
-  - **Personal tokens:** Settings → API tokens (password confirmation required). Scopes: `people:read`, `academics:read`, `finance:read`, `communication:read`; expiry 30/90/365 days or never. The plain token is shown once; only its hash is stored. Issuing and revoking are audited.
-  - **Authorization:** a request needs the token scope for the endpoint group **and** the owner's RBAC permission. Students and guardians only reach their own (or their children's) records through `PortalScope`; other students return 404. Tokens of deactivated accounts or schools are refused (`EnsureApiAccountActive`). 120 requests per minute per user.
-  - **Endpoints:** `GET me`, `students`, `students/{id}`, `students/{id}/attendance` (with yearly summary), `timetable`, `invoices`, `invoices/{id}`, `announcements` (live and addressed to the viewer), `events` (`from`/`to`, default next 30 days), `notifications`; `POST notifications/{id}/read`, `notifications/read-all`. Encrypted personal fields (national ID, medical notes, address) are never returned. Amounts are integer cents.
-
-
-  5. Before going live, set these on the server:
+    - **Mobile sign-in:** `POST /api/v1/auth/token` (`email`, `password`, `device_name`, `code`) returns a 30-day token with all scopes. Accounts with 2FA must send a TOTP or recovery code (recovery codes are single use); deactivated, unverified, or 2FA-required-but-not-enrolled accounts are refused. Limited to 5 attempts per minute per email and address. `DELETE /api/v1/auth/token` revokes the token in use.
+    - **Personal tokens:** Settings → API tokens (password confirmation required). Scopes: `people:read`, `academics:read`, `finance:read`, `communication:read`; expiry 30/90/365 days or never. The plain token is shown once; only its hash is stored. Issuing and revoking are audited.
+    - **Authorization:** a request needs the token scope for the endpoint group **and** the owner's RBAC permission. Students and guardians only reach their own (or their children's) records through `PortalScope`; other students return 404. Tokens of deactivated accounts or schools are refused (`EnsureApiAccountActive`). 120 requests per minute per user.
+    - **Endpoints:** `GET me`, `students`, `students/{id}`, `students/{id}/attendance` (with yearly summary), `timetable`, `invoices`, `invoices/{id}`, `announcements` (live and addressed to the viewer), `events` (`from`/`to`, default next 30 days), `notifications`; `POST notifications/{id}/read`, `notifications/read-all`. Encrypted personal fields (national ID, medical notes, address) are never returned. Amounts are integer cents.
+    5. Before going live, set these on the server:
 
 APP_ENV=production, APP_DEBUG=false, SESSION_SECURE_COOKIE=true, SESSION_ENCRYPT=true
 A queue worker running all the time (php artisan queue:work), or webhooks and notifications won't be sent
 The scheduler (php artisan schedule:run every minute)
 Hosting for the Python analytics service, with its shared secret set
 npm run build, then php artisan migrate --force, php artisan rbac:sync and the config, route and view cache commands
-Database backups, and a mail service for password resets and invites
-6. Admin account: if your account still has no roles, run php artisan rbac:grant-super-admin admin@gmail.com.
+Database backups, and a mail service for password resets and invites 6. Admin account: if your account still has no roles, run php artisan rbac:grant-super-admin admin@gmail.com.
 
 ### Phase 9 notes (Learning management)
 
@@ -367,4 +381,3 @@ Database backups, and a mail service for password resets and invites
 - **Quizzes (`QuizService`):** one open attempt at a time, `max_attempts`, deadline = earlier of time limit and `closes_at` with 90 s grace; late hand-ins score nothing. Objective and keyed short answers are auto-marked; essays leave the attempt `submitted` until `grade()`.
 - **Analytics:** `LearningInsights` computes course completion and quiz averages in MySQL and sends per-student counts (ids only) to Python `POST /v1/learning/engagement`, which scores completion 40 %, quizzes 25 %, homework 20 %, recency 15 % (rescaled when a signal does not apply) and bands students low/medium/high with reasons. Results are cached hourly; the dashboard loads them as deferred props and degrades gracefully if the service is down.
 - **Feature switch:** `lms.enabled` per school (`EnsureLearningEnabled`, shared prop `features.learning` hides the sidebar group).
-

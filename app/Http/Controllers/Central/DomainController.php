@@ -35,6 +35,15 @@ class DomainController extends Controller
             }
         }
 
+        // A tenant never sits inside another tenant: no domain below, or above, a domain
+        // that already belongs to a different tenant.
+        $clash = Domain::query()->where('tenant_id', '!=', $tenant->id)->pluck('domain')
+            ->first(fn (string $taken): bool => Str::endsWith($validated['domain'], '.'.$taken) || Str::endsWith($taken, '.'.$validated['domain']));
+
+        if ($clash !== null) {
+            throw ValidationException::withMessages(['domain' => __('That domain overlaps :taken, which belongs to another institute.', ['taken' => $clash])]);
+        }
+
         $tenant->domains()->create(['domain' => $validated['domain'], 'is_primary' => false]);
         PlatformAuditLog::record('tenant.domain_added', $tenant, ['domain' => $validated['domain']]);
 

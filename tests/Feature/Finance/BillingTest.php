@@ -93,6 +93,26 @@ test('payments move invoices from unpaid to partly paid to paid and cannot overp
         ->and($ledger[LedgerService::FEES_RECEIVABLE]['balance'])->toBe(0);
 });
 
+test('a payment form sent twice records the payment once', function () {
+    $setup = billedSchool();
+    $actor = accountant($setup);
+    generate($setup, $actor);
+    $invoice = Invoice::query()->withoutGlobalScopes()->sole();
+    $form = ['amount' => '50.00', 'method' => 'cash', 'paid_on' => now()->toDateString(), 'idempotency_key' => 'a6f1c3e0-1b2c-4d5e-8f90-123456789abc'];
+
+    $this->actingAs($actor)->post(route('finance.payments.store', $invoice), $form)->assertSessionHasNoErrors();
+    $this->actingAs($actor)->post(route('finance.payments.store', $invoice), $form)->assertRedirect(route('finance.invoices.show', $invoice));
+
+    expect(Payment::query()->withoutGlobalScopes()->count())->toBe(1)
+        ->and($invoice->fresh()->paid)->toBe(5000);
+
+    // A refused submission does not use up its key: the corrected form goes through.
+    $retry = [...$form, 'amount' => '9999', 'idempotency_key' => 'retry-key-1'];
+    $this->actingAs($actor)->post(route('finance.payments.store', $invoice), $retry)->assertSessionHasErrors('amount');
+    $this->actingAs($actor)->post(route('finance.payments.store', $invoice), [...$retry, 'amount' => '10'])->assertSessionHasNoErrors();
+    expect(Payment::query()->withoutGlobalScopes()->count())->toBe(2);
+});
+
 test('reversing a payment restores the balance and the books, and paid invoices cannot be voided until reversed', function () {
     $setup = billedSchool();
     $actor = accountant($setup, ['payments.approve']);
