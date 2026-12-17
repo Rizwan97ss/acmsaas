@@ -178,7 +178,9 @@ class TenantManager
     private function applyCentralConfig(): void
     {
         config([
-            'session.connection' => 'central',
+            // "central" is a database connection; Redis sessions keep their own one and are
+            // separated by the cache prefix below.
+            'session.connection' => config('session.driver') === 'database' ? 'central' : $this->baseline['session.connection'],
             'session.cookie' => 'acmsaas_platform_session',
             'cache.stores.database.connection' => 'central',
             'cache.stores.database.lock_connection' => 'central',

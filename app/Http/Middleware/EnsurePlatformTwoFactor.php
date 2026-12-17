@@ -13,8 +13,12 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsurePlatformTwoFactor
 {
-    /** @var list<string> */
-    private const array ALLOWED = ['central.security.*', 'central.logout'];
+    /**
+     * The "alternate" names are the same pages on the other central domains (bootstrap/app.php).
+     *
+     * @var list<string>
+     */
+    private const array ALLOWED = ['central.security.*', 'central.logout', 'alternate*.central.security.*', 'alternate*.central.logout'];
 
     public function handle(Request $request, Closure $next): Response
     {

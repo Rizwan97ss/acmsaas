@@ -42,7 +42,22 @@ return [
     |
     */
 
-    'server' => env('OCTANE_SERVER', 'roadrunner'),
+    'server' => env('OCTANE_SERVER', 'frankenphp'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Workers
+    |--------------------------------------------------------------------------
+    |
+    | How many workers serve requests ("auto" = based on the CPU cores), and how many
+    | requests each one handles before it is replaced, which caps slow memory
+    | leaks. The --workers and --max-requests options of octane:start win.
+    |
+    */
+
+    'workers' => env('OCTANE_WORKERS', 'auto'),
+
+    'max_requests' => (int) env('OCTANE_MAX_REQUESTS', 500),
 
     /*
     |--------------------------------------------------------------------------
@@ -66,14 +81,21 @@ return [
     | listeners are responsible for resetting your application's state for
     | the next request. You may even add your own listeners to the list.
     |
+    | Left off on purpose:
+    | - FlushUploadedFiles: PHP already removes temporary uploads after each request.
+    | - CollectGarbage / ReleaseFreedMemory: cost time on every request; recycling
+    |   workers (max_requests) bounds memory instead.
+    |
     */
 
     'listeners' => [
+        // Make uploads work outside a classic PHP request.
         WorkerStarting::class => [
             EnsureUploadedFilesAreValid::class,
             EnsureUploadedFilesCanBeMoved::class,
         ],
 
+        // Fresh config, container, auth, session, router... for every request.
         RequestReceived::class => [
             ...Octane::prepareApplicationForNextOperation(),
             ...Octane::prepareApplicationForNextRequest(),
@@ -107,6 +129,7 @@ return [
         ],
 
         OperationTerminated::class => [
+            // Forget once() results, scoped services and the "flush" bindings below.
             FlushOnce::class,
             FlushTemporaryContainerInstances::class,
             // Each request may use another tenant's database: never keep their connections open.
@@ -118,6 +141,7 @@ return [
             // ReleaseFreedMemory::class,
         ],
 
+        // Log the error, and replace a worker that can no longer be trusted.
         WorkerErrorOccurred::class => [
             ReportException::class,
             StopWorkerIfNecessary::class,

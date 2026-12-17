@@ -241,17 +241,17 @@ In production, run it under a process manager (systemd or Supervisor) bound to `
 ```bash
 composer install && npm install
 cp .env.example .env && php artisan key:generate
-# set DB_* for MySQL, optionally BLIND_INDEX_KEY (php -r "echo bin2hex(random_bytes(32));")
-php artisan migrate
-php artisan db:seed            # rbac:sync always; demo school + accounts only outside production
-php artisan storage:link       # school logos
+# set DB_* for MySQL (central database), optionally BLIND_INDEX_KEY (php -r "echo bin2hex(random_bytes(32));")
+php artisan central:migrate    # platform database: tenants, admins, queue
+php artisan platform:admin you@example.com
+php artisan tenants:create demo "Demo School" --owner-email=owner@example.com --demo
 composer run dev
 # optional: the analytics service (section 8); set ANALYTICS_SHARED_SECRET in .env
 ```
 
 Demo accounts (all with the password `password`, local only): `admin@example.com` (Super Admin), `school.admin@example.com`, `principal@example.com`, `teacher@example.com`, `accountant@example.com`, `hr@example.com`, `librarian@example.com`, `reception@example.com`, `student@example.com`, `parent@example.com`, `north.admin@example.com` (branch admin).
 
-Run `php artisan rbac:sync` on every deploy, after migrations.
+On every deploy run `php artisan central:migrate`, then `php artisan tenants:migrate --sync-permissions` (migrations and `rbac:sync` in every tenant). Plain `migrate` and `rbac:sync` do not reach the tenants.
 
 ### Running with Octane
 
@@ -262,6 +262,14 @@ php artisan octane:start                 # http://127.0.0.1:8000
 php artisan octane:start --watch         # reload on code changes (needs `npm i -D chokidar`)
 php artisan octane:reload                # after every deploy, so workers pick up new code
 ```
+
+- **Workers:** `OCTANE_WORKERS` (default `auto`) and `OCTANE_MAX_REQUESTS` (default 500, then the worker is replaced) set the defaults; the command options win.
+- **Uploads:** FrankenPHP's own PHP allows only 2 MB files and 8 MB requests, less than imports and lesson materials need. Put `upload_max_filesize`, `post_max_size` and `memory_limit` in an `.ini` file and start Octane with `PHP_INI_SCAN_DIR=/path/to/its/folder`.
+- **Reverse proxy:** list its exact addresses in `TRUSTED_PROXIES`, and have it pass the original `Host`.
+- **Redis:** use it for `CACHE_STORE` and `QUEUE_CONNECTION`. Keep `SESSION_DRIVER=database`, or changing a password no longer signs out other devices.
+- **Health check:** `GET /up` on the central domain touches no database. Any other host, including a bare IP, is looked up as a tenant and gets a 404.
+- **Caching:** `config:cache`, `route:cache` and `event:cache` all work. Route names must stay unique, so the extra central domains (`www.`) use the `alternateN.` name prefix.
+- **Troubleshooting:** old code still running → `octane:reload`; memory growing → lower `OCTANE_MAX_REQUESTS`; server not responding → `octane:status`, then `octane:stop` and start again.
 
 A worker keeps the application in memory between requests, so request state must never live longer than one request:
 

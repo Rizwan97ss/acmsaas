@@ -20,7 +20,7 @@
 | 9   | No CORS config: framework default allows any origin on `api/*`             | Low      | Fixed, tested              |
 | 10  | Cross-tenant cache leak in long-running workers (found during Octane work) | High     | Fixed earlier, tested      |
 | 11  | Session cookies not encrypted at rest (`SESSION_ENCRYPT=false`)            | Low      | Open — recommendation      |
-| 12  | Trusted proxies not configured                                             | Low      | Open — deployment task     |
+| 12  | Trusted proxies not configured                                             | Low      | Fixed, tested              |
 | 13  | Signed storage URLs are host-relative                                      | Low      | Open — accepted risk       |
 
 No Critical findings: no cross-tenant data access path was found, and tenant isolation tests pass.
@@ -129,10 +129,11 @@ No Critical findings: no cross-tenant data access path was found, and tenant iso
 - **File:** `app/Multitenancy/TenantManager.php` (`resetServices` forgets `cache.store`; `refreshSessionDriver`)
 - **Regression tests:** `tests/Tenancy/TenantIsolationTest.php` "cached settings never leak…" and "each request gets the session of its own host…".
 
-### 11–13. Open items (Low)
+### 11–13. Low-severity items
 
 - **Session encryption:** `SESSION_ENCRYPT=false`. Session data in the DB/Redis is readable by anyone with storage access. Recommendation: set `SESSION_ENCRYPT=true` in production; this is a no-code change.
-- **Trusted proxies:** none configured, so `X-Forwarded-*` is ignored. That is safe, but behind a load balancer the client IPs (used for throttling and audit) will be the proxy's. Set `trustProxies(at: [exact proxy IPs/CIDRs])` at deploy time. Never use `*`.
+- **Session driver:** keep `SESSION_DRIVER=database`. `SessionTerminator` can only end other sessions (after a password change or deactivation by an admin) with that driver; Redis is for cache and queue.
+- **Trusted proxies (fixed):** `TRUSTED_PROXIES` (`config/trustedproxy.php`) lists exact proxy IPs or CIDR ranges; `*` and other entries are ignored. Only the forwarded address, port and scheme are trusted, never `X-Forwarded-Host`, because the host decides the tenant. `TrustProxies` runs before tenancy. Set it at deploy time: while empty, client IPs (used for throttling and audit) are the proxy's. Tests: `tests/Tenancy/OctaneReadinessTest.php`.
 - **Signed storage URLs** are relative, so a signature is not bound to a host. A URL signed on tenant A would validate on tenant B, but resolves against B's own disk and random file names. Accepted as low risk.
 
 ---

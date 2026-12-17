@@ -21,6 +21,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
@@ -37,9 +38,14 @@ return Application::configure(basePath: dirname(__DIR__))
         using: function (): void {
             Route::get('up', fn () => response('OK'))->name('health');
 
-            // Platform console: only on the central domain(s).
-            foreach ((array) config('multitenancy.central_domains') as $domain) {
-                Route::domain($domain)->middleware('central')->group(base_path('routes/central.php'));
+            // Platform console: only on the central domain(s). The first one owns the
+            // "central.*" names; the others ("www.") get a prefix, because duplicate
+            // names cannot be cached by route:cache.
+            foreach (array_values((array) config('multitenancy.central_domains')) as $index => $domain) {
+                Route::domain($domain)
+                    ->middleware('central')
+                    ->name($index === 0 ? '' : "alternate{$index}.")
+                    ->group(base_path('routes/central.php'));
             }
 
             // The school app: only on tenant domains (the "web" and "api" groups start
@@ -50,7 +56,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) use ($isCentral): void {
         // Identify the tenant from the host before anything else (sessions, auth, queries).
-        $middleware->prepend(InitializeTenancyByDomain::class);
+        // Only TrustProxies runs earlier: tenancy reads the scheme, and an Octane worker would
+        // otherwise still hold the trusted proxies of its previous request. X-Forwarded-Host
+        // is never trusted, since the host decides the tenant. Addresses: config/trustedproxy.php.
+        $middleware->prepend([TrustProxies::class, InitializeTenancyByDomain::class]);
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 

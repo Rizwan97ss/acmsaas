@@ -33,6 +33,8 @@ jobs:
 
       - name: Setup Application
         run: composer setup
+        env:
+          CENTRAL_DB_DRIVER: sqlite
 
       - name: Run CI Checks
         run: composer ci:check
