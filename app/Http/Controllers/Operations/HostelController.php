@@ -164,7 +164,7 @@ class HostelController extends Controller
             ?? throw ValidationException::withMessages(['admission_no' => __('No student has that admission number.')]);
 
         $this->hostels->allocate($room, $student, $validated['bed_label'] ?? null, $request->user(), isset($validated['starts_on']) ? CarbonImmutable::parse($validated['starts_on']) : null);
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name moved into room :room.', ['name' => $student->full_name, 'room' => $room->name])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{name} moved into room {room}.', ['name' => $student->full_name, 'room' => $room->name])]);
 
         return back();
     }
@@ -202,7 +202,7 @@ class HostelController extends Controller
         $result = $this->hostels->billMonth($hostel, CarbonImmutable::createFromFormat('Y-m-d', "{$month}-01")->startOfDay(), $request->user());
 
         Log::info('Hostel fees billed.', ['hostel_id' => $hostel->id, 'month' => $month, ...$result]);
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':created invoices created; :skipped already billed.', $result)]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{created, plural, one {# invoice created} other {# invoices created}}; {skipped} already billed.', $result)]);
 
         return back();
     }

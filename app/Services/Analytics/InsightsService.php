@@ -4,6 +4,7 @@ namespace App\Services\Analytics;
 
 use App\Models\AcademicYear;
 use App\Models\Student;
+use App\Services\Localization\Locales;
 use App\Services\Settings\SettingsService;
 use App\Services\Tenancy\CurrentSchool;
 use Carbon\CarbonImmutable;
@@ -31,10 +32,16 @@ class InsightsService
      */
     public function attendanceTrends(): array
     {
-        return $this->remember('attendance-trends', fn (): ?array => $this->client->compute(
+        $result = $this->remember('attendance-trends', fn (): ?array => $this->client->compute(
             '/v1/attendance/trends',
             $this->datasets->attendanceDays(CarbonImmutable::today()->subDays(119), CarbonImmutable::today()),
         ));
+
+        foreach (array_keys($result['data']['weekdays'] ?? []) as $index) {
+            $result['data']['weekdays'][$index]['weekday'] = AnalyticsTexts::weekday($result['data']['weekdays'][$index]['weekday']);
+        }
+
+        return $result;
     }
 
     /**
@@ -56,7 +63,10 @@ class InsightsService
         ));
 
         if ($result['data'] !== null) {
-            $result['data']['students'] = $this->withStudentNames(array_slice($result['data']['students'], 0, 25));
+            $result['data']['students'] = array_map(
+                fn (array $row): array => [...$row, 'reasons' => AnalyticsTexts::reasons($row['reasons'] ?? [])],
+                $this->withStudentNames(array_slice($result['data']['students'], 0, 25)),
+            );
         }
 
         return $result;
@@ -91,7 +101,13 @@ class InsightsService
      */
     public function finance(): array
     {
-        return $this->remember('finance', fn (): ?array => $this->client->compute('/v1/finance/forecast', $this->datasets->finance()));
+        $result = $this->remember('finance', fn (): ?array => $this->client->compute('/v1/finance/forecast', $this->datasets->finance()));
+
+        foreach (array_keys($result['data']['aging'] ?? []) as $index) {
+            $result['data']['aging'][$index]['bucket'] = AnalyticsTexts::agingBucket((string) $result['data']['aging'][$index]['bucket']);
+        }
+
+        return $result;
     }
 
     /**
@@ -103,6 +119,9 @@ class InsightsService
     {
         return $this->client->report(array_filter([
             'title' => $title,
+            'locale' => app()->getLocale(),
+            'direction' => app(Locales::class)->direction(app()->getLocale()),
+            'labels' => AnalyticsTexts::reportLabels(),
             'attendance' => $sections['attendance'] ? $this->datasets->attendanceDays(CarbonImmutable::today()->subDays(119), CarbonImmutable::today()) : null,
             'finance' => $sections['finance'] ? $this->datasets->finance() : null,
         ], fn (mixed $value): bool => $value !== null));

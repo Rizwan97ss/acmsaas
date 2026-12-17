@@ -17,11 +17,11 @@ enum WebhookEvent: string
     public function label(): string
     {
         return match ($this) {
-            self::StudentCreated => 'Student created',
-            self::PaymentRecorded => 'Payment recorded',
-            self::AnnouncementPublished => 'Announcement published',
-            self::CertificateIssued => 'Certificate issued',
-            self::Ping => 'Test ping',
+            self::StudentCreated => __('Student created'),
+            self::PaymentRecorded => __('Payment recorded'),
+            self::AnnouncementPublished => __('Announcement published'),
+            self::CertificateIssued => __('Certificate issued'),
+            self::Ping => __('Test ping'),
         };
     }
 

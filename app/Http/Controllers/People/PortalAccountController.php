@@ -38,7 +38,7 @@ class PortalAccountController extends Controller
 
     private function invited(?string $email, RedirectResponse $redirect): RedirectResponse
     {
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Invitation sent to :email.', ['email' => $email])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Invitation sent to {email}.', ['email' => $email])]);
 
         return $redirect;
     }

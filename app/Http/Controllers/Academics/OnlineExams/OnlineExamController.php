@@ -43,7 +43,7 @@ abstract class OnlineExamController extends Controller
         $chosen = $exam->relationLoaded('students') ? $exam->students->count() : $exam->students()->count();
         $base = $exam->section !== null
             ? "{$exam->schoolClass->name} – {$exam->section->name}"
-            : __(':class (all sections)', ['class' => $exam->schoolClass->name]);
+            : __('{class} (all sections)', ['class' => $exam->schoolClass->name]);
 
         return $chosen > 0 ? __('{count, plural, one {{base} · # chosen student} other {{base} · # chosen students}}', ['base' => $base, 'count' => $chosen]) : $base;
     }

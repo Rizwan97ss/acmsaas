@@ -31,7 +31,7 @@ class TransportService
             $riders = $route->assignments()->where('student_id', '!=', $student->id)->count();
 
             if ($riders >= $route->capacity) {
-                throw ValidationException::withMessages(['student' => __('This route is full (:count seats).', ['count' => $route->capacity])]);
+                throw ValidationException::withMessages(['student' => __('{count, plural, one {This route is full (# seat).} other {This route is full (# seats).}}', ['count' => $route->capacity])]);
             }
 
             return TransportAssignment::query()->updateOrCreate(

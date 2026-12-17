@@ -128,7 +128,7 @@ class LeaveController extends Controller
 
         $this->leave->review($request->user(), $leaveRequest, LeaveStatus::from($validated['decision']), $validated['note'] ?? null);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Leave :status.', ['status' => strtolower(LeaveStatus::from($validated['decision'])->label())])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => LeaveStatus::from($validated['decision']) === LeaveStatus::Approved ? __('Leave approved.') : __('Leave rejected.')]);
 
         return to_route('hr.leave.requests');
     }

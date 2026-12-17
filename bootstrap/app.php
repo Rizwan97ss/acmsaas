@@ -63,7 +63,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend([TrustProxies::class, InitializeTenancyByDomain::class]);
         $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
 
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'locale']);
 
         $middleware->append(AddSecurityHeaders::class);
 
@@ -118,4 +118,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Errors before the middleware ran (an unknown address, say) need a language too.
+        $exceptions->render(function (Throwable $exception, Request $request): null {
+            SetLocale::ensure($request);
+
+            return null;
+        });
     })->create();

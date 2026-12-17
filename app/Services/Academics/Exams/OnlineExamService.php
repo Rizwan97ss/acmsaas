@@ -58,7 +58,7 @@ class OnlineExamService
         $sum = round((float) $questions->sum(fn (OnlineExamQuestion $question): float => (float) $question->marks), 2);
 
         if (abs($sum - (float) $exam->total_marks) > 0.001) {
-            throw ValidationException::withMessages(['status' => __('The questions add up to :sum marks but the exam is out of :total. Adjust the questions or the total marks.', ['sum' => $sum, 'total' => (float) $exam->total_marks])]);
+            throw ValidationException::withMessages(['status' => __('The questions add up to {sum} marks but the exam is out of {total}. Adjust the questions or the total marks.', ['sum' => $sum, 'total' => (float) $exam->total_marks])]);
         }
 
         if ($exam->ends_at->isPast()) {

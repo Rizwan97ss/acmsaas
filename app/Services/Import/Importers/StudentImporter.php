@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Import\ImportBatch;
 use App\Services\Import\ImportColumn;
 use App\Services\Import\Importer;
+use App\Services\Localization\Text;
 use App\Services\People\GuardianService;
 use App\Services\People\StudentService;
 use Illuminate\Support\Arr;
@@ -56,26 +57,26 @@ class StudentImporter implements Importer
     public function columns(): array
     {
         return [
-            new ImportColumn('admission_no', 'Admission no', type: ImportColumn::CODE, hint: 'Leave blank to generate one automatically.', example: 'GHS260101'),
-            new ImportColumn('first_name', 'First name', required: true, example: 'Aisha', preview: true),
-            new ImportColumn('last_name', 'Last name', required: true, example: 'Khan', preview: true),
-            new ImportColumn('gender', 'Gender', required: true, type: ImportColumn::CHOICE, example: 'Female', choices: self::choicesOf(Gender::class), preview: true),
-            new ImportColumn('date_of_birth', 'Date of birth', required: true, type: ImportColumn::DATE, example: '2015-06-21', preview: true),
-            new ImportColumn('admission_date', 'Admission date', type: ImportColumn::DATE, hint: 'Leave blank for today.', example: '2026-04-01'),
-            new ImportColumn('class', 'Class', hint: 'Exact class name as in Classes & sections. Needs a current academic year.', example: 'Class 1', preview: true),
-            new ImportColumn('section', 'Section', hint: 'Section name within that class; required when Class is filled.', example: 'A', preview: true),
-            new ImportColumn('email', 'Email', example: 'aisha@example.com'),
-            new ImportColumn('national_id', 'National ID', hint: 'Stored encrypted.'),
-            new ImportColumn('blood_group', 'Blood group', type: ImportColumn::CODE, hint: 'One of: '.implode(', ', StudentRequest::BLOOD_GROUPS).'.', example: 'B+'),
-            new ImportColumn('medical_notes', 'Medical notes', hint: 'Stored encrypted.'),
-            new ImportColumn('address', 'Address', hint: 'Stored encrypted.'),
-            new ImportColumn('parent_first_name', 'Parent first name', hint: 'Fill the parent columns to add or link the primary parent.', example: 'Imran', preview: true),
-            new ImportColumn('parent_last_name', 'Parent last name', example: 'Khan'),
-            new ImportColumn('parent_relationship', 'Parent relationship', type: ImportColumn::CHOICE, example: 'Father', choices: self::choicesOf(GuardianRelationship::class)),
-            new ImportColumn('parent_phone', 'Parent phone', hint: 'An existing parent with this phone or email is reused (siblings).', example: '+92 300 1234567', preview: true),
-            new ImportColumn('parent_email', 'Parent email', example: 'imran@example.com'),
-            new ImportColumn('parent_occupation', 'Parent occupation', example: 'Engineer'),
-            new ImportColumn('parent_address', 'Parent address'),
+            new ImportColumn('admission_no', Text::mark('Admission no'), type: ImportColumn::CODE, hint: __('Leave blank to generate one automatically.'), example: 'GHS260101'),
+            new ImportColumn('first_name', Text::mark('First name'), required: true, example: 'Aisha', preview: true),
+            new ImportColumn('last_name', Text::mark('Last name'), required: true, example: 'Khan', preview: true),
+            new ImportColumn('gender', Text::mark('Gender'), required: true, type: ImportColumn::CHOICE, example: 'Female', choices: self::choicesOf(Gender::class), preview: true),
+            new ImportColumn('date_of_birth', Text::mark('Date of birth'), required: true, type: ImportColumn::DATE, example: '2015-06-21', preview: true),
+            new ImportColumn('admission_date', Text::mark('Admission date'), type: ImportColumn::DATE, hint: __('Leave blank for today.'), example: '2026-04-01'),
+            new ImportColumn('class', Text::mark('Class'), hint: __('Exact class name as in Classes & sections. Needs a current academic year.'), example: 'Class 1', preview: true),
+            new ImportColumn('section', Text::mark('Section'), hint: __('Section name within that class; required when Class is filled.'), example: 'A', preview: true),
+            new ImportColumn('email', Text::mark('Email'), example: 'aisha@example.com'),
+            new ImportColumn('national_id', Text::mark('National ID'), hint: __('Stored encrypted.')),
+            new ImportColumn('blood_group', Text::mark('Blood group'), type: ImportColumn::CODE, hint: __('One of: {values}.', ['values' => implode(', ', StudentRequest::BLOOD_GROUPS)]), example: 'B+'),
+            new ImportColumn('medical_notes', Text::mark('Medical notes'), hint: __('Stored encrypted.')),
+            new ImportColumn('address', Text::mark('Address'), hint: __('Stored encrypted.')),
+            new ImportColumn('parent_first_name', Text::mark('Parent first name'), hint: __('Fill the parent columns to add or link the primary parent.'), example: 'Imran', preview: true),
+            new ImportColumn('parent_last_name', Text::mark('Parent last name'), example: 'Khan'),
+            new ImportColumn('parent_relationship', Text::mark('Parent relationship'), type: ImportColumn::CHOICE, example: 'Father', choices: self::choicesOf(GuardianRelationship::class)),
+            new ImportColumn('parent_phone', Text::mark('Parent phone'), hint: __('An existing parent with this phone or email is reused (siblings).'), example: '+92 300 1234567', preview: true),
+            new ImportColumn('parent_email', Text::mark('Parent email'), example: 'imran@example.com'),
+            new ImportColumn('parent_occupation', Text::mark('Parent occupation'), example: 'Engineer'),
+            new ImportColumn('parent_address', Text::mark('Parent address')),
         ];
     }
 
@@ -112,12 +113,12 @@ class StudentImporter implements Importer
         $errors = [];
 
         if ($line = $batch->duplicateOf('admission_no', $values['admission_no'])) {
-            $errors[] = __('Admission no :value is also used on row :line.', ['value' => $values['admission_no'], 'line' => $line]);
+            $errors[] = __('Admission no {value} is also used on row {line}.', ['value' => $values['admission_no'], 'line' => $line]);
         }
 
         if ($values['national_id'] !== null) {
             if ($line = $batch->duplicateOf('national_id', $values['national_id'])) {
-                $errors[] = __('This national ID is also used on row :line.', ['line' => $line]);
+                $errors[] = __('This national ID is also used on row {line}.', ['line' => $line]);
             } elseif (Student::query()->whereBlindIndex('national_id', $values['national_id'])->exists()) {
                 $errors[] = __('Another student already has this national ID.');
             }
@@ -127,9 +128,9 @@ class StudentImporter implements Importer
             $class = $this->classNamed($batch, $values['class']);
 
             if ($class === null) {
-                $errors[] = __('There is no class named “:name”.', ['name' => $values['class']]);
+                $errors[] = __('There is no class named “{name}”.', ['name' => $values['class']]);
             } elseif ($this->sectionNamed($batch, $class, $values['section']) === null) {
-                $errors[] = __('Class :class has no section named “:name”.', ['class' => $class->name, 'name' => $values['section']]);
+                $errors[] = __('Class {class} has no section named “{name}”.', ['class' => $class->name, 'name' => $values['section']]);
             } elseif ($this->currentYear($batch) === null) {
                 $errors[] = __('Students can only be placed in a class once a current academic year is set.');
             }

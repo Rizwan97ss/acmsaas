@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
 use App\Models\Account;
+use App\Models\Expense;
 use App\Models\Invoice;
 use App\Models\JournalEntry;
+use App\Models\Payment;
+use App\Models\PayrollRun;
 use App\Services\Finance\LedgerService;
 use App\Services\Finance\Money;
 use App\Services\Tenancy\CurrentSchool;
@@ -75,7 +78,14 @@ class AccountingController extends Controller
                     'id' => $entry->id,
                     'date' => $entry->entry_date->toDateString(),
                     'memo' => $entry->memo,
-                    'source' => $entry->source_type ? class_basename($entry->source_type) : 'Manual',
+                    'source' => match ($entry->source_type) {
+                        null => __('Manual'),
+                        (new Invoice)->getMorphClass() => __('Invoice'),
+                        (new Payment)->getMorphClass() => __('Payment'),
+                        (new Expense)->getMorphClass() => __('Expense'),
+                        (new PayrollRun)->getMorphClass() => __('Payroll'),
+                        default => class_basename($entry->source_type),
+                    },
                     'is_reversal' => $entry->reverses_id !== null,
                     'currency' => $entry->currency,
                     'lines' => $entry->lines->map(fn ($line): array => [

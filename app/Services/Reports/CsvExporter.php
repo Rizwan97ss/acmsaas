@@ -48,7 +48,7 @@ class CsvExporter
     {
         $text = match (true) {
             $value === null => '',
-            is_bool($value) => $value ? 'Yes' : 'No',
+            is_bool($value) => $value ? __('Yes') : __('No'),
             $value instanceof BackedEnum => (string) $value->value,
             $value instanceof DateTimeInterface => $value->format('Y-m-d'),
             default => (string) $value,

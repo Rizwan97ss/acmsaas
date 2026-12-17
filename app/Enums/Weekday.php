@@ -17,7 +17,15 @@ enum Weekday: int
 
     public function label(): string
     {
-        return $this->name;
+        return match ($this) {
+            self::Monday => __('Monday'),
+            self::Tuesday => __('Tuesday'),
+            self::Wednesday => __('Wednesday'),
+            self::Thursday => __('Thursday'),
+            self::Friday => __('Friday'),
+            self::Saturday => __('Saturday'),
+            self::Sunday => __('Sunday'),
+        };
     }
 
     /**

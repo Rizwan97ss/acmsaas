@@ -14,9 +14,9 @@ enum TenantStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Provisioning => 'Being set up',
-            self::Active => 'Active',
-            self::Suspended => 'Suspended',
+            self::Provisioning => __('Being set up'),
+            self::Active => __('Active'),
+            self::Suspended => __('Suspended'),
         };
     }
 }

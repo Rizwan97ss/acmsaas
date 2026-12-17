@@ -13,11 +13,11 @@ enum PaymentMethod: string
     public function label(): string
     {
         return match ($this) {
-            self::Cash => 'Cash',
-            self::BankTransfer => 'Bank transfer',
-            self::Card => 'Card',
-            self::Cheque => 'Cheque',
-            self::Online => 'Online',
+            self::Cash => __('Cash'),
+            self::BankTransfer => __('Bank transfer'),
+            self::Card => __('Card|payment'),
+            self::Cheque => __('Cheque'),
+            self::Online => __('Online'),
         };
     }
 

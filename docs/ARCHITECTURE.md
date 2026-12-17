@@ -324,7 +324,7 @@ A worker keeps the application in memory between requests, so request state must
 
 ## 11. Localization
 
-Phase 0.6 is delivered in steps. Done: the foundation below. Still to come: moving the remaining PHP and React texts into translation calls, left/right styling and fonts per script, dates/numbers/money per language, PDFs, and the translation tools.
+Phase 0.6 is delivered in steps. Done: the foundation below and all PHP texts. Still to come: moving the React texts into translation calls, left/right styling and fonts per script, dates/numbers/money per language, PDFs, and the translation tools.
 
 **One set of files.** PHP (`__()`) and React (`t()`) both read `lang/{locale}.json`. The English text is the key, so `lang/en.json` only lists which texts exist. PHP needs the `intl` extension.
 
@@ -351,11 +351,22 @@ Phase 0.6 is delivered in steps. Done: the foundation below. Still to come: movi
 
 - Whole sentences with placeholders, never joined pieces: `t('Welcome to {school}', { school })`.
 - Plurals: `{count, plural, one {# book} other {# books}}`. Do not use `trans_choice()` or `count === 1 ? …`.
-- New texts use `{name}`. Older PHP texts use Laravel's `:name`; a text uses one or the other, never both.
+- Placeholders are `{name}`, not Laravel's `:name` (which only Laravel's own messages use).
 - One English word with several meanings gets a context: `t('Mark|verb')`, `t('Mark|grade')`. The part after the bar is never shown.
 - Texts must be literals, or `lang:check` cannot find them. In React, mark texts defined outside a component with `msg('…')` and pass them to `t()` where they are shown.
 - After adding or changing a text run `php artisan lang:check --write` and commit `lang/en.json`.
 - Never translate what people typed (names, subjects, announcements).
+- Do not build sentences from labels (`'Leave '.strtolower($status->label())`). Write each sentence out.
+
+### PHP texts
+
+- **Constants and config** cannot translate, because they are read before the language is known. Mark the text with `Text::mark('…')` and call `__()` where it is shown (`config/settings.php`, `config/rbac.php`), or use a method instead of a constant.
+- **Notifications** are written out per recipient: `User` and `Guardian` implement `HasLocalePreference`. Pass `LearningUpdate` marked texts and values, never translated ones.
+- **Texts stored for a whole school** (default leave types, ledger accounts, invoice titles, certificates) use `LocaleResolver::schoolLocale()`, not the language of whoever is signed in. Never use a stored text to recognise a record.
+- **Validation:** Laravel's messages are translated by their English text, in the same JSON files. Name every new form field in `lang/en/validation.php`; a test checks this.
+- **Cached data** is shared by people with different languages: cache codes, translate after reading (`AnalyticsTexts`). The Python service returns codes for the same reason.
+- **Built-in roles** are translated with `Role::displayName()`; a school's own roles are shown as written.
+- **Stay in English:** logs, audit entries, console commands, webhook payloads and exceptions meant for developers.
 
 ### Right to left
 

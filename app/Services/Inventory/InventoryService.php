@@ -34,7 +34,7 @@ class InventoryService
             }
 
             if ($item->quantity + $change < 0) {
-                throw ValidationException::withMessages(['quantity' => __('Only :count :unit in stock.', ['count' => $item->quantity, 'unit' => $item->unit])]);
+                throw ValidationException::withMessages(['quantity' => __('Only {count} {unit} in stock.', ['count' => $item->quantity, 'unit' => $item->unit])]);
             }
 
             if ($change === 0) {

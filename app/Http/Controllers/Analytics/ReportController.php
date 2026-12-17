@@ -34,8 +34,8 @@ class ReportController extends Controller
     public function export(Request $request, string $report, CsvExporter $exporter, AuditLogger $audit): StreamedResponse
     {
         Gate::authorize('reports.export');
-        abort_unless(isset(ReportCatalog::REPORTS[$report]), 404);
-        Gate::authorize(ReportCatalog::REPORTS[$report]['permission']);
+        abort_unless(isset(ReportCatalog::reports()[$report]), 404);
+        Gate::authorize(ReportCatalog::reports()[$report]['permission']);
 
         $validated = $request->validate([
             'from' => ['nullable', 'date'],
@@ -53,11 +53,11 @@ class ReportController extends Controller
 
         $audit->log('report.exported', null, [], array_filter([
             'report' => $report,
-            'from' => ReportCatalog::REPORTS[$report]['dated'] ? $from->toDateString() : null,
-            'to' => ReportCatalog::REPORTS[$report]['dated'] ? $to->toDateString() : null,
+            'from' => ReportCatalog::reports()[$report]['dated'] ? $from->toDateString() : null,
+            'to' => ReportCatalog::reports()[$report]['dated'] ? $to->toDateString() : null,
         ]));
 
-        $suffix = ReportCatalog::REPORTS[$report]['dated'] ? "{$from->toDateString()}-to-{$to->toDateString()}" : now()->toDateString();
+        $suffix = ReportCatalog::reports()[$report]['dated'] ? "{$from->toDateString()}-to-{$to->toDateString()}" : now()->toDateString();
 
         return $exporter->download("{$report}-{$suffix}.csv", $headings, $rows);
     }

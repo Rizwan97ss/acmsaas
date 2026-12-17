@@ -42,19 +42,19 @@ class OverviewStatsWidget implements DashboardWidget
             $active = (clone $users)->where('is_active', true)->count();
             $recent = (clone $users)->where('last_login_at', '>=', now()->subDays(7))->count();
 
-            $stats[] = ['key' => 'users', 'label' => 'Users', 'value' => $total, 'hint' => "{$active} active"];
-            $stats[] = ['key' => 'active_week', 'label' => 'Signed in this week', 'value' => $recent, 'hint' => $total > 0 ? round($recent / $total * 100).'% of users' : null];
+            $stats[] = ['key' => 'users', 'label' => (string) __('Users'), 'value' => $total, 'hint' => (string) __('{count, plural, other {# active}}', ['count' => $active])];
+            $stats[] = ['key' => 'active_week', 'label' => (string) __('Signed in this week'), 'value' => $recent, 'hint' => $total > 0 ? (string) __('{percent}% of users', ['percent' => round($recent / $total * 100)]) : null];
         }
 
         if ($user->hasPermission('roles.view')) {
-            $stats[] = ['key' => 'roles', 'label' => 'Roles', 'value' => Role::query()->availableTo($schoolId)->count(), 'hint' => null];
+            $stats[] = ['key' => 'roles', 'label' => (string) __('Roles'), 'value' => Role::query()->availableTo($schoolId)->count(), 'hint' => null];
         }
 
         if ($user->hasPermission('schools.view') && $user->isPlatformUser() && $schoolId === null) {
             $schools = School::query()->count();
             $active = School::query()->active()->count();
 
-            $stats[] = ['key' => 'schools', 'label' => 'Schools & branches', 'value' => $schools, 'hint' => "{$active} active"];
+            $stats[] = ['key' => 'schools', 'label' => (string) __('Schools & branches'), 'value' => $schools, 'hint' => (string) __('{count, plural, other {# active}}', ['count' => $active])];
         }
 
         return $stats;

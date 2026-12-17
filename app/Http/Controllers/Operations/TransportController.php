@@ -156,7 +156,7 @@ class TransportController extends Controller
             ?? throw ValidationException::withMessages(['admission_no' => __('No student has that admission number.')]);
 
         $this->transport->assign($student, $route, isset($validated['transport_stop_id']) ? (int) $validated['transport_stop_id'] : null);
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name added to the route.', ['name' => $student->first_name])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{name} added to the route.', ['name' => $student->first_name])]);
 
         return back();
     }

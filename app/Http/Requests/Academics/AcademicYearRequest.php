@@ -60,7 +60,7 @@ class AcademicYearRequest extends FormRequest
                     ->first();
 
                 if ($overlapping !== null) {
-                    $validator->errors()->add('starts_on', __('These dates overlap :year.', ['year' => $overlapping->name]));
+                    $validator->errors()->add('starts_on', __('These dates overlap {year}.', ['year' => $overlapping->name]));
                 }
 
                 $terms = $this->collect('terms')->sortBy('starts_on')->values();
@@ -69,7 +69,7 @@ class AcademicYearRequest extends FormRequest
                     $next = $terms->get($index + 1);
 
                     if ($next !== null && CarbonImmutable::parse($term['ends_on'])->gte(CarbonImmutable::parse($next['starts_on']))) {
-                        $validator->errors()->add('terms', __(':first and :second overlap.', ['first' => $term['name'], 'second' => $next['name']]));
+                        $validator->errors()->add('terms', __('{first} and {second} overlap.', ['first' => $term['name'], 'second' => $next['name']]));
                     }
                 }
             },

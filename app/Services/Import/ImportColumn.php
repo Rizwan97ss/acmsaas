@@ -4,7 +4,8 @@ namespace App\Services\Import;
 
 /**
  * One column of an import spreadsheet. The header in the file may be the key
- * (first_name) or the label (First name), in any case, with or without the "*".
+ * (first_name) or the label in English or the user's language (First name, Prénom), in any
+ * case, with or without the "*".
  */
 final readonly class ImportColumn
 {
@@ -23,6 +24,7 @@ final readonly class ImportColumn
     public const string DIGITS = 'digits';
 
     /**
+     * @param  string  $label  English, marked with Text::mark()
      * @param  array<string, string>  $choices  stored value => label, for CHOICE columns
      */
     public function __construct(
@@ -41,7 +43,12 @@ final readonly class ImportColumn
      */
     public function header(): string
     {
-        return $this->required ? $this->label.' *' : $this->label;
+        return $this->required ? $this->label().' *' : $this->label();
+    }
+
+    public function label(): string
+    {
+        return __($this->label);
     }
 
     /**
@@ -50,10 +57,10 @@ final readonly class ImportColumn
     public function format(): string
     {
         return match ($this->type) {
-            self::DATE => trim('Date, e.g. 2015-06-21 or 21/06/2015. '.$this->hint),
-            self::BOOLEAN => trim('Yes or No. '.$this->hint),
-            self::INTEGER => trim('Whole number. '.$this->hint),
-            self::CHOICE => trim('One of: '.implode(', ', $this->choices).'. '.$this->hint),
+            self::DATE => trim(__('Date, e.g. 2015-06-21 or 21/06/2015.').' '.$this->hint),
+            self::BOOLEAN => trim(__('Yes or No.').' '.$this->hint),
+            self::INTEGER => trim(__('Whole number.').' '.$this->hint),
+            self::CHOICE => trim(__('One of: {values}.', ['values' => implode(', ', $this->choices)]).' '.$this->hint),
             default => $this->hint,
         };
     }
@@ -65,7 +72,7 @@ final readonly class ImportColumn
     {
         return [
             'key' => $this->key,
-            'label' => $this->label,
+            'label' => $this->label(),
             'required' => $this->required,
             'format' => $this->format(),
             'example' => $this->example,

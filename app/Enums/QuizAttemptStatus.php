@@ -14,9 +14,9 @@ enum QuizAttemptStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::InProgress => 'In progress',
-            self::Submitted => 'Awaiting marking',
-            self::Graded => 'Marked',
+            self::InProgress => __('In progress'),
+            self::Submitted => __('Awaiting marking'),
+            self::Graded => __('Marked'),
         };
     }
 

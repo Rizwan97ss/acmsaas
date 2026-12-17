@@ -69,7 +69,7 @@ class AdmissionService
         }
 
         if ($section->school_class_id !== $application->school_class_id) {
-            throw ValidationException::withMessages(['section_id' => __('Choose a section of :class.', ['class' => $application->schoolClass->name])]);
+            throw ValidationException::withMessages(['section_id' => __('Choose a section of {class}.', ['class' => $application->schoolClass->name])]);
         }
 
         $create = fn (string $number): Student => DB::transaction(function () use ($application, $section, $number): Student {

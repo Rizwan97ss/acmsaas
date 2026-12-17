@@ -6,8 +6,11 @@ use App\Concerns\Auditable;
 use App\Concerns\BelongsToSchool;
 use App\Concerns\HasBlindIndexes;
 use App\Concerns\HasFullName;
+use App\Services\Localization\LocaleResolver;
+use App\Services\Localization\Locales;
 use Carbon\CarbonImmutable;
 use Database\Factories\GuardianFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,6 +38,7 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $phone
  * @property string|null $phone_index
  * @property string|null $occupation
+ * @property string|null $locale language for messages; an own account's setting wins
  * @property string|null $address
  * @property string|null $photo_path
  * @property string|null $card_token
@@ -42,9 +46,9 @@ use Illuminate\Support\Facades\DB;
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
  */
-#[Fillable(['school_id', 'user_id', 'first_name', 'last_name', 'email', 'phone', 'occupation', 'address'])]
+#[Fillable(['school_id', 'user_id', 'first_name', 'last_name', 'email', 'phone', 'occupation', 'locale', 'address'])]
 #[Hidden(['phone_index', 'photo_path', 'card_token'])]
-class Guardian extends Model
+class Guardian extends Model implements HasLocalePreference
 {
     /** @use HasFactory<GuardianFactory> */
     use Auditable, BelongsToSchool, HasBlindIndexes, HasFactory, HasFullName, Notifiable, SoftDeletes;
@@ -121,5 +125,18 @@ class Guardian extends Model
     public function students(): BelongsToMany
     {
         return $this->belongsToMany(Student::class)->withPivot(['relationship', 'is_primary', 'is_emergency_contact']);
+    }
+
+    /**
+     * The language of messages to this guardian: their account's, the one on their record, or
+     * the school's.
+     */
+    public function preferredLocale(): string
+    {
+        return match (true) {
+            $this->user !== null => $this->user->preferredLocale(),
+            $this->locale !== null && app(Locales::class)->isAvailable($this->locale) => $this->locale,
+            default => app(LocaleResolver::class)->schoolLocale($this->school_id),
+        };
     }
 }

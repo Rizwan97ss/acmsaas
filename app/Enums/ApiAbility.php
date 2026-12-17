@@ -16,10 +16,10 @@ enum ApiAbility: string
     public function label(): string
     {
         return match ($this) {
-            self::People => 'Students',
-            self::Academics => 'Timetable and attendance',
-            self::Finance => 'Invoices',
-            self::Communication => 'Announcements, events and notifications',
+            self::People => __('Students'),
+            self::Academics => __('Timetable and attendance'),
+            self::Finance => __('Invoices'),
+            self::Communication => __('Announcements, events and notifications'),
         };
     }
 

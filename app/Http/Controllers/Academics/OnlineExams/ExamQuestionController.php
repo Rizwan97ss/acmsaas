@@ -168,7 +168,7 @@ class ExamQuestionController extends OnlineExamController
     private function guardCount(OnlineExam $exam, int $adding): void
     {
         if ($exam->questions()->count() + $adding > self::MAX_QUESTIONS) {
-            throw ValidationException::withMessages(['question' => __('An exam can have at most :max questions.', ['max' => self::MAX_QUESTIONS])]);
+            throw ValidationException::withMessages(['question' => __('An exam can have at most {max} questions.', ['max' => self::MAX_QUESTIONS])]);
         }
     }
 }

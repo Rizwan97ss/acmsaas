@@ -11,9 +11,9 @@ enum EmploymentType: string
     public function label(): string
     {
         return match ($this) {
-            self::FullTime => 'Full-time',
-            self::PartTime => 'Part-time',
-            self::Contract => 'Contract',
+            self::FullTime => __('Full-time'),
+            self::PartTime => __('Part-time'),
+            self::Contract => __('Contract|employment'),
         };
     }
 

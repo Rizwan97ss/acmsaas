@@ -9,6 +9,7 @@ use App\Models\Certificate;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Services\Localization\LocaleResolver;
 use App\Services\People\ReferenceNumberGenerator;
 use App\Services\Tenancy\CurrentSchool;
 use App\Services\Webhooks\WebhookDispatcher;
@@ -78,15 +79,43 @@ class CertificateService
         $enrollment = $student->currentEnrollment()->with(['section.schoolClass', 'academicYear'])->first();
         $name = "{$student->first_name} {$student->last_name}";
         $school = (string) ($this->currentSchool->get()->name ?? config('app.name'));
-        $class = $enrollment !== null ? trim("{$enrollment->section?->schoolClass?->name} {$enrollment->section?->name}") : null;
+        $class = $enrollment !== null ? (trim("{$enrollment->section?->schoolClass?->name} {$enrollment->section?->name}") ?: null) : null;
         $year = $enrollment?->academicYear?->name;
-        $studying = $class ? " is a bona fide student of {$school}, studying in class {$class}".($year ? " during the academic year {$year}" : '') : " is a student of {$school}";
+        $locale = app(LocaleResolver::class)->schoolLocale($student->school_id);
+        // Whole sentences: other languages order and inflect these parts differently.
+        $details = [
+            'name' => $name,
+            'number' => $student->admission_no,
+            'school' => $school,
+            'class' => (string) $class,
+            'year' => (string) $year,
+            'date' => $student->admission_date->settings(['locale' => $locale])->translatedFormat('d M Y'),
+        ];
+        $studying = match (true) {
+            $class !== null && $year !== null => __('This is to certify that {name} (admission no. {number}) is a bona fide student of {school}, studying in class {class} during the academic year {year}.', $details, $locale),
+            $class !== null => __('This is to certify that {name} (admission no. {number}) is a bona fide student of {school}, studying in class {class}.', $details, $locale),
+            default => __('This is to certify that {name} (admission no. {number}) is a student of {school}.', $details, $locale),
+        };
 
         return match ($type) {
-            CertificateType::Bonafide => ['Bonafide Certificate', "This is to certify that {$name} (admission no. {$student->admission_no}){$studying}."],
-            CertificateType::Character => ['Character Certificate', "This is to certify that {$name} (admission no. {$student->admission_no}){$studying}. To the best of our knowledge, {$name} bears a good moral character and conduct."],
-            CertificateType::Transfer => ['Transfer Certificate', "This is to certify that {$name} (admission no. {$student->admission_no}) was a student of {$school}".($class ? " in class {$class}" : '').", admitted on {$student->admission_date->format('d M Y')}. All dues have been cleared and the school has no objection to the student joining another institution."],
-            CertificateType::Achievement => ['Certificate of Achievement', "Awarded to {$name}".($class ? " of class {$class}" : '').' in recognition of outstanding achievement in [describe the achievement].'],
+            CertificateType::Bonafide => [__('Bonafide Certificate', [], $locale), $studying],
+            CertificateType::Character => [
+                __('Character Certificate', [], $locale),
+                $studying.' '.__('To the best of our knowledge, {name} bears a good moral character and conduct.', $details, $locale),
+            ],
+            CertificateType::Transfer => [
+                __('Transfer Certificate', [], $locale),
+                ($class !== null
+                    ? __('This is to certify that {name} (admission no. {number}) was a student of {school} in class {class}, admitted on {date}.', $details, $locale)
+                    : __('This is to certify that {name} (admission no. {number}) was a student of {school}, admitted on {date}.', $details, $locale))
+                    .' '.__('All dues have been cleared and the school has no objection to the student joining another institution.', [], $locale),
+            ],
+            CertificateType::Achievement => [
+                __('Certificate of Achievement', [], $locale),
+                $class !== null
+                    ? __('Awarded to {name} of class {class} in recognition of outstanding achievement in [describe the achievement].', $details, $locale)
+                    : __('Awarded to {name} in recognition of outstanding achievement in [describe the achievement].', $details, $locale),
+            ],
         };
     }
 }

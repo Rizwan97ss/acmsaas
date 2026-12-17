@@ -28,8 +28,8 @@ class WelcomeController extends Controller
                 'webhookEvents' => count(WebhookEvent::cases()) - 1,
             ],
             'inquiryOptions' => [
-                'interests' => self::options(ContactInquiry::INTERESTS),
-                'schoolSizes' => self::options(ContactInquiry::SCHOOL_SIZES),
+                'interests' => self::options(ContactInquiry::interests()),
+                'schoolSizes' => self::options(ContactInquiry::schoolSizes()),
             ],
         ]);
     }

@@ -13,11 +13,17 @@ use Stringable;
  * - Texts follow the whole fallback chain (Laravel only looks in the one JSON file).
  * - Texts may be ICU messages: "{count, plural, one {# book} other {# books}}".
  *
+ * Laravel's own texts (validation.required) are looked up by their English text too, so one
+ * file per language holds everything.
+ *
  * The English text is the key. Where one English word needs several translations, add a
  * context after a bar: "Mark|verb". The bar and what follows is never shown.
  */
 class Translator extends BaseTranslator
 {
+    /** validation.required, validation.custom.email.unique, package::file.key */
+    public const string GROUP_KEY = '/^([\w-]+::)?[\w-]+(\.[\w*-]+)+$/';
+
     private const string PLACEHOLDER = '/\{\s*[A-Za-z_]\w*\s*[,}]/';
 
     /**
@@ -41,12 +47,28 @@ class Translator extends BaseTranslator
             }
         }
 
-        $line = parent::get($key, $replace, $locale, $fallback);
+        $source = app(Locales::class)->source();
+        $line = preg_match(self::GROUP_KEY, $key) === 1 ? parent::get($key, [], $source, false) : $key;
 
-        // Nothing has this key, so the key itself is the English text.
-        return is_string($line) && $line === $this->makeReplacements($key, $replace)
-            ? $this->render(self::sourceText($key), $replace, app(Locales::class)->source())
-            : $line;
+        return match (true) {
+            is_array($line) => $this->translateAll($line, $locale, $fallback),
+            // Nothing has this key, so the key itself is the English text.
+            $line === $key => $this->render(self::sourceText($key), $replace, $source),
+            default => $this->get($line, $replace, $locale, $fallback),
+        };
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $lines
+     * @return array<array-key, mixed>
+     */
+    private function translateAll(array $lines, string $locale, bool $fallback): array
+    {
+        return array_map(fn (mixed $line): mixed => match (true) {
+            is_array($line) => $this->translateAll($line, $locale, $fallback),
+            is_string($line) && $line !== '' => $this->get($line, [], $locale, $fallback),
+            default => $line,
+        }, $lines);
     }
 
     /**

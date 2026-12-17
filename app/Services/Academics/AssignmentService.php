@@ -53,7 +53,7 @@ class AssignmentService
         if ($marks !== null && ($max === null || $marks > (float) $max)) {
             throw ValidationException::withMessages(['marks' => $max === null
                 ? __('This assignment is not marked out of a total.')
-                : __('Marks cannot exceed :max.', ['max' => $max])]);
+                : __('Marks cannot exceed {max}.', ['max' => $max])]);
         }
 
         $submission->forceFill([

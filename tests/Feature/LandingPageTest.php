@@ -34,7 +34,7 @@ test('the landing page shows figures counted from the application itself', funct
             ->where('facts.roles', count(config('rbac.roles')))
             ->where('facts.importers', count(ImportRegistry::IMPORTERS))
             ->where('facts.apiEndpoints', fn (int $count) => $count > 0)
-            ->has('inquiryOptions.interests', count(ContactInquiry::INTERESTS)));
+            ->has('inquiryOptions.interests', count(ContactInquiry::interests())));
 });
 
 test('an enquiry from the landing page is saved with an encrypted phone number', function () {

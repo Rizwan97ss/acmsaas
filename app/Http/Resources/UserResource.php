@@ -31,7 +31,7 @@ class UserResource extends JsonResource
             'last_login_at' => $this->last_login_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
             'school' => $this->whenLoaded('school', fn () => $this->school ? ['id' => $this->school->id, 'name' => $this->school->name] : null),
-            'roles' => $this->whenLoaded('roles', fn () => $this->roles->map(fn ($role) => ['id' => $role->id, 'name' => $role->name])->values()),
+            'roles' => $this->whenLoaded('roles', fn () => $this->roles->map(fn ($role) => ['id' => $role->id, 'name' => $role->displayName()])->values()),
             'can' => [
                 'update' => $canUpdate,
                 'delete' => $request->user()?->can('delete', $this->resource) ?? false,

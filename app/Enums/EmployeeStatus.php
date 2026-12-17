@@ -12,10 +12,10 @@ enum EmployeeStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Active => 'Active',
-            self::OnLeave => 'On leave',
-            self::Resigned => 'Resigned',
-            self::Terminated => 'Terminated',
+            self::Active => __('Active'),
+            self::OnLeave => __('On leave'),
+            self::Resigned => __('Resigned'),
+            self::Terminated => __('Terminated'),
         };
     }
 

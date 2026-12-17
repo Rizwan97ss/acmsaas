@@ -32,7 +32,7 @@ class DomainController extends Controller
 
         foreach ((array) config('multitenancy.central_domains') as $central) {
             if ($validated['domain'] === $central || Str::endsWith($validated['domain'], '.'.$central)) {
-                throw ValidationException::withMessages(['domain' => __('Use a domain outside :central.', ['central' => $central])]);
+                throw ValidationException::withMessages(['domain' => __('Use a domain outside {central}.', ['central' => $central])]);
             }
         }
 
@@ -42,7 +42,7 @@ class DomainController extends Controller
             ->first(fn (string $taken): bool => Str::endsWith($validated['domain'], '.'.$taken) || Str::endsWith($taken, '.'.$validated['domain']));
 
         if ($clash !== null) {
-            throw ValidationException::withMessages(['domain' => __('That domain overlaps :taken, which belongs to another institute.', ['taken' => $clash])]);
+            throw ValidationException::withMessages(['domain' => __('That domain overlaps {taken}, which belongs to another institute.', ['taken' => $clash])]);
         }
 
         $domains->addVerified($tenant, $validated['domain']);

@@ -11,6 +11,7 @@ use App\Policies\EmployeePolicy;
 use App\Services\Import\ImportBatch;
 use App\Services\Import\ImportColumn;
 use App\Services\Import\Importer;
+use App\Services\Localization\Text;
 use App\Services\People\ReferenceNumberGenerator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
@@ -52,22 +53,22 @@ class StaffImporter implements Importer
     public function columns(): array
     {
         return [
-            new ImportColumn('employee_no', 'Employee no', type: ImportColumn::CODE, hint: 'Leave blank to generate one automatically.', example: 'GHS-E0101'),
-            new ImportColumn('first_name', 'First name', required: true, example: 'Sara', preview: true),
-            new ImportColumn('last_name', 'Last name', required: true, example: 'Ahmed', preview: true),
-            new ImportColumn('is_teaching', 'Teaching', required: true, type: ImportColumn::BOOLEAN, hint: 'Yes for teachers, No for other staff.', example: 'Yes', preview: true),
-            new ImportColumn('designation', 'Designation', required: true, example: 'Mathematics teacher', preview: true),
-            new ImportColumn('department', 'Department', example: 'Science', preview: true),
-            new ImportColumn('employment_type', 'Employment type', required: true, type: ImportColumn::CHOICE, example: 'Full time', choices: self::choicesOf(EmploymentType::class)),
-            new ImportColumn('joined_on', 'Joined on', required: true, type: ImportColumn::DATE, example: '2024-08-01', preview: true),
-            new ImportColumn('qualification', 'Qualification', example: 'M.Sc. Mathematics'),
-            new ImportColumn('gender', 'Gender', type: ImportColumn::CHOICE, example: 'Female', choices: self::choicesOf(Gender::class)),
-            new ImportColumn('date_of_birth', 'Date of birth', type: ImportColumn::DATE, example: '1990-03-15'),
-            new ImportColumn('email', 'Email', example: 'sara@example.com'),
-            new ImportColumn('phone', 'Phone', hint: 'Stored encrypted.', example: '+92 300 7654321'),
-            new ImportColumn('national_id', 'National ID', hint: 'Stored encrypted.'),
-            new ImportColumn('bank_account', 'Bank account', hint: 'Stored encrypted.'),
-            new ImportColumn('address', 'Address', hint: 'Stored encrypted.'),
+            new ImportColumn('employee_no', Text::mark('Employee no'), type: ImportColumn::CODE, hint: __('Leave blank to generate one automatically.'), example: 'GHS-E0101'),
+            new ImportColumn('first_name', Text::mark('First name'), required: true, example: 'Sara', preview: true),
+            new ImportColumn('last_name', Text::mark('Last name'), required: true, example: 'Ahmed', preview: true),
+            new ImportColumn('is_teaching', Text::mark('Teaching'), required: true, type: ImportColumn::BOOLEAN, hint: __('Yes for teachers, No for other staff.'), example: 'Yes', preview: true),
+            new ImportColumn('designation', Text::mark('Designation'), required: true, example: 'Mathematics teacher', preview: true),
+            new ImportColumn('department', Text::mark('Department'), example: 'Science', preview: true),
+            new ImportColumn('employment_type', Text::mark('Employment type'), required: true, type: ImportColumn::CHOICE, example: 'Full time', choices: self::choicesOf(EmploymentType::class)),
+            new ImportColumn('joined_on', Text::mark('Joined on'), required: true, type: ImportColumn::DATE, example: '2024-08-01', preview: true),
+            new ImportColumn('qualification', Text::mark('Qualification'), example: 'M.Sc. Mathematics'),
+            new ImportColumn('gender', Text::mark('Gender'), type: ImportColumn::CHOICE, example: 'Female', choices: self::choicesOf(Gender::class)),
+            new ImportColumn('date_of_birth', Text::mark('Date of birth'), type: ImportColumn::DATE, example: '1990-03-15'),
+            new ImportColumn('email', Text::mark('Email'), example: 'sara@example.com'),
+            new ImportColumn('phone', Text::mark('Phone'), hint: __('Stored encrypted.'), example: '+92 300 7654321'),
+            new ImportColumn('national_id', Text::mark('National ID'), hint: __('Stored encrypted.')),
+            new ImportColumn('bank_account', Text::mark('Bank account'), hint: __('Stored encrypted.')),
+            new ImportColumn('address', Text::mark('Address'), hint: __('Stored encrypted.')),
         ];
     }
 
@@ -98,7 +99,7 @@ class StaffImporter implements Importer
         $errors = [];
 
         if ($line = $batch->duplicateOf('employee_no', $values['employee_no'])) {
-            $errors[] = __('Employee no :value is also used on row :line.', ['value' => $values['employee_no'], 'line' => $line]);
+            $errors[] = __('Employee no {value} is also used on row {line}.', ['value' => $values['employee_no'], 'line' => $line]);
         }
 
         if (! $this->policy->manageKind($batch->actor, $values['is_teaching'] === '1', 'create')) {

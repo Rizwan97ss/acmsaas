@@ -105,7 +105,7 @@ class SchoolClassService
 
         if ($stillScheduled !== null) {
             throw ValidationException::withMessages([
-                'subjects' => __(':subject is scheduled in this class\'s timetable and cannot be removed.', ['subject' => $stillScheduled->subject->name]),
+                'subjects' => __('{subject} is scheduled in this class\'s timetable and cannot be removed.', ['subject' => $stillScheduled->subject->name]),
             ]);
         }
 

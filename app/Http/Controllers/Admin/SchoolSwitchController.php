@@ -21,7 +21,7 @@ class SchoolSwitchController extends Controller
 
         $request->session()->put(ResolveCurrentSchool::SESSION_KEY, $school->id);
 
-        Inertia::flash('toast', ['type' => 'info', 'message' => __('Now working in :school.', ['school' => $school->name])]);
+        Inertia::flash('toast', ['type' => 'info', 'message' => __('Now working in {school}.', ['school' => $school->name])]);
 
         return to_route('dashboard');
     }

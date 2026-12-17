@@ -46,7 +46,7 @@ class PortalAccountService
             ->first() ?? throw ValidationException::withMessages(['account' => __('The portal role is missing. Run `php artisan rbac:sync`.')]);
 
         if ($this->resolver->missing($actor, $this->resolver->permissionsForRole($role)) !== []) {
-            throw ValidationException::withMessages(['account' => __('You cannot grant the :role role.', ['role' => $role->name])]);
+            throw ValidationException::withMessages(['account' => __('You cannot grant the {role} role.', ['role' => $role->name])]);
         }
 
         $user = DB::transaction(function () use ($person, $email, $role): User {

@@ -56,7 +56,7 @@ class IdCardService
             'role' => __('Student'),
             'subtitle' => $section !== null ? $section->fullName() : null,
             'fields' => array_filter([
-                __('Date of birth') => $student->date_of_birth->format('d M Y'),
+                __('Date of birth') => $student->date_of_birth->translatedFormat('d M Y'),
                 __('Blood group') => $student->blood_group,
             ]),
             'emergency' => $guardian !== null ? ['name' => $guardian->full_name, 'phone' => $guardian->phone] : null,
@@ -73,7 +73,7 @@ class IdCardService
             'subtitle' => $employee->designation,
             'fields' => array_filter([
                 __('Department') => $employee->department,
-                __('Joined') => $employee->joined_on->format('M Y'),
+                __('Joined') => $employee->joined_on->translatedFormat('M Y'),
                 __('Phone') => $employee->phone,
             ]),
             'emergency' => null,

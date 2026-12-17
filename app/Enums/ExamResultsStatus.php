@@ -14,9 +14,9 @@ enum ExamResultsStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Being marked',
-            self::Approved => 'Approved',
-            self::Published => 'Published',
+            self::Pending => __('Being marked'),
+            self::Approved => __('Approved'),
+            self::Published => __('Published'),
         };
     }
 

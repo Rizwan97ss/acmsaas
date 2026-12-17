@@ -14,9 +14,9 @@ enum GoverningBody: string
     public function label(): string
     {
         return match ($this) {
-            self::Trustees => 'Board of Trustees',
-            self::Executive => 'Executive Committee',
-            self::Advisory => 'Advisory Council',
+            self::Trustees => __('Board of Trustees'),
+            self::Executive => __('Executive Committee'),
+            self::Advisory => __('Advisory Council'),
         };
     }
 
@@ -27,7 +27,7 @@ enum GoverningBody: string
      */
     public static function suggestedPositions(): array
     {
-        return ['Chairperson', 'Patron', 'President', 'Vice President', 'Secretary General', 'Secretary', 'Joint Secretary', 'Treasurer', 'Trustee', 'Member', 'Advisor'];
+        return [__('Chairperson'), __('Patron'), __('President'), __('Vice President'), __('Secretary General'), __('Secretary'), __('Joint Secretary'), __('Treasurer'), __('Trustee'), __('Member'), __('Advisor')];
     }
 
     /**

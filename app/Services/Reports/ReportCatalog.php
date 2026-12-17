@@ -21,15 +21,18 @@ use InvalidArgumentException;
 class ReportCatalog
 {
     /**
-     * @var array<string, array{label: string, description: string, permission: string, dated: bool}>
+     * @return array<string, array{label: string, description: string, permission: string, dated: bool}>
      */
-    public const array REPORTS = [
-        'students' => ['label' => 'Student roll', 'description' => 'Current-year enrolments with class and section.', 'permission' => 'students.view', 'dated' => false],
-        'attendance' => ['label' => 'Attendance register', 'description' => 'Every attendance mark in the date range.', 'permission' => 'attendance.view', 'dated' => true],
-        'invoices' => ['label' => 'Invoices', 'description' => 'Invoices issued in the date range with balances.', 'permission' => 'invoices.view', 'dated' => true],
-        'payments' => ['label' => 'Payments', 'description' => 'Receipts in the date range, including reversals.', 'permission' => 'payments.view', 'dated' => true],
-        'expenses' => ['label' => 'Expenses', 'description' => 'Expenses in the date range with approval status.', 'permission' => 'expenses.view', 'dated' => true],
-    ];
+    public static function reports(): array
+    {
+        return [
+            'students' => ['label' => __('Student roll'), 'description' => __('Current-year enrolments with class and section.'), 'permission' => 'students.view', 'dated' => false],
+            'attendance' => ['label' => __('Attendance register'), 'description' => __('Every attendance mark in the date range.'), 'permission' => 'attendance.view', 'dated' => true],
+            'invoices' => ['label' => __('Invoices'), 'description' => __('Invoices issued in the date range with balances.'), 'permission' => 'invoices.view', 'dated' => true],
+            'payments' => ['label' => __('Payments'), 'description' => __('Receipts in the date range, including reversals.'), 'permission' => 'payments.view', 'dated' => true],
+            'expenses' => ['label' => __('Expenses'), 'description' => __('Expenses in the date range with approval status.'), 'permission' => 'expenses.view', 'dated' => true],
+        ];
+    }
 
     /**
      * @return list<array{key: string, label: string, description: string, dated: bool}>
@@ -40,7 +43,7 @@ class ReportCatalog
             return [];
         }
 
-        return array_values(collect(self::REPORTS)
+        return array_values(collect(self::reports())
             ->filter(fn (array $report): bool => $user->can($report['permission']))
             ->map(fn (array $report, string $key): array => ['key' => $key, 'label' => $report['label'], 'description' => $report['description'], 'dated' => $report['dated']])
             ->all());
@@ -52,11 +55,11 @@ class ReportCatalog
     public function build(string $report, CarbonImmutable $from, CarbonImmutable $to): array
     {
         return match ($report) {
-            'students' => [['Admission no', 'First name', 'Last name', 'Gender', 'Status', 'Class', 'Section', 'Roll no', 'Admission date'], $this->students()],
-            'attendance' => [['Date', 'Admission no', 'Student', 'Class', 'Section', 'Status', 'Remarks'], $this->attendance($from, $to)],
-            'invoices' => [['Number', 'Admission no', 'Student', 'Title', 'Issued', 'Due', 'Total', 'Paid', 'Balance', 'Status'], $this->invoices($from, $to)],
-            'payments' => [['Receipt', 'Date', 'Admission no', 'Student', 'Invoice', 'Amount', 'Method', 'Reference', 'Reversed'], $this->payments($from, $to)],
-            'expenses' => [['Number', 'Date', 'Category', 'Payee', 'Description', 'Amount', 'Method', 'Status'], $this->expenses($from, $to)],
+            'students' => [[__('Admission no'), __('First name'), __('Last name'), __('Gender'), __('Status'), __('Class'), __('Section'), __('Roll no'), __('Admission date')], $this->students()],
+            'attendance' => [[__('Date'), __('Admission no'), __('Student'), __('Class'), __('Section'), __('Status'), __('Remarks')], $this->attendance($from, $to)],
+            'invoices' => [[__('Number'), __('Admission no'), __('Student'), __('Title'), __('Issued|date'), __('Due|date'), __('Total'), __('Paid|amount'), __('Balance'), __('Status')], $this->invoices($from, $to)],
+            'payments' => [[__('Receipt'), __('Date'), __('Admission no'), __('Student'), __('Invoice'), __('Amount'), __('Method'), __('Reference'), __('Reversed')], $this->payments($from, $to)],
+            'expenses' => [[__('Number'), __('Date'), __('Category'), __('Payee'), __('Description'), __('Amount'), __('Method'), __('Status')], $this->expenses($from, $to)],
             default => throw new InvalidArgumentException("Unknown report [{$report}]."),
         };
     }

@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Import\ImportBatch;
 use App\Services\Import\ImportColumn;
 use App\Services\Import\Importer;
+use App\Services\Localization\Text;
 use App\Services\People\AdmissionService;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
@@ -47,18 +48,18 @@ class AdmissionImporter implements Importer
     public function columns(): array
     {
         return [
-            new ImportColumn('class', 'Class applied for', required: true, hint: 'Exact class name as in Classes & sections.', example: 'Class 1', preview: true),
-            new ImportColumn('academic_year', 'Academic year', hint: 'Year name; leave blank for the current year.', example: '2026-27', preview: true),
-            new ImportColumn('first_name', 'First name', required: true, example: 'Bilal', preview: true),
-            new ImportColumn('last_name', 'Last name', required: true, example: 'Raza', preview: true),
-            new ImportColumn('gender', 'Gender', required: true, type: ImportColumn::CHOICE, example: 'Male', choices: self::choicesOf(Gender::class)),
-            new ImportColumn('date_of_birth', 'Date of birth', required: true, type: ImportColumn::DATE, example: '2019-11-02', preview: true),
-            new ImportColumn('previous_school', 'Previous school', example: 'Little Stars Montessori'),
-            new ImportColumn('guardian_name', 'Guardian name', required: true, example: 'Usman Raza', preview: true),
-            new ImportColumn('guardian_relationship', 'Guardian relationship', required: true, type: ImportColumn::CHOICE, example: 'Father', choices: self::choicesOf(GuardianRelationship::class)),
-            new ImportColumn('guardian_phone', 'Guardian phone', required: true, hint: 'Stored encrypted.', example: '+92 321 5550101', preview: true),
-            new ImportColumn('guardian_email', 'Guardian email', example: 'usman@example.com'),
-            new ImportColumn('notes', 'Notes'),
+            new ImportColumn('class', Text::mark('Class applied for'), required: true, hint: __('Exact class name as in Classes & sections.'), example: 'Class 1', preview: true),
+            new ImportColumn('academic_year', Text::mark('Academic year'), hint: __('Year name; leave blank for the current year.'), example: '2026-27', preview: true),
+            new ImportColumn('first_name', Text::mark('First name'), required: true, example: 'Bilal', preview: true),
+            new ImportColumn('last_name', Text::mark('Last name'), required: true, example: 'Raza', preview: true),
+            new ImportColumn('gender', Text::mark('Gender'), required: true, type: ImportColumn::CHOICE, example: 'Male', choices: self::choicesOf(Gender::class)),
+            new ImportColumn('date_of_birth', Text::mark('Date of birth'), required: true, type: ImportColumn::DATE, example: '2019-11-02', preview: true),
+            new ImportColumn('previous_school', Text::mark('Previous school'), example: 'Little Stars Montessori'),
+            new ImportColumn('guardian_name', Text::mark('Guardian name'), required: true, example: 'Usman Raza', preview: true),
+            new ImportColumn('guardian_relationship', Text::mark('Guardian relationship'), required: true, type: ImportColumn::CHOICE, example: 'Father', choices: self::choicesOf(GuardianRelationship::class)),
+            new ImportColumn('guardian_phone', Text::mark('Guardian phone'), required: true, hint: __('Stored encrypted.'), example: '+92 321 5550101', preview: true),
+            new ImportColumn('guardian_email', Text::mark('Guardian email'), example: 'usman@example.com'),
+            new ImportColumn('notes', Text::mark('Notes')),
         ];
     }
 
@@ -85,13 +86,13 @@ class AdmissionImporter implements Importer
         $errors = [];
 
         if ($this->classNamed($batch, $values['class']) === null) {
-            $errors[] = __('There is no class named “:name”.', ['name' => $values['class']]);
+            $errors[] = __('There is no class named “{name}”.', ['name' => $values['class']]);
         }
 
         if ($this->yearNamed($batch, $values['academic_year']) === null) {
             $errors[] = $values['academic_year'] === null
                 ? __('No current academic year is set. Fill the Academic year column.')
-                : __('There is no academic year named “:name”.', ['name' => $values['academic_year']]);
+                : __('There is no academic year named “{name}”.', ['name' => $values['academic_year']]);
         }
 
         return $errors;

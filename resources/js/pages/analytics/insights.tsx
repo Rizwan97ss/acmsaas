@@ -227,7 +227,7 @@ function AttendanceSection({
                             title="Attendance rate by weekday"
                             valueLabel="%"
                             data={trends.weekdays.map((d) => ({
-                                label: d.weekday.slice(0, 3),
+                                label: d.weekday,
                                 value: d.rate ?? 0,
                             }))}
                         />

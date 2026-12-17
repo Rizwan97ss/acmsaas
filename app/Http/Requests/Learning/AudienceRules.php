@@ -41,7 +41,7 @@ trait AudienceRules
         $class = SchoolClass::query()->find($classId);
 
         if ($class !== null && ! $class->subjects()->whereKey($this->integer('subject_id'))->exists()) {
-            $validator->errors()->add('subject_id', __('This subject is not taught in :class.', ['class' => $class->name]));
+            $validator->errors()->add('subject_id', __('This subject is not taught in {class}.', ['class' => $class->name]));
         }
     }
 }

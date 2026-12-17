@@ -12,6 +12,8 @@ use App\Models\Invoice;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\Finance\BillingService;
+use App\Services\Localization\LocaleResolver;
+use App\Services\Localization\Locales;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -37,24 +39,24 @@ class HostelService
         }
 
         if (($hostel->type === HostelType::Boys && $student->gender !== Gender::Male) || ($hostel->type === HostelType::Girls && $student->gender !== Gender::Female)) {
-            throw ValidationException::withMessages(['student_id' => __(':name cannot stay in a :type hostel.', ['name' => $student->full_name, 'type' => strtolower($hostel->type->label())])]);
+            throw ValidationException::withMessages(['student_id' => $hostel->type === HostelType::Boys ? __('{name} cannot stay in a boys hostel.', ['name' => $student->full_name]) : __('{name} cannot stay in a girls hostel.', ['name' => $student->full_name])]);
         }
 
         return DB::transaction(function () use ($room, $student, $bed, $actor, $from): HostelAllocation {
             $room = HostelRoom::query()->lockForUpdate()->findOrFail($room->id);
 
             if (HostelAllocation::query()->where('student_id', $student->id)->whereNull('ends_on')->exists()) {
-                throw ValidationException::withMessages(['student_id' => __(':name already has a hostel bed. Move or vacate it first.', ['name' => $student->full_name])]);
+                throw ValidationException::withMessages(['student_id' => __('{name} already has a hostel bed. Move or vacate it first.', ['name' => $student->full_name])]);
             }
 
             $occupied = HostelAllocation::query()->where('hostel_room_id', $room->id)->whereNull('ends_on')->lockForUpdate()->get();
 
             if ($occupied->count() >= $room->capacity) {
-                throw ValidationException::withMessages(['hostel_room_id' => __('Room :room is full.', ['room' => $room->name])]);
+                throw ValidationException::withMessages(['hostel_room_id' => __('Room {room} is full.', ['room' => $room->name])]);
             }
 
             if ($bed !== null && $bed !== '' && $occupied->contains('bed_label', $bed)) {
-                throw ValidationException::withMessages(['bed_label' => __('Bed :bed is taken.', ['bed' => $bed])]);
+                throw ValidationException::withMessages(['bed_label' => __('Bed {bed} is taken.', ['bed' => $bed])]);
             }
 
             return HostelAllocation::query()->create([
@@ -101,7 +103,11 @@ class HostelService
         }
 
         $year = AcademicYear::query()->current()->first() ?? throw ValidationException::withMessages(['month' => __('Set a current academic year first.')]);
-        $title = __('Hostel fee, :hostel, :month', ['hostel' => $hostel->name, 'month' => $month->format('F Y')]);
+        $titleIn = fn (string $locale): string => __('Hostel fee, {hostel}, {month}', ['hostel' => $hostel->name, 'month' => $month->settings(['locale' => $locale])->translatedFormat('F Y')], $locale);
+        $title = $titleIn(app(LocaleResolver::class)->schoolLocale($hostel->school_id));
+
+        // Already billed under any language's title: the school may have changed its language.
+        $titles = array_values(array_unique(array_map($titleIn, array_keys(app(Locales::class)->available()))));
 
         $residents = HostelAllocation::query()
             ->whereIn('hostel_room_id', $hostel->rooms()->select('id'))
@@ -113,7 +119,7 @@ class HostelService
         $skipped = 0;
 
         foreach ($residents as $allocation) {
-            if (Invoice::query()->where('student_id', $allocation->student_id)->where('title', $title)->exists()) {
+            if (Invoice::query()->where('student_id', $allocation->student_id)->whereIn('title', $titles)->exists()) {
                 $skipped++;
 
                 continue;
@@ -121,7 +127,7 @@ class HostelService
 
             $this->billing->createInvoice($actor, $year, $allocation->student_id, $title, $month->startOfMonth(), $month->startOfMonth()->addDays(14), [[
                 'fee_item_id' => null,
-                'description' => __(':hostel, room :room', ['hostel' => $hostel->name, 'room' => $allocation->room->name]),
+                'description' => __('{hostel}, room {room}', ['hostel' => $hostel->name, 'room' => $allocation->room->name]),
                 'amount' => $hostel->monthly_fee,
                 'discount' => 0,
             ]]);

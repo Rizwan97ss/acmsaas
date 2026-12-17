@@ -11,9 +11,9 @@ enum CertificateStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'Draft',
-            self::Issued => 'Issued',
-            self::Revoked => 'Revoked',
+            self::Draft => __('Draft'),
+            self::Issued => __('Issued'),
+            self::Revoked => __('Revoked'),
         };
     }
 

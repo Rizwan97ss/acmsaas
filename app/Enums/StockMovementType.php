@@ -11,9 +11,9 @@ enum StockMovementType: string
     public function label(): string
     {
         return match ($this) {
-            self::In => 'Received',
-            self::Out => 'Issued',
-            self::Adjust => 'Stock count',
+            self::In => __('Received'),
+            self::Out => __('Issued|stock'),
+            self::Adjust => __('Stock count'),
         };
     }
 

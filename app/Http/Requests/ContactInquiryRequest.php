@@ -36,8 +36,8 @@ class ContactInquiryRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:32', 'regex:/^\+?[0-9\s\-()]{6,32}$/'],
             'organization' => ['nullable', 'string', 'max:150'],
             'role' => ['nullable', 'string', 'max:60'],
-            'school_size' => ['nullable', Rule::in(array_keys(ContactInquiry::SCHOOL_SIZES))],
-            'interest' => ['required', Rule::in(array_keys(ContactInquiry::INTERESTS))],
+            'school_size' => ['nullable', Rule::in(array_keys(ContactInquiry::schoolSizes()))],
+            'interest' => ['required', Rule::in(array_keys(ContactInquiry::interests()))],
             'message' => ['required', 'string', 'min:10', 'max:3000'],
             'website' => ['nullable', 'string', 'max:255'],
         ];

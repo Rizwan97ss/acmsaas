@@ -108,7 +108,7 @@ class LoanController extends Controller
         $borrower = $this->library->resolveBorrower($validated['borrower']);
         $loan = $this->library->issue($book, $borrower, $request->user(), isset($validated['due_on']) ? CarbonImmutable::parse($validated['due_on']) : null);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Issued “:title”, due :date.', ['title' => $book->title, 'date' => $loan->due_on->toDateString()])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Issued “{title}”, due {date}.', ['title' => $book->title, 'date' => $loan->due_on->toDateString()])]);
 
         return back();
     }

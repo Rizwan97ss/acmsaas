@@ -6,9 +6,11 @@ use App\Concerns\Auditable;
 use App\Concerns\HasBlindIndexes;
 use App\Concerns\HasRoles;
 use App\Enums\UserScope;
+use App\Services\Localization\LocaleResolver;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -44,7 +46,7 @@ use LogicException;
  */
 #[Fillable(['name', 'email', 'password', 'phone', 'school_id', 'is_active'])]
 #[Hidden(['password', 'phone_index', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use Auditable, HasApiTokens, HasBlindIndexes, HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
@@ -170,5 +172,13 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $attribute === 'phone'
             ? (string) preg_replace('/\D+/', '', $value)
             : mb_strtolower(trim($value));
+    }
+
+    /**
+     * The language of emails and notifications to this user.
+     */
+    public function preferredLocale(): string
+    {
+        return app(LocaleResolver::class)->forRecipient($this);
     }
 }

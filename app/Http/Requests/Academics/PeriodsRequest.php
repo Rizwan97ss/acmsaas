@@ -52,7 +52,7 @@ class PeriodsRequest extends FormRequest
                     $next = $periods[$index + 1] ?? null;
 
                     if ($next !== null && $period['ends_at'] > $next['starts_at']) {
-                        $validator->errors()->add("periods.{$index}.ends_at", __(':first ends after :second starts.', ['first' => $period['name'], 'second' => $next['name']]));
+                        $validator->errors()->add("periods.{$index}.ends_at", __('{first} ends after {second} starts.', ['first' => $period['name'], 'second' => $next['name']]));
                     }
                 }
             },

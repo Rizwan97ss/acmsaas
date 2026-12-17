@@ -59,7 +59,7 @@ class ThrottleAuthEndpoints
                 Log::warning('Auth endpoint throttled.', ['route' => $routeName, 'ip' => $request->ip(), 'user_id' => $request->user()?->id]);
 
                 throw ValidationException::withMessages([
-                    $field => __('Too many attempts. Please try again in :seconds seconds.', ['seconds' => $seconds]),
+                    $field => __('{seconds, plural, one {Too many attempts. Please try again in # second.} other {Too many attempts. Please try again in # seconds.}}', ['seconds' => $seconds]),
                 ]);
             }
         }

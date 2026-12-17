@@ -32,20 +32,32 @@ class ContactInquiry extends Model
     /** @use HasFactory<ContactInquiryFactory> */
     use HasFactory;
 
-    public const array INTERESTS = [
-        'demo' => 'Book a demo',
-        'pricing' => 'Pricing and plans',
-        'migration' => 'Moving from another system',
-        'partnership' => 'Partnership',
-        'other' => 'Something else',
-    ];
+    /**
+     * @return array<string, string>
+     */
+    public static function interests(): array
+    {
+        return [
+            'demo' => __('Book a demo'),
+            'pricing' => __('Pricing and plans'),
+            'migration' => __('Moving from another system'),
+            'partnership' => __('Partnership'),
+            'other' => __('Something else'),
+        ];
+    }
 
-    public const array SCHOOL_SIZES = [
-        'under_300' => 'Fewer than 300 students',
-        '300_1000' => '300 – 1,000 students',
-        '1000_3000' => '1,000 – 3,000 students',
-        'over_3000' => 'More than 3,000 students',
-    ];
+    /**
+     * @return array<string, string>
+     */
+    public static function schoolSizes(): array
+    {
+        return [
+            'under_300' => __('Fewer than 300 students'),
+            '300_1000' => __('300 – 1,000 students'),
+            '1000_3000' => __('1,000 – 3,000 students'),
+            'over_3000' => __('More than 3,000 students'),
+        ];
+    }
 
     /**
      * @return array<string, string>

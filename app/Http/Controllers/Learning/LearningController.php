@@ -38,7 +38,7 @@ abstract class LearningController extends Controller
 
         return $record->section !== null
             ? "{$record->schoolClass->name} – {$record->section->name}"
-            : __(':class (all sections)', ['class' => $record->schoolClass->name]);
+            : __('{class} (all sections)', ['class' => $record->schoolClass->name]);
     }
 
     /**

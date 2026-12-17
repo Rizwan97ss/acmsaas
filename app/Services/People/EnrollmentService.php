@@ -71,7 +71,7 @@ class EnrollmentService
 
         if ($occupied >= $section->capacity) {
             throw ValidationException::withMessages([
-                'section_id' => __('Section :section is full (:capacity students).', ['section' => $section->name, 'capacity' => $section->capacity]),
+                'section_id' => __('{capacity, plural, one {Section {section} is full (# student).} other {Section {section} is full (# students).}}', ['section' => $section->name, 'capacity' => $section->capacity]),
             ]);
         }
     }
@@ -86,7 +86,7 @@ class EnrollmentService
             ->exists();
 
         if ($taken) {
-            throw ValidationException::withMessages(['roll_number' => __('Roll number :number is already taken in this section.', ['number' => $rollNumber])]);
+            throw ValidationException::withMessages(['roll_number' => __('Roll number {number} is already taken in this section.', ['number' => $rollNumber])]);
         }
     }
 

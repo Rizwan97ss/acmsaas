@@ -16,11 +16,11 @@ enum QuestionType: string
     public function label(): string
     {
         return match ($this) {
-            self::SingleChoice => 'Single choice',
-            self::MultipleChoice => 'Multiple choice',
-            self::TrueFalse => 'True or false',
-            self::ShortAnswer => 'Short answer',
-            self::Essay => 'Essay',
+            self::SingleChoice => __('Single choice'),
+            self::MultipleChoice => __('Multiple choice'),
+            self::TrueFalse => __('True or false'),
+            self::ShortAnswer => __('Short answer'),
+            self::Essay => __('Essay'),
         };
     }
 

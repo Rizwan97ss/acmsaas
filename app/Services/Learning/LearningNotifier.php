@@ -4,6 +4,7 @@ namespace App\Services\Learning;
 
 use App\Enums\LiveClassStatus;
 use App\Enums\PublishStatus;
+use App\Enums\QuizType;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\LiveClass;
@@ -11,12 +12,12 @@ use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\User;
 use App\Notifications\LearningUpdate;
+use App\Services\Localization\Text;
 use App\Services\Settings\SettingsService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Str;
 
 /**
  * Tells students about new learning content, upcoming live classes and marked work.
@@ -45,9 +46,10 @@ class LearningNotifier
 
         $this->send($recipients, new LearningUpdate(
             'lesson',
-            __('New course: :title', ['title' => $course->title]),
-            $course->subject->name,
+            Text::mark('New course: {title}'),
+            '{subject}',
             route('learn.courses.show', $course, false),
+            ['title' => $course->title, 'subject' => $course->subject->name],
         ));
 
         $course->lessons()->where('status', PublishStatus::Published)->whereNull('notified_at')->update(['notified_at' => now()]);
@@ -68,9 +70,10 @@ class LearningNotifier
 
         $this->send($recipients, new LearningUpdate(
             'lesson',
-            __('New lesson: :title', ['title' => $lesson->title]),
-            __(':subject · :course', ['subject' => $course->subject->name, 'course' => $course->title]),
+            Text::mark('New lesson: {title}'),
+            '{subject} · {course}',
             route('learn.lessons.show', $lesson, false),
+            ['title' => $lesson->title, 'subject' => $course->subject->name, 'course' => $course->title],
         ));
 
         $lesson->forceFill(['notified_at' => now()])->saveQuietly();
@@ -88,9 +91,10 @@ class LearningNotifier
 
         $this->send($recipients, new LearningUpdate(
             'quiz',
-            __('New :type: :title', ['type' => Str::lower($quiz->type->label()), 'title' => $quiz->title]),
-            $quiz->closes_at !== null ? __('Closes :date', ['date' => $quiz->closes_at->toDayDateTimeString()]) : __('Open now'),
+            $quiz->type === QuizType::Quiz ? Text::mark('New quiz: {title}') : Text::mark('New test: {title}'),
+            $quiz->closes_at !== null ? Text::mark('Closes {date}') : Text::mark('Open now'),
             route('learn.quizzes.show', $quiz, false),
+            ['title' => $quiz->title, 'date' => $quiz->closes_at],
         ));
 
         $quiz->forceFill(['notified_at' => now()])->saveQuietly();
@@ -102,15 +106,12 @@ class LearningNotifier
     {
         $recipients = $this->scope->studentUsers($liveClass->academic_year_id, $liveClass->school_class_id, $liveClass->section_id);
 
-        $title = $changed
-            ? __('Live class updated: :title', ['title' => $liveClass->title])
-            : __('Live class scheduled: :title', ['title' => $liveClass->title]);
-
         $this->send($recipients, new LearningUpdate(
             'live_class',
-            $title,
-            $liveClass->starts_at->toDayDateTimeString().' · '.$liveClass->provider->label(),
+            $changed ? Text::mark('Live class updated: {title}') : Text::mark('Live class scheduled: {title}'),
+            '{date} · {provider}',
             route('learn.index', [], false),
+            ['title' => $liveClass->title, 'date' => $liveClass->starts_at, 'provider' => $liveClass->provider],
         ));
 
         return $recipients->count();
@@ -122,9 +123,10 @@ class LearningNotifier
 
         $this->send($recipients, new LearningUpdate(
             'live_class',
-            __('Live class cancelled: :title', ['title' => $liveClass->title]),
-            __('It was planned for :date.', ['date' => $liveClass->starts_at->toDayDateTimeString()]),
+            Text::mark('Live class cancelled: {title}'),
+            Text::mark('It was planned for {date}.'),
             route('learn.index', [], false),
+            ['title' => $liveClass->title, 'date' => $liveClass->starts_at],
         ));
 
         return $recipients->count();
@@ -145,9 +147,10 @@ class LearningNotifier
 
         $this->send($this->scope->studentUsers($liveClass->academic_year_id, $liveClass->school_class_id, $liveClass->section_id), new LearningUpdate(
             'live_class',
-            __('Starting soon: :title', ['title' => $liveClass->title]),
-            __('Starts at :time. Join from your learning page.', ['time' => $liveClass->starts_at->format('H:i')]),
+            Text::mark('Starting soon: {title}'),
+            Text::mark('Starts at {time}. Join from your learning page.'),
             route('learn.index', [], false),
+            ['title' => $liveClass->title, 'time' => $liveClass->starts_at->format('H:i')],
         ));
 
         $liveClass->forceFill(['reminded_at' => now()])->saveQuietly();
@@ -166,9 +169,10 @@ class LearningNotifier
 
         $user->notify(new LearningUpdate(
             'quiz',
-            __('Marked: :title', ['title' => $attempt->quiz->title]),
-            __('You scored :score out of :max.', ['score' => (float) $attempt->score, 'max' => (float) $attempt->max_score]),
+            Text::mark('Marked: {title}'),
+            Text::mark('You scored {score} out of {max}.'),
             route('learn.quizzes.show', $attempt->quiz_id, false),
+            ['title' => $attempt->quiz->title, 'score' => (float) $attempt->score, 'max' => (float) $attempt->max_score],
         ));
     }
 
@@ -176,9 +180,10 @@ class LearningNotifier
     {
         $student->notify(new LearningUpdate(
             'assignment',
-            __('Feedback on :title', ['title' => $title]),
-            __('Your teacher has marked your work.'),
+            Text::mark('Feedback on {title}'),
+            Text::mark('Your teacher has marked your work.'),
             route('academics.assignments.show', $assignmentId, false),
+            ['title' => $title],
         ));
     }
 

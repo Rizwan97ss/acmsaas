@@ -37,7 +37,7 @@ def test_at_risk_flags_low_attendance_and_recent_absences(signed_post):
     result = signed_post("/v1/attendance/at-risk", {"students": students, "threshold": 75}).json()
 
     assert [s["student_id"] for s in result["students"]] == [2, 3]
-    assert result["students"][0]["reasons"] == ["Attendance below 75%"]
+    assert result["students"][0]["reasons"] == [{"code": "low_attendance", "value": 75.0}]
     assert result["summary"]["at_risk"] == 2
 
 
@@ -73,7 +73,7 @@ def test_finance_forecast_and_aging(signed_post):
     assert projected[0]["value"] > 85_000
     assert all(p["low"] <= p["value"] <= p["high"] for p in projected)
     assert result["history"][0]["collection_rate"] == 55.0
-    assert {a["bucket"]: a["amount"] for a in result["aging"]} == {"Not yet due": 1_000, "1–30 days": 2_000, "31–60 days": 0, "61–90 days": 0, "90+ days": 3_000}
+    assert {a["bucket"]: a["amount"] for a in result["aging"]} == {"not_due": 1_000, "1_30": 2_000, "31_60": 0, "61_90": 0, "over_90": 3_000}
 
 
 def test_finance_forecast_needs_three_months(signed_post):
@@ -106,8 +106,8 @@ def test_learning_engagement_scores_bands_and_reasons(signed_post):
     ordered = [s["student_id"] for s in result["students"]]
     assert ordered[0] == 2 and ordered[-1] == 1
     assert result["students"][0]["band"] == "low"
-    assert "few lessons completed" in result["students"][0]["reasons"]
-    assert "not active recently" in result["students"][0]["reasons"]
+    assert {"code": "few_lessons"} in result["students"][0]["reasons"]
+    assert {"code": "not_active"} in result["students"][0]["reasons"]
     assert result["students"][-1]["score"] == 98.0
     assert {b["band"]: b["students"] for b in result["bands"]}["high"] >= 1
     assert result["summary"]["students"] == 3
@@ -164,3 +164,22 @@ def test_exam_analysis_needs_two_students_and_rejects_bad_input(signed_post):
     assert signed_post("/v1/exams/analysis", single).json() == {"summary": None, "items": [], "sections": []}
 
     assert signed_post("/v1/exams/analysis", _exam_payload() | {"max_score": 0}).status_code == 422
+
+
+def test_report_uses_the_labels_and_direction_it_is_sent(signed_post):
+    payload = {
+        "title": "Report",
+        "locale": "ar",
+        "direction": "rtl",
+        "labels": {"attendance_rate": "نسبة <b>الحضور</b>", "attendance_summary": "الحضور {rate}% في {days} يوم: {trend}", "unknown": "بيانات غير كافية"},
+        "attendance": {"days": _days([90, 80])},
+    }
+    page = signed_post("/v1/reports/html", payload).text
+
+    assert '<html lang="ar" dir="rtl">' in page
+    assert "الحضور 85.0% في 2 يوم: بيانات غير كافية" in page
+    assert "<b>الحضور" not in page
+
+
+def test_report_rejects_a_locale_that_is_not_one(signed_post):
+    assert signed_post("/v1/reports/html", {"title": "Report", "locale": '"><script>'}).status_code == 422

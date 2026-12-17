@@ -48,12 +48,12 @@ class SettingsController extends Controller
         return Inertia::render('admin/settings/edit', [
             'groups' => collect($groups)->map(fn (array $definition, string $key): array => [
                 'key' => $key,
-                'label' => $definition['label'],
+                'label' => __($definition['label']),
             ])->values(),
             'group' => [
                 'key' => $group,
-                'label' => $groups[$group]['label'],
-                'description' => $groups[$group]['description'] ?? null,
+                'label' => __($groups[$group]['label']),
+                'description' => isset($groups[$group]['description']) ? __($groups[$group]['description']) : null,
             ],
             'scope' => $this->scope()->value,
             'scopeLabel' => app(Tenancy::class)->isSingle()

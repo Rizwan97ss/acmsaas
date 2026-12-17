@@ -139,7 +139,7 @@ class RoleService
 
         if ($missing !== []) {
             throw ValidationException::withMessages([
-                'permissions' => __('You cannot grant permissions you do not hold: :list', ['list' => implode(', ', $missing)]),
+                'permissions' => __('You cannot grant permissions you do not hold: {list}', ['list' => implode(', ', $missing)]),
             ]);
         }
     }

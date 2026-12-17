@@ -14,9 +14,9 @@ enum HostelType: string
     public function label(): string
     {
         return match ($this) {
-            self::Boys => 'Boys',
-            self::Girls => 'Girls',
-            self::Mixed => 'Mixed',
+            self::Boys => __('Boys'),
+            self::Girls => __('Girls'),
+            self::Mixed => __('Mixed'),
         };
     }
 

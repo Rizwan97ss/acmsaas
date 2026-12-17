@@ -131,7 +131,7 @@ class CertificateController extends Controller
         Gate::authorize('certificates.approve');
 
         $this->certificates->issue($certificate, $request->user());
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Certificate :serial issued.', ['serial' => $certificate->serial_no])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Certificate {serial} issued.', ['serial' => $certificate->serial_no])]);
 
         return back();
     }

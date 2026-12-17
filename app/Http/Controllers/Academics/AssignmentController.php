@@ -134,7 +134,7 @@ class AssignmentController extends Controller
 
         $this->storeAttachments($request, $assignment);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Assignment set for :section.', ['section' => $section->fullName()])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Assignment set for {section}.', ['section' => $section->fullName()])]);
 
         return to_route('academics.assignments.show', $assignment);
     }
@@ -321,7 +321,7 @@ class AssignmentController extends Controller
         abort_unless($this->scope->canAccessSection($request->user(), $section, $year, 'assignments'), 403);
 
         if (! $section->schoolClass->subjects()->whereKey($request->integer('subject_id'))->exists()) {
-            throw ValidationException::withMessages(['subject_id' => __('This subject is not taught in :class.', ['class' => $section->schoolClass->name])]);
+            throw ValidationException::withMessages(['subject_id' => __('This subject is not taught in {class}.', ['class' => $section->schoolClass->name])]);
         }
 
         return $section;

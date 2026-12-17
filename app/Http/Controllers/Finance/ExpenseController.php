@@ -105,7 +105,7 @@ class ExpenseController extends Controller
 
         $expense = $this->expenses->submit($request->user(), (int) $this->currentSchool->id(), $this->validated($request));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Expense :no submitted for approval.', ['no' => $expense->number])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Expense {no} submitted for approval.', ['no' => $expense->number])]);
 
         return to_route('finance.expenses.index');
     }
@@ -132,7 +132,7 @@ class ExpenseController extends Controller
 
         $this->expenses->review($request->user(), $expense, ExpenseStatus::from($validated['decision']), $validated['note'] ?? null);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Expense :status.', ['status' => strtolower(ExpenseStatus::from($validated['decision'])->label())])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => ExpenseStatus::from($validated['decision']) === ExpenseStatus::Approved ? __('Expense approved.') : __('Expense rejected.')]);
 
         return to_route('finance.expenses.index');
     }

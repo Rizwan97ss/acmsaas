@@ -14,12 +14,12 @@ enum GuardianRelationship: string
     public function label(): string
     {
         return match ($this) {
-            self::Father => 'Father',
-            self::Mother => 'Mother',
-            self::Guardian => 'Guardian',
-            self::Grandparent => 'Grandparent',
-            self::Sibling => 'Sibling',
-            self::Other => 'Other',
+            self::Father => __('Father'),
+            self::Mother => __('Mother'),
+            self::Guardian => __('Guardian'),
+            self::Grandparent => __('Grandparent'),
+            self::Sibling => __('Sibling'),
+            self::Other => __('Other'),
         };
     }
 

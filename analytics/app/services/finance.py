@@ -10,7 +10,7 @@ import pandas as pd
 
 from app.schemas import FinanceForecastRequest
 
-AGING_BUCKETS = [("Not yet due", None, 0), ("1–30 days", 1, 30), ("31–60 days", 31, 60), ("61–90 days", 61, 90), ("90+ days", 91, None)]
+AGING_BUCKETS = [("not_due", None, 0), ("1_30", 1, 30), ("31_60", 31, 60), ("61_90", 61, 90), ("over_90", 91, None)]
 Z_80 = 1.2816
 
 

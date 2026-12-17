@@ -86,7 +86,7 @@ class TenantController extends Controller
         }
 
         PlatformAuditLog::record('tenant.created', $tenant, ['slug' => $tenant->slug, 'owner' => $request->validated('owner_email')]);
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name is ready at :url', ['name' => $tenant->name, 'url' => $tenant->url()])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{name} is ready at {url}', ['name' => $tenant->name, 'url' => $tenant->url()])]);
 
         return to_route('central.tenants.show', $tenant);
     }
@@ -163,7 +163,7 @@ class TenantController extends Controller
 
         $tenant->forceFill(['status' => TenantStatus::Suspended, 'suspended_at' => now()])->save();
         PlatformAuditLog::record('tenant.suspended', $tenant, array_filter(['reason' => $reason]));
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name is suspended. Nobody can sign in until it is reactivated.', ['name' => $tenant->name])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{name} is suspended. Nobody can sign in until it is reactivated.', ['name' => $tenant->name])]);
 
         return back();
     }
@@ -176,7 +176,7 @@ class TenantController extends Controller
 
         $tenant->forceFill(['status' => TenantStatus::Active, 'suspended_at' => null])->save();
         PlatformAuditLog::record('tenant.activated', $tenant);
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name is active again.', ['name' => $tenant->name])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{name} is active again.', ['name' => $tenant->name])]);
 
         return back();
     }
@@ -192,13 +192,13 @@ class TenantController extends Controller
             'confirm' => ['required', 'string', 'in:'.$tenant->slug],
             'password' => ['required', 'string', 'current_password:platform'],
         ], [
-            'confirm.in' => __('Type :slug to confirm.', ['slug' => $tenant->slug]),
+            'confirm.in' => __('Type {slug} to confirm.', ['slug' => $tenant->slug]),
         ]);
 
         $details = ['tenant' => $tenant->id, 'slug' => $tenant->slug, 'name' => $tenant->name, 'database' => $tenant->database];
         $this->provisioner->delete($tenant);
         PlatformAuditLog::record('tenant.deleted', null, $details);
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name and all its data were deleted.', ['name' => $details['name']])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{name} and all its data were deleted.', ['name' => $details['name']])]);
 
         return to_route('central.tenants.index');
     }

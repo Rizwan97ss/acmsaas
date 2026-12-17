@@ -78,7 +78,7 @@ class StudentController extends Controller
             $request->enrollmentPayload(),
         );
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Student :no created.', ['no' => $student->admission_no])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Student {no} created.', ['no' => $student->admission_no])]);
 
         return to_route('people.students.show', $student);
     }

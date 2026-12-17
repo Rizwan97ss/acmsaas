@@ -135,7 +135,7 @@ class UserService
 
         foreach ($roles as $role) {
             if ($this->resolver->missing($actor, $this->resolver->permissionsForRole($role)) !== []) {
-                throw ValidationException::withMessages(['roles' => __('You cannot assign the :role role because it grants permissions you do not hold.', ['role' => $role->name])]);
+                throw ValidationException::withMessages(['roles' => __('You cannot assign the {role} role because it grants permissions you do not hold.', ['role' => $role->name])]);
             }
         }
 

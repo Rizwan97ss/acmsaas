@@ -53,7 +53,7 @@ class PayrollController extends Controller
         $validated = $request->validate(['period' => ['required', 'date_format:Y-m']]);
         $run = $this->payroll->generate($request->user(), (int) $this->currentSchool->id(), $validated['period']);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Payroll for :period calculated.', ['period' => $run->period])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Payroll for {period} calculated.', ['period' => $run->period])]);
 
         return to_route('hr.payroll.show', $run);
     }
@@ -213,7 +213,7 @@ class PayrollController extends Controller
 
         $this->payroll->saveProfile($employee, Money::toCents($validated['basic']), $lines($validated['allowances']), $lines($validated['deductions']));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Salary saved for :name.', ['name' => $employee->full_name])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Salary saved for {name}.', ['name' => $employee->full_name])]);
 
         return to_route('hr.payroll.salaries');
     }

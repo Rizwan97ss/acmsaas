@@ -23,8 +23,8 @@ class ContactInquiryFactory extends Factory
             'phone' => fake()->optional()->numerify('+92 3## #######'),
             'organization' => fake()->optional()->company().' School',
             'role' => fake()->optional()->randomElement(['Principal', 'Administrator', 'Owner', 'IT lead']),
-            'school_size' => fake()->optional()->randomElement(array_keys(ContactInquiry::SCHOOL_SIZES)),
-            'interest' => fake()->randomElement(array_keys(ContactInquiry::INTERESTS)),
+            'school_size' => fake()->optional()->randomElement(array_keys(ContactInquiry::schoolSizes())),
+            'interest' => fake()->randomElement(array_keys(ContactInquiry::interests())),
             'message' => fake()->paragraph(),
             'ip_address' => fake()->ipv4(),
         ];

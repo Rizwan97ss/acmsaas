@@ -61,7 +61,7 @@ class OnlineExamRequest extends FormRequest
                 $window = Carbon::parse((string) $this->input('starts_at'))->diffInMinutes(Carbon::parse((string) $this->input('ends_at')));
 
                 if ($this->integer('duration_minutes') > $window) {
-                    $validator->errors()->add('duration_minutes', __('The duration is longer than the exam window (:minutes minutes).', ['minutes' => (int) $window]));
+                    $validator->errors()->add('duration_minutes', __('{minutes, plural, one {The duration is longer than the exam window (# minute).} other {The duration is longer than the exam window (# minutes).}}', ['minutes' => (int) $window]));
                 }
             },
         ];

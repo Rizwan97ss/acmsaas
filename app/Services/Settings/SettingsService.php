@@ -174,9 +174,9 @@ class SettingsService
 
             $fields[] = [
                 'name' => Str::after($key, "{$group}."),
-                'label' => $definition['label'],
+                'label' => (string) __($definition['label']),
                 'type' => $definition['type'],
-                'description' => $definition['description'] ?? null,
+                'description' => isset($definition['description']) ? (string) __($definition['description']) : null,
                 'options' => $this->optionsOf($definition),
                 ...$state,
             ];
@@ -223,8 +223,8 @@ class SettingsService
     private function optionsOf(array $definition): ?array
     {
         return isset($definition['options_from'])
-            ? ['' => (string) $definition['empty_label'], ...app($definition['options_from'])->options()]
-            : ($definition['options'] ?? null);
+            ? ['' => __($definition['empty_label']), ...app($definition['options_from'])->options()]
+            : (isset($definition['options']) ? array_map(fn (string $label): string => __($label), $definition['options']) : null);
     }
 
     /**

@@ -7,6 +7,7 @@ use App\Services\Settings\SettingsService;
 use App\Services\Tenancy\CurrentSchool;
 use App\Services\Tenancy\Tenancy;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 /**
  * Validates a settings group against the rules declared in config/settings.php.
@@ -45,9 +46,10 @@ class UpdateSettingsRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return collect($this->rules())
-            ->keys()
-            ->mapWithKeys(fn (string $key): array => [$key => str($key)->after('values.')->replace('_', ' ')->toString()])
+        $group = (string) $this->route('group');
+
+        return collect(app(SettingsService::class)->definitionsFor($group, $this->scope()))
+            ->mapWithKeys(fn (array $definition, string $key): array => ['values.'.Str::after($key, "{$group}.") => (string) __($definition['label'])])
             ->all();
     }
 }

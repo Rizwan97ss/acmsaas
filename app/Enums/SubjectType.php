@@ -11,9 +11,9 @@ enum SubjectType: string
     public function label(): string
     {
         return match ($this) {
-            self::Core => 'Core',
-            self::Elective => 'Elective',
-            self::Extracurricular => 'Extracurricular',
+            self::Core => __('Core'),
+            self::Elective => __('Elective'),
+            self::Extracurricular => __('Extracurricular'),
         };
     }
 }

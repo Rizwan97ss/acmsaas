@@ -74,7 +74,7 @@ class AdmissionController extends Controller
     {
         $application = $this->admissions->submit($request->user(), (int) $currentSchool->id(), $request->validated());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Application :no recorded.', ['no' => $application->application_no])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Application {no} recorded.', ['no' => $application->application_no])]);
 
         return to_route('people.admissions.show', $application);
     }
@@ -132,7 +132,7 @@ class AdmissionController extends Controller
         $decision = AdmissionStatus::from($validated['decision']);
         $this->admissions->decide($admission, $request->user(), $decision, $validated['notes'] ?? null);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Application :status.', ['status' => strtolower($decision->label())])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $decision === AdmissionStatus::Approved ? __('Application approved.') : __('Application rejected.')]);
 
         return to_route('people.admissions.show', $admission);
     }
@@ -145,7 +145,7 @@ class AdmissionController extends Controller
             $request->filled('admission_no') ? $request->string('admission_no')->toString() : null,
         );
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name enrolled as :no.', ['name' => $student->full_name, 'no' => $student->admission_no])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{name} enrolled as {no}.', ['name' => $student->full_name, 'no' => $student->admission_no])]);
 
         return to_route('people.students.show', $student);
     }

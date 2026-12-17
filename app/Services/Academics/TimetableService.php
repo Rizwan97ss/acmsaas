@@ -45,7 +45,7 @@ class TimetableService
         $section = Section::query()->with('schoolClass')->findOrFail($data['section_id']);
 
         if (! $section->schoolClass->subjects()->whereKey($data['subject_id'])->exists()) {
-            throw ValidationException::withMessages(['subject_id' => __('This subject is not taught in :class.', ['class' => $section->schoolClass->name])]);
+            throw ValidationException::withMessages(['subject_id' => __('This subject is not taught in {class}.', ['class' => $section->schoolClass->name])]);
         }
 
         $slot = TimetableEntry::query()
@@ -63,7 +63,7 @@ class TimetableService
 
             if ($clash !== null) {
                 throw ValidationException::withMessages([
-                    'teacher_id' => __('This teacher is already teaching :section in that slot.', ['section' => $clash->section->fullName()]),
+                    'teacher_id' => __('This teacher is already teaching {section} in that slot.', ['section' => $clash->section->fullName()]),
                 ]);
             }
         }
@@ -73,7 +73,7 @@ class TimetableService
 
             if ($clash !== null) {
                 throw ValidationException::withMessages([
-                    'room' => __('Room :room is already used by :section in that slot.', ['room' => $data['room'], 'section' => $clash->section->fullName()]),
+                    'room' => __('Room {room} is already used by {section} in that slot.', ['room' => $data['room'], 'section' => $clash->section->fullName()]),
                 ]);
             }
         }

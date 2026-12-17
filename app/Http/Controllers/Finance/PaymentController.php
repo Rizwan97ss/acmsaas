@@ -130,7 +130,7 @@ class PaymentController extends Controller
             throw $exception;
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Payment recorded — receipt :no.', ['no' => $payment->receipt_no])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Payment recorded — receipt {no}.', ['no' => $payment->receipt_no])]);
 
         return to_route('finance.invoices.show', $invoice);
     }

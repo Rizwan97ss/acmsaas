@@ -11,9 +11,9 @@ enum AssignmentType: string
     public function label(): string
     {
         return match ($this) {
-            self::Homework => 'Homework',
-            self::Assignment => 'Assignment',
-            self::Project => 'Project',
+            self::Homework => __('Homework'),
+            self::Assignment => __('Assignment'),
+            self::Project => __('Project'),
         };
     }
 

@@ -16,11 +16,11 @@ enum OnlineExamState: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'Draft',
-            self::Scheduled => 'Scheduled',
-            self::Active => 'In progress',
-            self::Completed => 'Completed',
-            self::ResultsPublished => 'Results published',
+            self::Draft => __('Draft'),
+            self::Scheduled => __('Scheduled'),
+            self::Active => __('In progress'),
+            self::Completed => __('Completed'),
+            self::ResultsPublished => __('Results published'),
         };
     }
 

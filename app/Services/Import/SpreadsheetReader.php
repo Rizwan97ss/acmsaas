@@ -77,7 +77,7 @@ class SpreadsheetReader
                 }
 
                 if (count($rows) >= self::MAX_ROWS) {
-                    throw ValidationException::withMessages(['file' => __('The file has more than :max rows. Split it into smaller files.', ['max' => self::MAX_ROWS])]);
+                    throw ValidationException::withMessages(['file' => __('The file has more than {max} rows. Split it into smaller files.', ['max' => self::MAX_ROWS])]);
                 }
 
                 $values = [];
@@ -115,7 +115,7 @@ class SpreadsheetReader
 
         foreach ($cells as $position => $cell) {
             $heading = self::headingKey($this->scalar($cell));
-            $column = $heading === '' ? null : collect($columns)->first(fn (ImportColumn $column): bool => $heading === $column->key || $heading === self::headingKey($column->label));
+            $column = $heading === '' ? null : collect($columns)->first(fn (ImportColumn $column): bool => $heading === $column->key || $heading === self::headingKey($column->label) || $heading === self::headingKey($column->label()));
 
             if ($column !== null) {
                 $positions[$column->key] ??= $position;
@@ -128,23 +128,24 @@ class SpreadsheetReader
 
         $missing = collect($columns)
             ->filter(fn (ImportColumn $column): bool => $column->required && ! isset($positions[$column->key]))
-            ->map(fn (ImportColumn $column): string => $column->label)
+            ->map(fn (ImportColumn $column): string => $column->label())
             ->values()
             ->all();
 
         if ($missing !== []) {
-            throw ValidationException::withMessages(['file' => __('Required columns are missing: :columns. Download the template and keep its header row.', ['columns' => implode(', ', $missing)])]);
+            throw ValidationException::withMessages(['file' => __('Required columns are missing: {columns}. Download the template and keep its header row.', ['columns' => implode(', ', $missing)])]);
         }
 
         return $positions;
     }
 
     /**
-     * "First name *", "first-name" and "FIRST_NAME" all become "first_name".
+     * "First name *", "first-name" and "FIRST_NAME" all become "first_name". Letters of every
+     * script are kept.
      */
     public static function headingKey(string $heading): string
     {
-        return trim((string) preg_replace('/[^a-z0-9]+/', '_', Str::lower(str_replace('*', '', $heading))), '_');
+        return trim((string) preg_replace('/[^\p{L}\p{M}\p{N}]+/u', '_', Str::lower(str_replace('*', '', $heading))), '_');
     }
 
     private function normalize(mixed $cell, ImportColumn $column): ?string
@@ -216,10 +217,16 @@ class SpreadsheetReader
 
     private function boolean(string $value): string
     {
-        return match (Str::lower($value)) {
-            'yes', 'y', 'true', '1', 'teaching' => '1',
-            'no', 'n', 'false', '0', 'non-teaching', 'non teaching' => '0',
-            default => $value,
+        $value = Str::lower($value);
+
+        return match (true) {
+            $value === Str::lower(__('Yes')) => '1',
+            $value === Str::lower(__('No')) => '0',
+            default => match ($value) {
+                'yes', 'y', 'true', '1', 'teaching' => '1',
+                'no', 'n', 'false', '0', 'non-teaching', 'non teaching' => '0',
+                default => $value,
+            },
         };
     }
 

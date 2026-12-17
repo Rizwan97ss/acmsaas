@@ -8,8 +8,6 @@ import pandas as pd
 
 from app.schemas import AtRiskRequest, AttendanceTrendsRequest
 
-WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-
 
 def _rate(attended: pd.Series, countable: pd.Series) -> pd.Series:
     return (attended / countable.replace(0, np.nan) * 100).round(2)
@@ -50,7 +48,7 @@ def trends(request: AttendanceTrendsRequest) -> dict:
             for row in frame.itertuples()
         ],
         "weekdays": [
-            {"weekday": WEEKDAYS[int(index)], "rate": _clean(row.rate)}
+            {"weekday": int(index) + 1, "rate": _clean(row.rate)}
             for index, row in by_weekday.iterrows()
         ],
         "summary": {
@@ -77,19 +75,20 @@ def at_risk(request: AtRiskRequest) -> dict:
     std = frame["rate"].std(ddof=0)
     frame["z_score"] = ((frame["rate"] - mean) / std).round(2) if std and not np.isnan(std) else 0.0
 
-    reasons: list[list[str]] = []
+    # Codes, not sentences: Laravel writes them in the reader's language.
+    reasons: list[list[dict]] = []
 
     for row in frame.itertuples():
         flags = []
 
         if not np.isnan(row.rate) and row.rate < request.threshold:
-            flags.append(f"Attendance below {request.threshold:g}%")
+            flags.append({"code": "low_attendance", "value": request.threshold})
 
         if row.recent_absences >= 3:
-            flags.append(f"{row.recent_absences} absences in the last two weeks")
+            flags.append({"code": "recent_absences", "value": int(row.recent_absences)})
 
         if row.late >= 5 and row.countable and row.late / row.countable > 0.15:
-            flags.append("Frequently late")
+            flags.append({"code": "often_late"})
 
         reasons.append(flags)
 

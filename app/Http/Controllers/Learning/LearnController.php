@@ -278,7 +278,7 @@ class LearnController extends LearningController
 
         if (now()->lt($opensAt) || now()->gt($liveClass->endsAt())) {
             Inertia::flash('toast', ['type' => 'info', 'message' => now()->lt($opensAt)
-                ? __('You can join from :time.', ['time' => $opensAt->format('H:i')])
+                ? __('You can join from {time}.', ['time' => $opensAt->format('H:i')])
                 : __('This live class has ended.')]);
 
             return back();

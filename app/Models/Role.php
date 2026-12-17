@@ -103,4 +103,17 @@ class Role extends Model
     {
         return $this->school_id === null;
     }
+
+    /**
+     * The name to show. Built-in roles are translated; a school's own are shown as written.
+     */
+    public function displayName(): string
+    {
+        return $this->is_system ? (string) __($this->name) : $this->name;
+    }
+
+    public function displayDescription(): ?string
+    {
+        return $this->is_system && $this->description !== null ? (string) __($this->description) : $this->description;
+    }
 }

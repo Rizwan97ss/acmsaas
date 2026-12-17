@@ -32,6 +32,7 @@ class GuardianResource extends JsonResource
             'email' => $this->email,
             'phone' => $canUpdate ? $this->phone : $this->mask($this->phone),
             'occupation' => $this->occupation,
+            'locale' => $this->locale,
             'address' => $canUpdate ? $this->address : null,
             'has_portal_account' => $this->user_id !== null,
             'students_count' => $this->whenCounted('students'),

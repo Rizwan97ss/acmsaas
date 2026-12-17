@@ -4,6 +4,7 @@ namespace App\Services\Academics;
 
 use App\Models\Exam;
 use App\Models\GradeScale;
+use App\Services\Localization\LocaleResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -12,17 +13,20 @@ class GradeScaleService
     /**
      * A conventional scale used until the school defines its own.
      *
-     * @var list<array{grade: string, min_percentage: float, grade_point: float, remark: string, is_passing: bool}>
+     * @return list<array{grade: string, min_percentage: float, grade_point: float, remark: string, is_passing: bool}>
      */
-    private const array STANDARD_BANDS = [
-        ['grade' => 'A+', 'min_percentage' => 90, 'grade_point' => 4.0, 'remark' => 'Outstanding', 'is_passing' => true],
-        ['grade' => 'A', 'min_percentage' => 80, 'grade_point' => 3.7, 'remark' => 'Excellent', 'is_passing' => true],
-        ['grade' => 'B', 'min_percentage' => 70, 'grade_point' => 3.0, 'remark' => 'Very good', 'is_passing' => true],
-        ['grade' => 'C', 'min_percentage' => 60, 'grade_point' => 2.0, 'remark' => 'Good', 'is_passing' => true],
-        ['grade' => 'D', 'min_percentage' => 50, 'grade_point' => 1.0, 'remark' => 'Satisfactory', 'is_passing' => true],
-        ['grade' => 'E', 'min_percentage' => 40, 'grade_point' => 0.5, 'remark' => 'Needs improvement', 'is_passing' => true],
-        ['grade' => 'F', 'min_percentage' => 0, 'grade_point' => 0.0, 'remark' => 'Fail', 'is_passing' => false],
-    ];
+    private function standardBands(string $locale): array
+    {
+        return [
+            ['grade' => 'A+', 'min_percentage' => 90, 'grade_point' => 4.0, 'remark' => __('Outstanding', [], $locale), 'is_passing' => true],
+            ['grade' => 'A', 'min_percentage' => 80, 'grade_point' => 3.7, 'remark' => __('Excellent', [], $locale), 'is_passing' => true],
+            ['grade' => 'B', 'min_percentage' => 70, 'grade_point' => 3.0, 'remark' => __('Very good', [], $locale), 'is_passing' => true],
+            ['grade' => 'C', 'min_percentage' => 60, 'grade_point' => 2.0, 'remark' => __('Good', [], $locale), 'is_passing' => true],
+            ['grade' => 'D', 'min_percentage' => 50, 'grade_point' => 1.0, 'remark' => __('Satisfactory', [], $locale), 'is_passing' => true],
+            ['grade' => 'E', 'min_percentage' => 40, 'grade_point' => 0.5, 'remark' => __('Needs improvement', [], $locale), 'is_passing' => true],
+            ['grade' => 'F', 'min_percentage' => 0, 'grade_point' => 0.0, 'remark' => __('Fail', [], $locale), 'is_passing' => false],
+        ];
+    }
 
     /**
      * The school's default scale, creating the standard scale on first use.
@@ -37,8 +41,9 @@ class GradeScaleService
         }
 
         return DB::transaction(function () use ($schoolId): GradeScale {
-            $scale = GradeScale::query()->create(['school_id' => $schoolId, 'name' => 'Standard', 'is_default' => true]);
-            $scale->bands()->createMany(self::STANDARD_BANDS);
+            $locale = app(LocaleResolver::class)->schoolLocale($schoolId);
+            $scale = GradeScale::query()->create(['school_id' => $schoolId, 'name' => __('Standard', [], $locale), 'is_default' => true]);
+            $scale->bands()->createMany($this->standardBands($locale));
 
             return $scale;
         });

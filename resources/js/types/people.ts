@@ -50,6 +50,7 @@ export type Guardian = {
     email: string | null;
     phone: string | null;
     occupation: string | null;
+    locale: string | null;
     address: string | null;
     has_portal_account: boolean;
     students_count?: number;

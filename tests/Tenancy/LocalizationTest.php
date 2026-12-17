@@ -77,6 +77,6 @@ test('the platform console has the language menu, and no tenant language', funct
     $this->get('http://acmsaas.test/login', ['Accept-Language' => 'en'])->assertHeader('Content-Language', 'en');
 
     $this->from('http://acmsaas.test/login')->put('http://acmsaas.test/locale', ['locale' => 'ar'])
-        ->assertRedirect('http://acmsaas.test/login')->assertCookie('locale', 'ar');
-    $this->withCookie('locale', 'ar')->get('http://acmsaas.test/login')->assertHeader('Content-Language', 'ar');
+        ->assertRedirect('http://acmsaas.test/login')->assertPlainCookie('locale', 'ar');
+    $this->withUnencryptedCookie('locale', 'ar')->get('http://acmsaas.test/login')->assertHeader('Content-Language', 'ar');
 });

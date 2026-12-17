@@ -33,7 +33,7 @@ class RoleController extends Controller
         $filters = $request->validate(['search' => ['nullable', 'string', 'max:100']]);
 
         $roles = Role::query()
-            ->with(['school:id,name', 'parent:id,name'])
+            ->with(['school:id,name', 'parent:id,name,is_system'])
             ->withCount(['permissions', 'users' => fn (Builder $query) => $query->when(
                 $this->currentSchool->id(),
                 fn (Builder $query, int $schoolId) => $query->where('users.school_id', $schoolId),
@@ -116,15 +116,15 @@ class RoleController extends Controller
             ->where('slug', '!=', config('rbac.super_admin_role'))
             ->when($role, fn (Builder $query, Role $role) => $query->whereKeyNot($role->id))
             ->orderBy('name')
-            ->get(['id', 'name', 'school_id']);
+            ->get(['id', 'name', 'school_id', 'is_system']);
 
         return [
             'modules' => collect($this->registry->modules())
-                ->map(fn (array $module, string $key): array => ['key' => $key, ...$module])
+                ->map(fn (array $module, string $key): array => ['key' => $key, ...$module, 'label' => __($module['label']), 'group' => __($module['group'])])
                 ->values(),
             'parents' => $parents->map(fn (Role $parent): array => [
                 'id' => $parent->id,
-                'name' => $parent->name,
+                'name' => $parent->displayName(),
                 'permissions' => $this->resolver->permissionsForRole($parent),
             ]),
             'grantable' => $this->resolver->permissionsFor($request->user()),

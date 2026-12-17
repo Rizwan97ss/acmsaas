@@ -41,7 +41,7 @@ class UserController extends Controller
         ]);
 
         $users = User::query()
-            ->with(['roles:id,name', 'school:id,name'])
+            ->with(['roles:id,name,is_system', 'school:id,name'])
             ->when($this->currentSchool->id(), fn (Builder $query, int $schoolId) => $query->where('school_id', $schoolId))
             ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $this->applySearch($query, $search))
             ->when($filters['role'] ?? null, fn (Builder $query, int $roleId) => $query->whereHas('roles', fn (Builder $roles) => $roles->whereKey($roleId)))
@@ -54,7 +54,8 @@ class UserController extends Controller
         return Inertia::render('admin/users/index', [
             'users' => UserResource::collection($users),
             'filters' => $filters,
-            'roles' => Role::query()->availableTo($this->currentSchool->id())->orderBy('name')->get(['id', 'name']),
+            'roles' => Role::query()->availableTo($this->currentSchool->id())->orderBy('name')->get(['id', 'name', 'is_system'])
+                ->map(fn (Role $role): array => ['id' => $role->id, 'name' => $role->displayName()]),
             'can' => ['create' => $request->user()->can('create', User::class)],
         ]);
     }
@@ -145,7 +146,8 @@ class UserController extends Controller
             ->when(! $actor->isSuperAdmin(), fn (Builder $query) => $query->where('slug', '!=', config('rbac.super_admin_role')))
             ->orderByRaw('school_id is not null')
             ->orderBy('name')
-            ->get(['id', 'name', 'school_id', 'description']);
+            ->get(['id', 'name', 'school_id', 'description', 'is_system'])
+            ->map(fn (Role $role): array => ['id' => $role->id, 'name' => $role->displayName(), 'school_id' => $role->school_id, 'description' => $role->displayDescription()]);
 
         return [
             'roles' => $roles,

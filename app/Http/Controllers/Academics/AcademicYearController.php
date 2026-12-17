@@ -84,7 +84,7 @@ class AcademicYearController extends Controller
 
         $this->years->makeCurrent($academicYear);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':year is now the current academic year.', ['year' => $academicYear->name])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{year} is now the current academic year.', ['year' => $academicYear->name])]);
 
         return to_route('academics.academic-years.index');
     }

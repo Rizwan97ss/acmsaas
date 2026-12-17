@@ -19,6 +19,7 @@ use App\Services\Academics\Exams\OnlineExamReports;
 use App\Services\Academics\Exams\OnlineExamScope;
 use App\Services\Academics\Exams\OnlineExamService;
 use App\Services\Learning\LearningScope;
+use App\Services\Localization\Text;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -386,9 +387,10 @@ class ExamManageController extends OnlineExamController
 
         Notification::send($recipients, new LearningUpdate(
             'quiz',
-            __('New exam: :title', ['title' => $exam->title]),
-            __(':subject · starts :when', ['subject' => $exam->subject->name, 'when' => $exam->starts_at->toDayDateTimeString()]),
+            Text::mark('New exam: {title}'),
+            Text::mark('{subject} · starts {when}'),
             route('exams.my.show', $exam, false),
+            ['title' => $exam->title, 'subject' => $exam->subject->name, 'when' => $exam->starts_at],
         ));
         $exam->forceFill(['notified_at' => now()])->saveQuietly();
 

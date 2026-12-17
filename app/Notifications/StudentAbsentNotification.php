@@ -32,11 +32,11 @@ class StudentAbsentNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject(__(':name was absent today', ['name' => $this->student->first_name]))
+            ->subject(__('{name} was absent today', ['name' => $this->student->first_name]))
             ->greeting(__('Hello,'))
-            ->line(__(':name was marked absent on :date.', [
+            ->line(__('{name} was marked absent on {date}.', [
                 'name' => $this->student->full_name,
-                'date' => $this->date->toFormattedDateString(),
+                'date' => $this->date->isoFormat('ll'),
             ]))
             ->line(__('If you were not expecting this, please contact the school office.'));
     }

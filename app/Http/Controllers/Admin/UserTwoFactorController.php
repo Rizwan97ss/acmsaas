@@ -23,7 +23,7 @@ class UserTwoFactorController extends Controller
         Gate::authorize('resetTwoFactor', $user);
 
         if ($user->two_factor_secret === null) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => __(':name does not have two-factor sign-in turned on.', ['name' => $user->name])]);
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('{name} does not have two-factor sign-in turned on.', ['name' => $user->name])]);
 
             return back();
         }
@@ -32,7 +32,7 @@ class UserTwoFactorController extends Controller
 
         Log::warning('Two-factor sign-in reset by an administrator.', ['user_id' => $user->id, 'actor_id' => $request->user()->id]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Two-factor sign-in turned off for :name. They have been signed out everywhere.', ['name' => $user->name])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Two-factor sign-in turned off for {name}. They have been signed out everywhere.', ['name' => $user->name])]);
 
         return back();
     }

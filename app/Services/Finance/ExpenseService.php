@@ -6,6 +6,7 @@ use App\Enums\ExpenseStatus;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\User;
+use App\Services\Localization\LocaleResolver;
 use App\Services\People\ReferenceNumberGenerator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -16,8 +17,6 @@ use Illuminate\Validation\ValidationException;
  */
 class ExpenseService
 {
-    private const array DEFAULT_CATEGORIES = ['Utilities', 'Supplies & stationery', 'Maintenance', 'Transport', 'Events', 'Other'];
-
     public function __construct(
         private LedgerService $ledger,
         private ReferenceNumberGenerator $numbers,
@@ -29,7 +28,13 @@ class ExpenseService
             return;
         }
 
-        foreach (self::DEFAULT_CATEGORIES as $name) {
+        $locale = app(LocaleResolver::class)->schoolLocale($schoolId);
+        $names = [
+            __('Utilities', [], $locale), __('Supplies & stationery', [], $locale), __('Maintenance', [], $locale),
+            __('Transport', [], $locale), __('Events', [], $locale), __('Other', [], $locale),
+        ];
+
+        foreach ($names as $name) {
             ExpenseCategory::query()->create(['school_id' => $schoolId, 'name' => $name]);
         }
     }

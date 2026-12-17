@@ -3,9 +3,12 @@
 namespace App\Http\Requests\People;
 
 use App\Models\Guardian;
+use App\Services\Localization\Locales;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\In;
 
 class GuardianRequest extends FormRequest
 {
@@ -36,7 +39,7 @@ class GuardianRequest extends FormRequest
     /**
      * Shared with LinkGuardianRequest for creating a guardian inline.
      *
-     * @return array<string, list<string>>
+     * @return array<string, list<string|In>>
      */
     public static function guardianRules(string $prefix = ''): array
     {
@@ -46,6 +49,7 @@ class GuardianRequest extends FormRequest
             "{$prefix}email" => ['nullable', 'email', 'max:255'],
             "{$prefix}phone" => ['required', 'string', 'max:32', 'regex:/^\+?[0-9\s\-()]{6,32}$/'],
             "{$prefix}occupation" => ['nullable', 'string', 'max:100'],
+            "{$prefix}locale" => ['nullable', 'string', Rule::in(array_keys(app(Locales::class)->available()))],
             "{$prefix}address" => ['nullable', 'string', 'max:500'],
         ];
     }

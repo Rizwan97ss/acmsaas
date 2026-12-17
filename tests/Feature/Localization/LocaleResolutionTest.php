@@ -62,10 +62,10 @@ test('the browser is matched to the closest language', function (string $wanted,
 ]);
 
 test('a visitor can choose with ?lang, and it is remembered', function () {
-    $response = $this->get('/login?lang=ar')->assertCookie('locale', 'ar');
+    $response = $this->get('/login?lang=ar')->assertPlainCookie('locale', 'ar');
     expect(localeOf($response))->toBe('ar');
 
-    expect(localeOf($this->withCookie('locale', 'ar')->get('/login')))->toBe('ar');
+    expect(localeOf($this->withUnencryptedCookie('locale', 'ar')->get('/login')))->toBe('ar');
 
     $this->get('/login?lang=nope')->assertOk()->assertCookieMissing('locale');
     $this->get('/login?lang[]=ar')->assertOk()->assertCookieMissing('locale');
@@ -74,7 +74,7 @@ test('a visitor can choose with ?lang, and it is remembered', function () {
 test('the last visitor of a shared computer does not decide for a user', function () {
     $user = User::factory()->for(School::factory())->create();
 
-    expect(localeOf($this->actingAs($user)->withCookie('locale', 'ar')->get('/dashboard', ['Accept-Language' => 'fr'])))->toBe('fr');
+    expect(localeOf($this->actingAs($user)->withUnencryptedCookie('locale', 'ar')->get('/dashboard', ['Accept-Language' => 'fr'])))->toBe('fr');
 });
 
 test('the page says which language and direction it is in', function (string $locale, string $direction) {
@@ -96,7 +96,7 @@ test('the language menu saves the choice of a user', function () {
 });
 
 test('the language menu works for visitors, and only offers real languages', function () {
-    $this->from('/login')->put('/locale', ['locale' => 'ar'])->assertRedirect('/login')->assertCookie('locale', 'ar');
+    $this->from('/login')->put('/locale', ['locale' => 'ar'])->assertRedirect('/login')->assertPlainCookie('locale', 'ar');
     $this->from('/login')->put('/locale', ['locale' => 'ja'])->assertSessionHasErrors('locale');
     $this->from('/login')->put('/locale', ['locale' => '../en'])->assertSessionHasErrors('locale');
 

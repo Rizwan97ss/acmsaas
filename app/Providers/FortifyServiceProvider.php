@@ -110,16 +110,16 @@ class FortifyServiceProvider extends ServiceProvider
         }
 
         $accounts = [
-            'Super admin' => 'admin@example.com',
-            'School admin' => 'school.admin@example.com',
-            'Principal' => 'principal@example.com',
-            'Teacher' => 'teacher@example.com',
-            'Student' => 'student@example.com',
-            'Parent' => 'parent@example.com',
-            'Accountant' => 'accountant@example.com',
-            'HR manager' => 'hr@example.com',
-            'Librarian' => 'librarian@example.com',
-            'Receptionist' => 'reception@example.com',
+            __('Super admin') => 'admin@example.com',
+            __('School admin') => 'school.admin@example.com',
+            __('Principal') => 'principal@example.com',
+            __('Teacher') => 'teacher@example.com',
+            __('Student') => 'student@example.com',
+            __('Parent') => 'parent@example.com',
+            __('Accountant') => 'accountant@example.com',
+            __('HR manager') => 'hr@example.com',
+            __('Librarian') => 'librarian@example.com',
+            __('Receptionist') => 'reception@example.com',
         ];
 
         $active = User::query()->whereIn('email', $accounts)->where('is_active', true)->pluck('email')->all();

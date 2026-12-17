@@ -20,13 +20,13 @@ enum MaterialKind: string
     {
         return match ($this) {
             self::Pdf => 'PDF',
-            self::Document => 'Document',
-            self::Presentation => 'Presentation',
-            self::Spreadsheet => 'Spreadsheet',
-            self::Audio => 'Audio',
-            self::Video => 'Video',
-            self::Image => 'Image',
-            self::Link => 'Link',
+            self::Document => __('Document'),
+            self::Presentation => __('Presentation'),
+            self::Spreadsheet => __('Spreadsheet'),
+            self::Audio => __('Audio'),
+            self::Video => __('Video'),
+            self::Image => __('Image'),
+            self::Link => __('Link'),
         };
     }
 

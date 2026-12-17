@@ -57,7 +57,7 @@ class ImportService
         $errors = $this->validate($importer, $rows, $batch);
 
         if ($errors !== []) {
-            throw ValidationException::withMessages(['file' => __(':count rows have problems. Fix them and upload the file again.', ['count' => count($errors)])]);
+            throw ValidationException::withMessages(['file' => __('{count, plural, one {# row has a problem. Fix it and upload the file again.} other {# rows have problems. Fix them and upload the file again.}}', ['count' => count($errors)])]);
         }
 
         DB::transaction(function () use ($importer, $rows, $batch): void {
@@ -67,7 +67,7 @@ class ImportService
                 try {
                     $importer->import($row['values'], $batch);
                 } catch (ValidationException $exception) {
-                    throw ValidationException::withMessages(['file' => __('Row :line: :message Nothing was imported.', [
+                    throw ValidationException::withMessages(['file' => __('Row {line}: {message} Nothing was imported.', [
                         'line' => $row['line'],
                         'message' => collect($exception->errors())->flatten()->first(),
                     ])]);
@@ -95,7 +95,7 @@ class ImportService
     {
         $batch->resetSeen();
         $rules = $importer->rules($batch);
-        $attributes = collect($importer->columns())->mapWithKeys(fn (ImportColumn $column): array => [$column->key => $column->label])->all();
+        $attributes = collect($importer->columns())->mapWithKeys(fn (ImportColumn $column): array => [$column->key => $column->label()])->all();
         $errors = [];
 
         foreach ($rows as $row) {

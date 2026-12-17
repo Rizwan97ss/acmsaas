@@ -86,17 +86,17 @@ def engagement(request: LearningEngagementRequest) -> dict:
     }
 
 
-def _reasons(row: pd.Series) -> list[str]:
+def _reasons(row: pd.Series) -> list[dict]:
     reasons = []
 
     if not pd.isna(row["completion"]) and row["completion"] < 40:
-        reasons.append("few lessons completed")
+        reasons.append({"code": "few_lessons"})
     if not pd.isna(row["assessment"]) and row["assessment"] < 50:
-        reasons.append("low quiz scores")
+        reasons.append({"code": "low_quiz_scores"})
     if not pd.isna(row["submission"]) and row["submission"] < 60:
-        reasons.append("missing homework")
+        reasons.append({"code": "missing_homework"})
     if pd.isna(row["days_since_active"]) or row["days_since_active"] > 14:
-        reasons.append("not active recently")
+        reasons.append({"code": "not_active"})
 
     return reasons
 

@@ -10,6 +10,7 @@ use App\Models\OnlineExamAttempt;
 use App\Models\User;
 use App\Notifications\LearningUpdate;
 use App\Services\Audit\AuditLogger;
+use App\Services\Localization\Text;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -99,9 +100,10 @@ class OnlineExamResults
 
         Notification::send($recipients, new LearningUpdate(
             'quiz',
-            __('Results published: :title', ['title' => $exam->title]),
-            $exam->subject()->value('name') ?? '',
+            Text::mark('Results published: {title}'),
+            '{subject}',
             route('exams.my.show', $exam, false),
+            ['title' => $exam->title, 'subject' => $exam->subject()->value('name') ?? ''],
         ));
 
         return $recipients->count();

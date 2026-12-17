@@ -55,7 +55,7 @@ class InsightsController extends Controller
         abort_if(! $sections['attendance'] && ! $sections['finance'], 403);
 
         $schoolName = (string) ($currentSchool->get()->name ?? config('app.name'));
-        $html = $this->insights->htmlReport("{$schoolName} — Insights report", $sections);
+        $html = $this->insights->htmlReport(__('{school} — Insights report', ['school' => $schoolName]), $sections);
 
         if ($html === null) {
             Inertia::flash('toast', ['type' => 'error', 'message' => __('The analytics service is unavailable. Try again shortly.')]);

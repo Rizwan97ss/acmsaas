@@ -97,7 +97,7 @@ class AttendanceController extends Controller
 
         $result = $this->attendance->record($request->user(), $section, $year, $date, $request->entries());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Attendance saved: :absent absent of :total.', ['absent' => $result['absent'], 'total' => $result['saved']])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Attendance saved: {absent} absent of {total}.', ['absent' => $result['absent'], 'total' => $result['saved']])]);
 
         return to_route('academics.attendance.index', ['section_id' => $section->id, 'date' => $date->toDateString()]);
     }

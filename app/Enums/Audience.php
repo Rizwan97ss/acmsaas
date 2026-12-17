@@ -16,10 +16,10 @@ enum Audience: string
     public function label(): string
     {
         return match ($this) {
-            self::Everyone => 'Everyone',
-            self::Staff => 'Staff only',
-            self::Students => 'Students',
-            self::Guardians => 'Parents & guardians',
+            self::Everyone => __('Everyone'),
+            self::Staff => __('Staff only'),
+            self::Students => __('Students'),
+            self::Guardians => __('Parents & guardians'),
         };
     }
 

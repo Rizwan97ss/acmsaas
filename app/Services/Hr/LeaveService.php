@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
+use App\Services\Localization\LocaleResolver;
 use App\Services\Settings\SettingsService;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
@@ -15,16 +16,6 @@ use Illuminate\Validation\ValidationException;
 
 class LeaveService
 {
-    /**
-     * @var list<array{name: string, days_per_year: int, is_paid: bool}>
-     */
-    private const array DEFAULT_TYPES = [
-        ['name' => 'Annual leave', 'days_per_year' => 14, 'is_paid' => true],
-        ['name' => 'Sick leave', 'days_per_year' => 10, 'is_paid' => true],
-        ['name' => 'Casual leave', 'days_per_year' => 6, 'is_paid' => true],
-        ['name' => 'Unpaid leave', 'days_per_year' => 60, 'is_paid' => false],
-    ];
-
     public function __construct(private SettingsService $settings) {}
 
     public function ensureTypes(int $schoolId): void
@@ -33,7 +24,15 @@ class LeaveService
             return;
         }
 
-        foreach (self::DEFAULT_TYPES as $type) {
+        $locale = app(LocaleResolver::class)->schoolLocale($schoolId);
+        $types = [
+            ['name' => __('Annual leave', [], $locale), 'days_per_year' => 14, 'is_paid' => true],
+            ['name' => __('Sick leave', [], $locale), 'days_per_year' => 10, 'is_paid' => true],
+            ['name' => __('Casual leave', [], $locale), 'days_per_year' => 6, 'is_paid' => true],
+            ['name' => __('Unpaid leave', [], $locale), 'days_per_year' => 60, 'is_paid' => false],
+        ];
+
+        foreach ($types as $type) {
             LeaveType::query()->create([...$type, 'school_id' => $schoolId]);
         }
     }
@@ -79,7 +78,7 @@ class LeaveService
         $remaining = $this->balanceFor($employee, $type, $from->year)['remaining'];
 
         if ($days > $remaining) {
-            throw ValidationException::withMessages(['ends_on' => __('Only :days days of :type remain this year.', ['days' => $remaining, 'type' => $type->name])]);
+            throw ValidationException::withMessages(['ends_on' => __('{days, plural, one {Only # day of {type} remains this year.} other {Only # days of {type} remain this year.}}', ['days' => $remaining, 'type' => $type->name])]);
         }
 
         $leave = new LeaveRequest([

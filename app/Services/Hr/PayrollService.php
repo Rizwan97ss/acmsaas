@@ -10,6 +10,7 @@ use App\Models\Payslip;
 use App\Models\SalaryProfile;
 use App\Models\User;
 use App\Services\Finance\LedgerService;
+use App\Services\Localization\LocaleResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -46,7 +47,7 @@ class PayrollService
         $run = PayrollRun::query()->firstOrNew(['period' => $period]);
 
         if ($run->exists && $run->status !== PayrollStatus::Draft) {
-            throw ValidationException::withMessages(['period' => __('Payroll for :period is already :status.', ['period' => $period, 'status' => strtolower($run->status->label())])]);
+            throw ValidationException::withMessages(['period' => $run->status === PayrollStatus::Paid ? __('Payroll for {period} is already paid.', ['period' => $period]) : __('Payroll for {period} is already approved.', ['period' => $period])]);
         }
 
         $monthStart = CarbonImmutable::createFromFormat('Y-m-d', "{$period}-01")->startOfDay();
@@ -75,7 +76,7 @@ class PayrollService
                 $unpaidDays = $this->leave->unpaidDaysIn($employee, $monthStart);
 
                 if ($unpaidDays > 0) {
-                    $deductions[] = ['name' => "Unpaid leave ({$unpaidDays} days)", 'amount' => (int) round($basic / $workingDays * $unpaidDays), 'unpaid_leave' => true];
+                    $deductions[] = ['name' => __('{days, plural, one {Unpaid leave (# day)} other {Unpaid leave (# days)}}', ['days' => $unpaidDays], app(LocaleResolver::class)->schoolLocale($schoolId)), 'amount' => (int) round($basic / $workingDays * $unpaidDays), 'unpaid_leave' => true];
                 }
 
                 $gross = $basic + array_sum(array_column($allowances, 'amount'));

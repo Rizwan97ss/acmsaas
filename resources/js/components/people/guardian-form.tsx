@@ -3,7 +3,9 @@ import FormField from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/people/guardians';
 import type { Guardian } from '@/types';
 import type { RouteFormDefinition } from '@/wayfinder';
@@ -15,6 +17,8 @@ type Props = {
 };
 
 export default function GuardianForm({ guardian, action, submitLabel }: Props) {
+    const { t, locale } = useTranslation();
+
     return (
         <Form
             {...action}
@@ -91,6 +95,32 @@ export default function GuardianForm({ guardian, action, submitLabel }: Props) {
                                     name="occupation"
                                     defaultValue={guardian?.occupation ?? ''}
                                 />
+                            </FormField>
+                            <FormField
+                                id="locale"
+                                label={t('Language')}
+                                error={errors.locale}
+                                description={t(
+                                    'For emails to this guardian. With a portal account, their own setting is used.',
+                                )}
+                            >
+                                <NativeSelect
+                                    id="locale"
+                                    name="locale"
+                                    defaultValue={guardian?.locale ?? ''}
+                                >
+                                    <option value="">
+                                        {t("The school's language")}
+                                    </option>
+                                    {locale.available.map((option) => (
+                                        <option
+                                            key={option.code}
+                                            value={option.code}
+                                        >
+                                            {option.native}
+                                        </option>
+                                    ))}
+                                </NativeSelect>
                             </FormField>
                             <FormField
                                 id="address"

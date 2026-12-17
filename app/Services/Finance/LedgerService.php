@@ -6,6 +6,7 @@ use App\Enums\AccountType;
 use App\Models\Account;
 use App\Models\JournalEntry;
 use App\Models\User;
+use App\Services\Localization\LocaleResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -38,23 +39,26 @@ class LedgerService
     /**
      * Numeric codes become integer keys in PHP arrays, hence int|string.
      *
-     * @var array<int|string, array{0: string, 1: AccountType}>
+     * @return array<int|string, array{0: string, 1: AccountType}>
      */
-    private const array SYSTEM_ACCOUNTS = [
-        self::CASH => ['Cash', AccountType::Asset],
-        self::BANK => ['Bank', AccountType::Asset],
-        self::FEES_RECEIVABLE => ['Fees receivable', AccountType::Asset],
-        self::PAYROLL_PAYABLE => ['Payroll deductions payable', AccountType::Liability],
-        self::RETAINED_EARNINGS => ['Retained earnings', AccountType::Equity],
-        self::FEE_INCOME => ['Fee income', AccountType::Income],
-        self::OTHER_INCOME => ['Other income', AccountType::Income],
-        self::OPERATING_EXPENSES => ['Operating expenses', AccountType::Expense],
-        self::SALARIES => ['Salaries', AccountType::Expense],
-    ];
+    private function systemAccounts(string $locale): array
+    {
+        return [
+            self::CASH => [__('Cash', [], $locale), AccountType::Asset],
+            self::BANK => [__('Bank', [], $locale), AccountType::Asset],
+            self::FEES_RECEIVABLE => [__('Fees receivable', [], $locale), AccountType::Asset],
+            self::PAYROLL_PAYABLE => [__('Payroll deductions payable', [], $locale), AccountType::Liability],
+            self::RETAINED_EARNINGS => [__('Retained earnings', [], $locale), AccountType::Equity],
+            self::FEE_INCOME => [__('Fee income', [], $locale), AccountType::Income],
+            self::OTHER_INCOME => [__('Other income', [], $locale), AccountType::Income],
+            self::OPERATING_EXPENSES => [__('Operating expenses', [], $locale), AccountType::Expense],
+            self::SALARIES => [__('Salaries', [], $locale), AccountType::Expense],
+        ];
+    }
 
     public function ensureAccounts(int $schoolId): void
     {
-        foreach (self::SYSTEM_ACCOUNTS as $code => [$name, $type]) {
+        foreach ($this->systemAccounts(app(LocaleResolver::class)->schoolLocale($schoolId)) as $code => [$name, $type]) {
             Account::query()->withoutGlobalScopes()->firstOrCreate(
                 ['school_id' => $schoolId, 'code' => (string) $code],
                 ['name' => $name, 'type' => $type, 'is_system' => true],

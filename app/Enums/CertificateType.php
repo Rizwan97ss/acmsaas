@@ -12,10 +12,10 @@ enum CertificateType: string
     public function label(): string
     {
         return match ($this) {
-            self::Bonafide => 'Bonafide (enrolment)',
-            self::Character => 'Character',
-            self::Transfer => 'Transfer / leaving',
-            self::Achievement => 'Achievement',
+            self::Bonafide => __('Bonafide (enrolment)'),
+            self::Character => __('Character'),
+            self::Transfer => __('Transfer / leaving'),
+            self::Achievement => __('Achievement'),
         };
     }
 

@@ -18,7 +18,7 @@ enum MeetingProvider: string
             self::Zoom => 'Zoom',
             self::GoogleMeet => 'Google Meet',
             self::Teams => 'Microsoft Teams',
-            self::Other => 'Other',
+            self::Other => __('Other'),
         };
     }
 

@@ -13,8 +13,8 @@ enum QuizType: string
     public function label(): string
     {
         return match ($this) {
-            self::Quiz => 'Quiz',
-            self::Test => 'Test',
+            self::Quiz => __('Quiz'),
+            self::Test => __('Test|quiz'),
         };
     }
 

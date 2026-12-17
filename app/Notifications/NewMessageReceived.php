@@ -36,7 +36,7 @@ class NewMessageReceived extends Notification implements ShouldQueue
     {
         return [
             'kind' => 'message',
-            'title' => "New message from {$this->sender->name}",
+            'title' => __('New message from {name}', ['name' => $this->sender->name]),
             'body' => $this->conversation->subject,
             'url' => route('communication.messages.show', $this->conversation, false),
         ];

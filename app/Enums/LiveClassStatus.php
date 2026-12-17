@@ -13,8 +13,8 @@ enum LiveClassStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Scheduled => 'Scheduled',
-            self::Cancelled => 'Cancelled',
+            self::Scheduled => __('Scheduled'),
+            self::Cancelled => __('Cancelled'),
         };
     }
 

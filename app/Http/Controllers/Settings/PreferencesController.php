@@ -28,8 +28,8 @@ class PreferencesController extends Controller
             ->filter(fn (array $definition, string $key): bool => $this->settings->definitionsFor($key, SettingScope::User) !== [])
             ->map(fn (array $definition, string $key): array => [
                 'key' => $key,
-                'label' => $definition['label'],
-                'description' => $definition['description'] ?? null,
+                'label' => __($definition['label']),
+                'description' => isset($definition['description']) ? __($definition['description']) : null,
                 'fields' => $this->settings->fieldsFor($key, SettingScope::User, $request->user()->id, $this->currentSchool->id()),
             ])
             ->values();

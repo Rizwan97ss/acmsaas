@@ -47,7 +47,7 @@ class CurrencyLock
         foreach ($schools as $school) {
             if ($new !== strtoupper((string) $this->settings->get(self::KEY, $school->id)) && $this->hasRecords($school->id)) {
                 throw ValidationException::withMessages([
-                    'values.currency' => __(':school already has financial records, so its currency can no longer change.', ['school' => $school->name]),
+                    'values.currency' => __('{school} already has financial records, so its currency can no longer change.', ['school' => $school->name]),
                 ]);
             }
         }

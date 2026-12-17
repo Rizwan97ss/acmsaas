@@ -57,18 +57,37 @@ class LocaleResolver
     /**
      * The school's language, or the tenant's. The platform console has neither.
      */
-    public function schoolDefault(): ?string
+    public function schoolDefault(?int $schoolId = null): ?string
     {
         if (! $this->tenants->initialized()) {
             return null;
         }
 
-        foreach ([$this->settings->get(self::SETTING, $this->currentSchool->id()), $this->settings->get(self::SETTING)] as $code) {
+        foreach ([$this->settings->get(self::SETTING, $schoolId ?? $this->currentSchool->id()), $this->settings->get(self::SETTING)] as $code) {
             if (is_string($code) && $this->locales->isAvailable($code)) {
                 return $code;
             }
         }
 
         return null;
+    }
+
+    /**
+     * The language for texts that are stored for everyone, such as a new school's leave
+     * types or an invoice title: not the language of whoever happens to be signed in.
+     */
+    public function schoolLocale(?int $schoolId = null): string
+    {
+        return $this->schoolDefault($schoolId) ?? $this->locales->source();
+    }
+
+    /**
+     * The language for messages to a user who is not the one making the request.
+     */
+    public function forRecipient(User $user): string
+    {
+        $chosen = $this->settings->get(self::SETTING, $user->school_id, $user->id);
+
+        return is_string($chosen) && $this->locales->isAvailable($chosen) ? $chosen : $this->schoolLocale($user->school_id);
     }
 }

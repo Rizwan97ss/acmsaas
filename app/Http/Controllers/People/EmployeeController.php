@@ -85,7 +85,7 @@ class EmployeeController extends Controller
             ? $create($request->string('employee_no')->toString())
             : $numbers->withNext('employee', $schoolId, $create);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name added (:no).', ['name' => $employee->full_name, 'no' => $employee->employee_no])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{name} added ({no}).', ['name' => $employee->full_name, 'no' => $employee->employee_no])]);
 
         return to_route('people.staff.index');
     }

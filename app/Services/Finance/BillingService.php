@@ -14,6 +14,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceBatch;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\Localization\LocaleResolver;
 use App\Services\People\ReferenceNumberGenerator;
 use App\Services\Webhooks\WebhookDispatcher;
 use Carbon\CarbonImmutable;
@@ -184,7 +185,7 @@ class BillingService
                 'invoice_balance' => $locked->balance(),
             ]);
 
-            $this->ledger->post($locked->school_id, $paidOn, "Receipt {$receiptNo} for {$locked->number}", $payment, [
+            $this->ledger->post($locked->school_id, $paidOn, __('Receipt {receipt} for {invoice}', ['receipt' => $receiptNo, 'invoice' => $locked->number], app(LocaleResolver::class)->schoolLocale($locked->school_id)), $payment, [
                 [$method->accountCode(), $amount, 0],
                 [LedgerService::FEES_RECEIVABLE, 0, $amount],
             ], $actor);
@@ -205,7 +206,7 @@ class BillingService
             $invoice = Invoice::query()->lockForUpdate()->findOrFail($payment->invoice_id);
             $this->applyPaid($invoice, $invoice->paid - $payment->amount);
 
-            $this->ledger->reverseFor($payment, CarbonImmutable::now(), "Reversal of receipt {$payment->receipt_no}", $actor);
+            $this->ledger->reverseFor($payment, CarbonImmutable::now(), __('Reversal of receipt {receipt}', ['receipt' => $payment->receipt_no], app(LocaleResolver::class)->schoolLocale($payment->school_id)), $actor);
         });
     }
 
@@ -221,7 +222,7 @@ class BillingService
 
         DB::transaction(function () use ($actor, $invoice, $reason): void {
             $invoice->forceFill(['status' => InvoiceStatus::Void, 'voided_at' => now(), 'void_reason' => $reason])->save();
-            $this->ledger->reverseFor($invoice, CarbonImmutable::now(), "Void of invoice {$invoice->number}", $actor);
+            $this->ledger->reverseFor($invoice, CarbonImmutable::now(), __('Void of invoice {invoice}', ['invoice' => $invoice->number], app(LocaleResolver::class)->schoolLocale($invoice->school_id)), $actor);
         });
     }
 

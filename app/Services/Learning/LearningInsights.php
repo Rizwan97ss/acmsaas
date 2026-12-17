@@ -18,6 +18,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Services\Academics\TeachingScope;
 use App\Services\Analytics\AnalyticsClient;
+use App\Services\Analytics\AnalyticsTexts;
 use App\Services\Tenancy\CurrentSchool;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -155,7 +156,7 @@ class LearningInsights
         $rows = array_slice(is_array($data['students'] ?? null) ? $data['students'] : [], 0, 30);
         $names = Student::query()->whereIn('id', array_column($rows, 'student_id'))->get(['id', 'first_name', 'last_name'])->keyBy('id');
         $data['students'] = array_values(array_filter(array_map(
-            fn (mixed $row): ?array => is_array($row) && ($student = $names->get($row['student_id'] ?? 0)) !== null ? [...$row, 'name' => $student->full_name] : null,
+            fn (mixed $row): ?array => is_array($row) && ($student = $names->get($row['student_id'] ?? 0)) !== null ? [...$row, 'reasons' => AnalyticsTexts::reasons($row['reasons'] ?? []), 'name' => $student->full_name] : null,
             $rows,
         )));
 

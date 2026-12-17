@@ -83,7 +83,7 @@ class OnlineExamReports
      */
     public function exportRows(OnlineExam $exam): array
     {
-        $headings = array_map(fn (string $heading): string => trans($heading), ['Rank', 'Admission no.', 'Student', 'Section', 'Status', 'Score', 'Out of', 'Percentage', 'Grade', 'Result', 'Handed in']);
+        $headings = [__('Rank'), __('Admission no.'), __('Student'), __('Section'), __('Status'), __('Score'), __('Out of'), __('Percentage'), __('Grade'), __('Result'), __('Handed in')];
         $rows = array_values(array_map(fn (array $row): array => [
             $row['rank'],
             $row['admission_no'],

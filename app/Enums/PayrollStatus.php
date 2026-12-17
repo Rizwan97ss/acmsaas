@@ -11,9 +11,9 @@ enum PayrollStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'Draft',
-            self::Approved => 'Approved',
-            self::Paid => 'Paid',
+            self::Draft => __('Draft'),
+            self::Approved => __('Approved'),
+            self::Paid => __('Paid'),
         };
     }
 

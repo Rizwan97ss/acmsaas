@@ -2,6 +2,7 @@
 beyond its shape, and every list is bounded."""
 
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -72,8 +73,30 @@ class FinanceForecastRequest(BaseModel):
     horizon: int = Field(default=3, ge=1, le=12)
 
 
+class ReportLabels(BaseModel):
+    """The report's texts, sent by Laravel in the reader's language."""
+
+    daily_rate: str = Field(default="Daily rate", max_length=200)
+    weekly_average: str = Field(default="7-day average", max_length=200)
+    attendance_rate: str = Field(default="Attendance rate (%)", max_length=200)
+    # {rate}, {days} and {trend} are filled in here, where they are calculated.
+    attendance_summary: str = Field(default="Overall attendance: {rate}% over {days} school days. Trend: {trend}.", max_length=500)
+    improving: str = Field(default="improving", max_length=200)
+    declining: str = Field(default="declining", max_length=200)
+    steady: str = Field(default="steady", max_length=200)
+    unknown: str = Field(default="not enough data", max_length=200)
+    collected: str = Field(default="Collected", max_length=200)
+    expenses: str = Field(default="Expenses", max_length=200)
+    forecast: str = Field(default="Forecast (collected)", max_length=200)
+    finance: str = Field(default="Collections, expenses and forecast", max_length=200)
+    no_data: str = Field(default="No data.", max_length=200)
+
+
 class ReportRequest(BaseModel):
     title: str = Field(max_length=150)
+    locale: str = Field(default="en", pattern=r"^[A-Za-z0-9-]{2,10}$")
+    direction: Literal["ltr", "rtl"] = "ltr"
+    labels: ReportLabels = Field(default_factory=lambda: ReportLabels())
     attendance: AttendanceTrendsRequest | None = None
     finance: FinanceForecastRequest | None = None
 

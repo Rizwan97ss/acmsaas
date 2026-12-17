@@ -73,7 +73,7 @@ class ExamService
         $highestMark = $paper->exists ? (float) $paper->marks()->max('marks_obtained') : 0.0;
 
         if ($highestMark > $data['max_marks']) {
-            throw ValidationException::withMessages(['max_marks' => __('Marks above :max have already been entered.', ['max' => $data['max_marks']])]);
+            throw ValidationException::withMessages(['max_marks' => __('Marks above {max} have already been entered.', ['max' => $data['max_marks']])]);
         }
 
         $paper->fill([...$data, 'exam_id' => $exam->id, 'school_id' => $exam->school_id])->save();
@@ -118,7 +118,7 @@ class ExamService
 
         foreach ($rows as $studentId => $row) {
             if (! $row['is_absent'] && $row['marks_obtained'] !== null && $row['marks_obtained'] > (float) $paper->max_marks) {
-                throw ValidationException::withMessages(["marks.{$studentId}.marks_obtained" => __('Marks cannot exceed :max.', ['max' => $paper->max_marks])]);
+                throw ValidationException::withMessages(["marks.{$studentId}.marks_obtained" => __('Marks cannot exceed {max}.', ['max' => $paper->max_marks])]);
             }
         }
 

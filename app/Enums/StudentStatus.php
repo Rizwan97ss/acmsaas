@@ -13,11 +13,11 @@ enum StudentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Active => 'Active',
-            self::Graduated => 'Graduated',
-            self::Transferred => 'Transferred',
-            self::Withdrawn => 'Withdrawn',
-            self::Suspended => 'Suspended',
+            self::Active => __('Active'),
+            self::Graduated => __('Graduated'),
+            self::Transferred => __('Transferred'),
+            self::Withdrawn => __('Withdrawn'),
+            self::Suspended => __('Suspended'),
         };
     }
 

@@ -18,14 +18,14 @@ class RoleResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->name,
+            'name' => $this->displayName(),
             'slug' => $this->slug,
-            'description' => $this->description,
+            'description' => $this->displayDescription(),
             'is_system' => $this->is_system,
             'school_id' => $this->school_id,
             'parent_id' => $this->parent_id,
             'school' => $this->whenLoaded('school', fn () => $this->school?->only(['id', 'name'])),
-            'parent' => $this->whenLoaded('parent', fn () => $this->parent?->only(['id', 'name'])),
+            'parent' => $this->whenLoaded('parent', fn () => $this->parent === null ? null : ['id' => $this->parent->id, 'name' => $this->parent->displayName()]),
             'users_count' => $this->whenCounted('users'),
             'permissions_count' => $this->whenCounted('permissions'),
             'can' => [

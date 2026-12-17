@@ -12,6 +12,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Services\Finance\BillingService;
 use App\Services\Finance\LedgerService;
+use App\Services\Localization\LocaleResolver;
 use App\Services\Settings\SettingsService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -149,12 +150,12 @@ class LibraryService
             $actor,
             $year,
             $loan->student_id,
-            __('Library fine'),
+            __('Library fine', [], app(LocaleResolver::class)->schoolLocale($loan->school_id)),
             $today,
             $today->addDays(self::FINE_DUE_DAYS),
             [[
                 'fee_item_id' => null,
-                'description' => mb_substr(__('Overdue: :title', ['title' => $loan->book->title]), 0, 150),
+                'description' => mb_substr(__('Overdue: {title}', ['title' => $loan->book->title]), 0, 150),
                 'amount' => $loan->fine,
                 'discount' => 0,
             ]],
