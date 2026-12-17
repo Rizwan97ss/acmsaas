@@ -10,6 +10,8 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { progress } from '@/routes/academics';
 import { show as showAssignment } from '@/routes/academics/assignments';
 import { reportCard } from '@/routes/academics/exams';
@@ -53,6 +55,8 @@ const ringColors = [
 ];
 
 function AttendanceRing({ percentage }: { percentage: number | null }) {
+    const { t } = useTranslation();
+
     const value = percentage ?? 0;
     const circumference = 2 * Math.PI * 40;
 
@@ -86,7 +90,7 @@ function AttendanceRing({ percentage }: { percentage: number | null }) {
                     {percentage !== null ? `${percentage}%` : '—'}
                 </span>
                 <span className="text-[10px] text-muted-foreground uppercase">
-                    attendance
+                    {t('attendance')}
                 </span>
             </div>
         </div>
@@ -100,25 +104,28 @@ export default function Progress({
     year: { id: number; name: string } | null;
     children: Child[];
 }) {
+    const { t } = useTranslation();
+
     const format = useFormat();
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="My progress"
+                title={t('My progress')}
                 description={
                     year
-                        ? `Academic year ${year.name}`
-                        : 'No current academic year.'
+                        ? t('Academic year {year}', { year: year.name })
+                        : t('No current academic year.')
                 }
             />
             {children.length === 0 && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>No student linked</CardTitle>
+                        <CardTitle>{t('No student linked')}</CardTitle>
                         <CardDescription>
-                            Ask the school office to link your account to a
-                            student record.
+                            {t(
+                                'Ask the school office to link your account to a student record.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -131,15 +138,20 @@ export default function Progress({
                         <div>
                             <h2 className="text-xl font-bold">{child.name}</h2>
                             <p className="text-sm text-white/85">
-                                {child.section ?? 'Not enrolled this year'} ·{' '}
+                                {child.section ?? t('Not enrolled this year')} ·{' '}
                                 {child.admission_no}
                             </p>
                         </div>
                         {child.attendance && (
                             <p className="text-sm text-white/90">
-                                {child.attendance.present} present ·{' '}
-                                {child.attendance.late} late ·{' '}
-                                {child.attendance.absent} absent
+                                {t(
+                                    '{present} present · {late} late · {absent} absent',
+                                    {
+                                        present: child.attendance.present,
+                                        late: child.attendance.late,
+                                        absent: child.attendance.absent,
+                                    },
+                                )}
                             </p>
                         )}
                     </div>
@@ -151,7 +163,7 @@ export default function Progress({
                                         className="size-4 text-emerald-500"
                                         aria-hidden
                                     />{' '}
-                                    Attendance
+                                    {t('Attendance')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="flex items-center gap-4">
@@ -161,8 +173,9 @@ export default function Progress({
                                     }
                                 />
                                 <p className="text-sm text-muted-foreground">
-                                    Late arrivals count as present. Excused days
-                                    are not counted.
+                                    {t(
+                                        'Late arrivals count as present. Excused days are not counted.',
+                                    )}
                                 </p>
                             </CardContent>
                         </Card>
@@ -173,7 +186,7 @@ export default function Progress({
                                         className="size-4 text-navy-500"
                                         aria-hidden
                                     />{' '}
-                                    Results
+                                    {t('Results')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
@@ -205,7 +218,7 @@ export default function Progress({
                                     ))}
                                     {child.results.length === 0 && (
                                         <li className="text-sm text-muted-foreground">
-                                            No published results yet.
+                                            {t('No published results yet.')}
                                         </li>
                                     )}
                                 </ul>
@@ -218,7 +231,7 @@ export default function Progress({
                                         className="size-4 text-orange-500"
                                         aria-hidden
                                     />{' '}
-                                    Due soon
+                                    {t('Due soon')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
@@ -245,20 +258,25 @@ export default function Progress({
                                                         {assignment.title}
                                                     </span>
                                                     <span className="text-xs text-muted-foreground">
-                                                        {assignment.subject} ·
-                                                        due{' '}
-                                                        {format.date(
-                                                            `${assignment.due_on}T12:00:00Z`,
+                                                        {t(
+                                                            '{subject} · due {date}',
+                                                            {
+                                                                subject:
+                                                                    assignment.subject,
+                                                                date: format.date(
+                                                                    `${assignment.due_on}T12:00:00Z`,
+                                                                ),
+                                                            },
                                                         )}
                                                     </span>
                                                 </span>
                                                 {assignment.submitted ? (
                                                     <TonePill tone="success">
-                                                        Done
+                                                        {t('Done')}
                                                     </TonePill>
                                                 ) : (
                                                     <TonePill tone="warning">
-                                                        To do
+                                                        {t('To do')}
                                                     </TonePill>
                                                 )}
                                             </Link>
@@ -266,7 +284,7 @@ export default function Progress({
                                     ))}
                                     {child.assignments.length === 0 && (
                                         <li className="text-sm text-muted-foreground">
-                                            Nothing due.
+                                            {t('Nothing due.')}
                                         </li>
                                     )}
                                 </ul>
@@ -280,5 +298,5 @@ export default function Progress({
 }
 
 Progress.layout = {
-    breadcrumbs: [{ title: 'My progress', href: progress() }],
+    breadcrumbs: [{ title: msg('My progress'), href: progress() }],
 };

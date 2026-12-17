@@ -15,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { search as searchGuardians } from '@/routes/people/guardians';
 import { store } from '@/routes/people/students/guardians';
@@ -37,6 +38,8 @@ export default function LinkGuardianDialog({
     relationships,
     canCreate,
 }: Props) {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
     const [mode, setMode] = useState<Mode>('existing');
     const [query, setQuery] = useState('');
@@ -118,14 +121,15 @@ export default function LinkGuardianDialog({
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button variant="outline" size="sm">
-                    <UserPlus aria-hidden /> Add guardian
+                    <UserPlus aria-hidden /> {t('Add guardian')}
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-                <DialogTitle>Add guardian</DialogTitle>
+                <DialogTitle>{t('Add guardian')}</DialogTitle>
                 <DialogDescription>
-                    Link an existing guardian (for siblings) or create a new
-                    one.
+                    {t(
+                        'Link an existing guardian (for siblings) or create a new one.',
+                    )}
                 </DialogDescription>
 
                 {canCreate && (
@@ -147,8 +151,8 @@ export default function LinkGuardianDialog({
                                 )}
                             >
                                 {option === 'existing'
-                                    ? 'Existing guardian'
-                                    : 'New guardian'}
+                                    ? t('Existing guardian')
+                                    : t('New guardian')}
                             </button>
                         ))}
                     </div>
@@ -165,15 +169,17 @@ export default function LinkGuardianDialog({
                                 <Input
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
-                                    placeholder="Name, email or exact phone"
-                                    aria-label="Search guardians"
+                                    placeholder={t(
+                                        'Name, email or exact phone',
+                                    )}
+                                    aria-label={t('Search guardians')}
                                     className="pl-8"
                                 />
                             </div>
                             <ul
                                 className="max-h-48 divide-y overflow-y-auto rounded-md border"
                                 role="listbox"
-                                aria-label="Matching guardians"
+                                aria-label={t('Matching guardians')}
                             >
                                 {results.map((guardian) => (
                                     <li key={guardian.id}>
@@ -210,8 +216,8 @@ export default function LinkGuardianDialog({
                                 {results.length === 0 && (
                                     <li className="px-3 py-4 text-center text-sm text-muted-foreground">
                                         {query.trim().length < 2
-                                            ? 'Type at least two characters.'
-                                            : 'No guardians found.'}
+                                            ? t('Type at least two characters.')
+                                            : t('No guardians found.')}
                                     </li>
                                 )}
                             </ul>
@@ -225,7 +231,7 @@ export default function LinkGuardianDialog({
                         <div className="grid gap-3 sm:grid-cols-2">
                             <FormField
                                 id="g-first"
-                                label="First name"
+                                label={t('First name')}
                                 error={errors['guardian.first_name']}
                                 required
                             >
@@ -243,7 +249,7 @@ export default function LinkGuardianDialog({
                             </FormField>
                             <FormField
                                 id="g-last"
-                                label="Last name"
+                                label={t('Last name')}
                                 error={errors['guardian.last_name']}
                                 required
                             >
@@ -261,7 +267,7 @@ export default function LinkGuardianDialog({
                             </FormField>
                             <FormField
                                 id="g-phone"
-                                label="Phone"
+                                label={t('Phone')}
                                 error={errors['guardian.phone']}
                                 required
                             >
@@ -280,7 +286,7 @@ export default function LinkGuardianDialog({
                             </FormField>
                             <FormField
                                 id="g-email"
-                                label="Email"
+                                label={t('Email')}
                                 error={errors['guardian.email']}
                             >
                                 <Input
@@ -297,7 +303,7 @@ export default function LinkGuardianDialog({
                             </FormField>
                             <FormField
                                 id="g-occupation"
-                                label="Occupation"
+                                label={t('Occupation')}
                                 error={errors['guardian.occupation']}
                                 className="sm:col-span-2"
                             >
@@ -317,7 +323,7 @@ export default function LinkGuardianDialog({
 
                     <FormField
                         id="g-relationship"
-                        label="Relationship"
+                        label={t('Relationship')}
                         error={errors.relationship}
                         required
                     >
@@ -347,7 +353,9 @@ export default function LinkGuardianDialog({
                                     form.setData('is_primary', checked === true)
                                 }
                             />
-                            <Label htmlFor="g-primary">Primary guardian</Label>
+                            <Label htmlFor="g-primary">
+                                {t('Primary guardian')}
+                            </Label>
                         </div>
                         <div className="flex items-center gap-2">
                             <Checkbox
@@ -361,7 +369,7 @@ export default function LinkGuardianDialog({
                                 }
                             />
                             <Label htmlFor="g-emergency">
-                                Emergency contact
+                                {t('Emergency contact')}
                             </Label>
                         </div>
                     </div>
@@ -374,7 +382,7 @@ export default function LinkGuardianDialog({
                                     form.data.guardian_id === null)
                             }
                         >
-                            Link guardian
+                            {t('Link guardian')}
                         </Button>
                     </div>
                 </form>

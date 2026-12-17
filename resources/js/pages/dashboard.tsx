@@ -25,6 +25,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useFormat } from '@/hooks/use-format';
 import { useMoney } from '@/hooks/use-money';
 import { usePermissions } from '@/hooks/use-permissions';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
+import type { Translate } from '@/lib/i18n';
 import { dashboard } from '@/routes';
 import { index as auditLogs } from '@/routes/admin/audit-logs';
 import type { AuditLog } from '@/types';
@@ -79,19 +82,21 @@ const statIcons: Record<string, LucideIcon> = {
     schools: Building2,
 };
 
-function greeting(): string {
+function greeting(t: Translate, name: string): string {
     const hour = new Date().getHours();
 
     return hour < 12
-        ? 'Good morning'
+        ? t('Good morning, {name}', { name })
         : hour < 18
-          ? 'Good afternoon'
-          : 'Good evening';
+          ? t('Good afternoon, {name}', { name })
+          : t('Good evening, {name}', { name });
 }
 
 function WidgetSkeleton() {
+    const { t } = useTranslation();
+
     return (
-        <div className="space-y-3" aria-busy="true" aria-label="Loading">
+        <div className="space-y-3" aria-busy="true" aria-label={t('Loading')}>
             <Skeleton className="h-44 w-full" />
             <Skeleton className="h-3 w-1/3" />
         </div>
@@ -106,6 +111,8 @@ export default function Dashboard({
     todaysLessons,
     finance,
 }: DashboardProps) {
+    const { t } = useTranslation();
+
     const { auth, tenant } = usePage().props;
     const { can } = usePermissions();
     const format = useFormat();
@@ -117,7 +124,7 @@ export default function Dashboard({
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-            <Head title="Dashboard" />
+            <Head title={t('Dashboard')} />
             <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-700 to-royal-600 p-6 text-white shadow-xl shadow-navy-900/25 md:p-8">
                 <div
                     className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/10"
@@ -140,21 +147,33 @@ export default function Dashboard({
                         })}
                     </p>
                     <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-                        {greeting()}, {auth.user.name.split(' ')[0]}
+                        {greeting(t, auth.user.name.split(' ')[0])}
                     </h1>
                     <p className="max-w-xl text-sm text-white/85">
                         {tenant.current
-                            ? `Welcome to ${tenant.current.name}.`
-                            : 'Welcome back.'}
-                        {auth.roles.length > 0 &&
-                            ` Signed in as ${auth.roles.join(', ')}.`}
+                            ? auth.roles.length > 0
+                                ? t(
+                                      'Welcome to {current}. Signed in as {roles}.',
+                                      {
+                                          current: tenant.current.name,
+                                          roles: auth.roles.join(', '),
+                                      },
+                                  )
+                                : t('Welcome to {current}.', {
+                                      current: tenant.current.name,
+                                  })
+                            : auth.roles.length > 0
+                              ? t('Welcome back. Signed in as {roles}.', {
+                                    roles: auth.roles.join(', '),
+                                })
+                              : t('Welcome back.')}
                     </p>
                 </div>
             </section>
 
             {stats && stats.length > 0 && (
                 <section
-                    aria-label="Key figures"
+                    aria-label={t('Key figures')}
                     className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
                 >
                     {stats.map((stat) => (
@@ -172,13 +191,13 @@ export default function Dashboard({
 
             {showsFinance && (
                 <section
-                    aria-label="Finance"
+                    aria-label={t('Finance')}
                     className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
                 >
                     {finance ? (
                         <>
                             <StatCard
-                                label="Collected this month"
+                                label={t('Collected this month')}
                                 value={money.format(
                                     finance.collected_this_month,
                                 )}
@@ -186,19 +205,19 @@ export default function Dashboard({
                                 tone="emerald"
                             />
                             <StatCard
-                                label="Fees outstanding"
+                                label={t('Fees outstanding')}
                                 value={money.format(finance.outstanding)}
                                 icon={ReceiptText}
                                 tone="violet"
                             />
                             <StatCard
-                                label="Overdue invoices"
+                                label={t('Overdue invoices')}
                                 value={finance.overdue_count}
                                 icon={AlertTriangle}
                                 tone="orange"
                             />
                             <StatCard
-                                label="Expenses awaiting approval"
+                                label={t('Expenses awaiting approval')}
                                 value={money.format(finance.pending_expenses)}
                                 icon={Wallet}
                                 tone="pink"
@@ -215,11 +234,16 @@ export default function Dashboard({
             {todaysLessons && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>Today's lessons</CardTitle>
+                        <CardTitle>{t("Today's lessons")}</CardTitle>
                         <CardDescription>
                             {todaysLessons.length === 0
-                                ? 'No lessons scheduled for you today.'
-                                : `${todaysLessons.length} lessons today`}
+                                ? t('No lessons scheduled for you today.')
+                                : t(
+                                      '{count, plural, one {# lesson today} other {# lessons today}}',
+                                      {
+                                          count: todaysLessons.length,
+                                      },
+                                  )}
                         </CardDescription>
                     </CardHeader>
                     {todaysLessons.length > 0 && (
@@ -266,16 +290,18 @@ export default function Dashboard({
                     {showsActivity && (
                         <Card className="lg:col-span-2">
                             <CardHeader>
-                                <CardTitle>Sign-ins</CardTitle>
+                                <CardTitle>{t('Sign-ins')}</CardTitle>
                                 <CardDescription>
-                                    Successful sign-ins per day, last 14 days
+                                    {t(
+                                        'Successful sign-ins per day, last 14 days',
+                                    )}
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
                                 {loginActivity ? (
                                     <BarChart
-                                        title="Successful sign-ins per day"
-                                        valueLabel="sign-ins"
+                                        title={t('Successful sign-ins per day')}
+                                        valueLabel={t('Sign-ins')}
                                         labelEvery={2}
                                         data={loginActivity.map((day) => ({
                                             label: format.date(
@@ -284,7 +310,12 @@ export default function Dashboard({
                                             value: day.logins,
                                             detail:
                                                 day.failed > 0
-                                                    ? `${day.failed} failed attempts`
+                                                    ? t(
+                                                          '{failed, plural, one {# failed attempt} other {# failed attempts}}',
+                                                          {
+                                                              failed: day.failed,
+                                                          },
+                                                      )
                                                     : undefined,
                                         }))}
                                     />
@@ -298,16 +329,16 @@ export default function Dashboard({
                     {showsRoles && (
                         <Card>
                             <CardHeader>
-                                <CardTitle>Users by role</CardTitle>
+                                <CardTitle>{t('Users by role')}</CardTitle>
                                 <CardDescription>
-                                    Most-assigned roles
+                                    {t('Most-assigned roles')}
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
                                 {roleDistribution ? (
                                     roleDistribution.length === 0 ? (
                                         <p className="text-sm text-muted-foreground">
-                                            No roles assigned yet.
+                                            {t('No roles assigned yet.')}
                                         </p>
                                     ) : (
                                         <ul className="space-y-3">
@@ -362,16 +393,16 @@ export default function Dashboard({
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between gap-4">
                         <div className="space-y-1.5">
-                            <CardTitle>Recent activity</CardTitle>
+                            <CardTitle>{t('Recent activity')}</CardTitle>
                             <CardDescription>
-                                Latest entries from the audit log
+                                {t('Latest entries from the audit log')}
                             </CardDescription>
                         </div>
                         <Link
                             href={auditLogs()}
                             className="text-sm font-medium text-primary hover:underline"
                         >
-                            View all
+                            {t('View all')}
                         </Link>
                     </CardHeader>
                     <CardContent>
@@ -388,7 +419,7 @@ export default function Dashboard({
                                         />
                                         <span className="min-w-0 flex-1 truncate">
                                             <span className="font-medium">
-                                                {log.user?.name ?? 'System'}
+                                                {log.user?.name ?? t('System')}
                                             </span>{' '}
                                             <span className="text-muted-foreground">
                                                 {log.event}
@@ -406,7 +437,7 @@ export default function Dashboard({
                                 ))}
                                 {recentActivity.length === 0 && (
                                     <li className="py-6 text-sm text-muted-foreground">
-                                        No activity yet.
+                                        {t('No activity yet.')}
                                     </li>
                                 )}
                             </ul>
@@ -414,7 +445,7 @@ export default function Dashboard({
                             <div
                                 className="space-y-2"
                                 aria-busy="true"
-                                aria-label="Loading"
+                                aria-label={t('Loading')}
                             >
                                 {Array.from({ length: 5 }, (_, index) => (
                                     <Skeleton
@@ -431,11 +462,11 @@ export default function Dashboard({
             {!stats && !showsActivity && !todaysLessons && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>Welcome</CardTitle>
+                        <CardTitle>{t('Welcome')}</CardTitle>
                         <CardDescription>
-                            Your personal dashboard will show timetables,
-                            attendance, results and fees here as those modules
-                            are enabled for your role.
+                            {t(
+                                'Your personal dashboard will show timetables, attendance, results and fees here as those modules are enabled for your role.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -445,5 +476,5 @@ export default function Dashboard({
 }
 
 Dashboard.layout = {
-    breadcrumbs: [{ title: 'Dashboard', href: dashboard() }],
+    breadcrumbs: [{ title: msg('Dashboard'), href: dashboard() }],
 };

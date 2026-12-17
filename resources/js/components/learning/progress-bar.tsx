@@ -1,3 +1,4 @@
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 export default function ProgressBar({
@@ -9,6 +10,8 @@ export default function ProgressBar({
     label?: string;
     className?: string;
 }) {
+    const { t } = useTranslation();
+
     const value = Math.max(0, Math.min(100, Math.round(percent)));
 
     return (
@@ -27,7 +30,7 @@ export default function ProgressBar({
                 aria-valuenow={value}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-label={label ?? 'Progress'}
+                aria-label={label ?? t('Progress')}
             >
                 <div
                     className={cn(

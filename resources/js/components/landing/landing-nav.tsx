@@ -18,6 +18,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@/components/ui/sheet';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { dashboard, login } from '@/routes';
 import { navLinks, productMenu } from './content';
@@ -26,6 +27,8 @@ import { navLinks, productMenu } from './content';
  * Sticky header: transparent over the hero, frosted glass once the page scrolls.
  */
 export default function LandingNav({ brand }: { brand: string }) {
+    const { t } = useTranslation();
+
     const { auth } = usePage().props;
     const [scrolled, setScrolled] = useState(false);
 
@@ -39,8 +42,8 @@ export default function LandingNav({ brand }: { brand: string }) {
     }, []);
 
     const account = auth.user
-        ? { label: 'Open dashboard', href: dashboard() }
-        : { label: 'Sign in', href: login() };
+        ? { label: t('Open dashboard'), href: dashboard() }
+        : { label: t('Sign in'), href: login() };
 
     return (
         <header
@@ -52,7 +55,7 @@ export default function LandingNav({ brand }: { brand: string }) {
             )}
         >
             <nav
-                aria-label="Main"
+                aria-label={t('Main')}
                 className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8"
             >
                 <a
@@ -71,7 +74,7 @@ export default function LandingNav({ brand }: { brand: string }) {
                     <li>
                         <DropdownMenu>
                             <DropdownMenuTrigger className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-foreground/75 transition hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                                Product
+                                {t('Product')}
                                 <ChevronDown className="size-4" aria-hidden />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent
@@ -93,10 +96,10 @@ export default function LandingNav({ brand }: { brand: string }) {
                                             </span>
                                             <span>
                                                 <span className="block font-medium">
-                                                    {item.label}
+                                                    {t(item.label)}
                                                 </span>
                                                 <span className="block text-xs text-muted-foreground">
-                                                    {item.description}
+                                                    {t(item.description)}
                                                 </span>
                                             </span>
                                         </a>
@@ -111,7 +114,7 @@ export default function LandingNav({ brand }: { brand: string }) {
                                 href={link.href}
                                 className="rounded-full px-3 py-2 text-foreground/75 transition hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                             >
-                                {link.label}
+                                {t(link.label)}
                             </a>
                         </li>
                     ))}
@@ -126,7 +129,7 @@ export default function LandingNav({ brand }: { brand: string }) {
                         asChild
                         className="rounded-lg bg-navy-900 px-5 text-white shadow-[3px_3px_0_var(--color-gold-400)] transition hover:translate-x-px hover:translate-y-px hover:bg-navy-800 hover:shadow-[2px_2px_0_var(--color-gold-400)] dark:bg-gold-300 dark:text-navy-950"
                     >
-                        <a href="#contact">Book a demo</a>
+                        <a href="#contact">{t('Book a demo')}</a>
                     </Button>
                 </div>
 
@@ -136,7 +139,7 @@ export default function LandingNav({ brand }: { brand: string }) {
                             variant="ghost"
                             size="icon"
                             className="ml-auto lg:hidden"
-                            aria-label="Open menu"
+                            aria-label={t('Open menu')}
                         >
                             <Menu aria-hidden />
                         </Button>
@@ -144,11 +147,14 @@ export default function LandingNav({ brand }: { brand: string }) {
                     <SheetContent side="right" className="w-80 p-6">
                         <SheetTitle>{brand}</SheetTitle>
                         <SheetDescription className="sr-only">
-                            Site navigation
+                            {t('Site navigation')}
                         </SheetDescription>
-                        <nav aria-label="Mobile" className="mt-6 grid gap-1">
+                        <nav
+                            aria-label={t('Mobile')}
+                            className="mt-6 grid gap-1"
+                        >
                             <p className="px-3 pb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                                Product
+                                {t('Product')}
                             </p>
                             {[...productMenu, ...navLinks].map((item) => (
                                 <SheetClose asChild key={item.href}>
@@ -156,7 +162,7 @@ export default function LandingNav({ brand }: { brand: string }) {
                                         href={item.href}
                                         className="rounded-lg px-3 py-2.5 font-medium hover:bg-muted"
                                     >
-                                        {item.label}
+                                        {t(item.label)}
                                     </a>
                                 </SheetClose>
                             ))}
@@ -165,7 +171,7 @@ export default function LandingNav({ brand }: { brand: string }) {
                             <LanguageMenu />
                             <SheetClose asChild>
                                 <Button asChild className="rounded-full">
-                                    <a href="#contact">Book a demo</a>
+                                    <a href="#contact">{t('Book a demo')}</a>
                                 </Button>
                             </SheetClose>
                             <Button

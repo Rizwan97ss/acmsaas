@@ -26,6 +26,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import {
     destroy,
     index,
@@ -65,6 +67,12 @@ type Props = {
     can: { create: boolean; edit: boolean; delete: boolean };
 };
 
+const deliveryText: Record<Delivery['status'], string> = {
+    pending: msg('Pending|delivery'),
+    succeeded: msg('Delivered'),
+    failed: msg('Failed|delivery'),
+};
+
 const deliveryTones: Record<Delivery['status'], StatusTone> = {
     pending: 'info',
     succeeded: 'success',
@@ -80,6 +88,8 @@ function EndpointDialog({
     events: EnumOption[];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         url: endpoint?.url ?? 'https://',
         description: endpoint?.description ?? '',
@@ -102,16 +112,17 @@ function EndpointDialog({
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
                 <DialogTitle>
-                    {endpoint ? 'Edit webhook' : 'Add webhook'}
+                    {endpoint ? t('Edit webhook') : t('Add webhook')}
                 </DialogTitle>
                 <DialogDescription>
-                    Events are POSTed as signed JSON to an https:// URL on a
-                    public address.
+                    {t(
+                        'Events are POSTed as signed JSON to an https:// URL on a public address.',
+                    )}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4">
                     <FormField
                         id="webhook-url"
-                        label="Endpoint URL"
+                        label={t('Endpoint URL')}
                         error={form.errors.url}
                         required
                     >
@@ -127,7 +138,7 @@ function EndpointDialog({
                     </FormField>
                     <FormField
                         id="webhook-description"
-                        label="Description"
+                        label={t('Description')}
                         error={form.errors.description}
                     >
                         <Input
@@ -136,12 +147,12 @@ function EndpointDialog({
                             onChange={(e) =>
                                 form.setData('description', e.target.value)
                             }
-                            placeholder="e.g. Accounting sync"
+                            placeholder={t('e.g. Accounting sync')}
                         />
                     </FormField>
                     <fieldset className="space-y-2">
                         <legend className="mb-1 text-sm font-medium">
-                            Events
+                            {t('Events')}
                         </legend>
                         {events.map((event) => (
                             <div
@@ -190,11 +201,11 @@ function EndpointDialog({
                                 form.setData('is_active', checked === true)
                             }
                         />
-                        <Label htmlFor="webhook-active">Active</Label>
+                        <Label htmlFor="webhook-active">{t('Active')}</Label>
                     </div>
                     <div className="flex justify-end">
                         <Button type="submit" disabled={form.processing}>
-                            Save webhook
+                            {t('Save webhook')}
                         </Button>
                     </div>
                 </form>
@@ -210,30 +221,33 @@ function SecretDialog({
     secret: string;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
-                <DialogTitle>Signing secret</DialogTitle>
+                <DialogTitle>{t('Signing secret')}</DialogTitle>
                 <DialogDescription>
-                    Copy it now. It will not be shown again. Use it to verify
-                    the X-Webhook-Signature header.
+                    {t(
+                        'Copy it now. It will not be shown again. Use it to verify the X-Webhook-Signature header.',
+                    )}
                 </DialogDescription>
                 <div className="flex gap-2">
                     <Input
                         readOnly
                         value={secret}
                         className="font-mono"
-                        aria-label="Signing secret"
+                        aria-label={t('Signing secret')}
                         onFocus={(e) => e.target.select()}
                     />
                     <Button
                         variant="outline"
                         size="icon"
-                        aria-label="Copy secret"
+                        aria-label={t('Copy secret')}
                         onClick={() =>
                             void navigator.clipboard
                                 .writeText(secret)
-                                .then(() => toast.success('Copied'))
+                                .then(() => toast.success(t('Copied')))
                         }
                     >
                         <Copy aria-hidden />
@@ -256,6 +270,8 @@ export default function Webhooks({
     events,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const [editing, setEditing] = useState<Endpoint | null | 'new'>(null);
     const [secret, setSecret] = useState<string | null>(null);
@@ -277,12 +293,12 @@ export default function Webhooks({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Webhooks"
-                description="Send events to other systems as they happen."
+                title={t('Webhooks')}
+                description={t('Send events to other systems as they happen.')}
                 actions={
                     can.create ? (
                         <Button onClick={() => setEditing('new')}>
-                            <Plus aria-hidden /> Add webhook
+                            <Plus aria-hidden /> {t('Add webhook')}
                         </Button>
                     ) : null
                 }
@@ -290,7 +306,7 @@ export default function Webhooks({
             {endpoints.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
                     <Webhook className="size-8 text-primary" aria-hidden />
-                    No webhooks yet.
+                    {t('No webhooks yet.')}
                 </div>
             ) : (
                 <div className="grid gap-4 lg:grid-cols-2">
@@ -303,7 +319,7 @@ export default function Webhooks({
                                     </CardTitle>
                                     <CardDescription>
                                         {endpoint.description ??
-                                            'No description'}
+                                            t('No description')}
                                     </CardDescription>
                                 </div>
                                 <TonePill
@@ -316,10 +332,13 @@ export default function Webhooks({
                                     }
                                 >
                                     {!endpoint.is_active
-                                        ? 'Disabled'
+                                        ? t('Disabled')
                                         : endpoint.consecutive_failures > 0
-                                          ? `${endpoint.consecutive_failures} failing`
-                                          : 'Active'}
+                                          ? t('{consecutiveFailures} failing', {
+                                                consecutiveFailures:
+                                                    endpoint.consecutive_failures,
+                                            })
+                                          : t('Active')}
                                 </TonePill>
                             </CardHeader>
                             <CardContent className="space-y-3">
@@ -352,8 +371,8 @@ export default function Webhooks({
                                                         )
                                                     }
                                                 >
-                                                    <Send aria-hidden /> Send
-                                                    test
+                                                    <Send aria-hidden />{' '}
+                                                    {t('Send test')}
                                                 </Button>
                                                 <Button
                                                     size="sm"
@@ -362,7 +381,8 @@ export default function Webhooks({
                                                         setEditing(endpoint)
                                                     }
                                                 >
-                                                    <Pencil aria-hidden /> Edit
+                                                    <Pencil aria-hidden />{' '}
+                                                    {t('Edit')}
                                                 </Button>
                                                 <Button
                                                     size="sm"
@@ -379,16 +399,18 @@ export default function Webhooks({
                                                         )
                                                     }
                                                 >
-                                                    <KeyRound aria-hidden /> New
-                                                    secret
+                                                    <KeyRound aria-hidden />{' '}
+                                                    {t('New secret')}
                                                 </Button>
                                             </>
                                         )}
                                         {can.delete && (
                                             <ConfirmDelete
                                                 action={destroy(endpoint.id)}
-                                                title="Delete webhook?"
-                                                description="Events will no longer be sent to this URL."
+                                                title={t('Delete webhook?')}
+                                                description={t(
+                                                    'Events will no longer be sent to this URL.',
+                                                )}
                                             />
                                         )}
                                     </div>
@@ -400,26 +422,30 @@ export default function Webhooks({
             )}
             <Card className="overflow-x-auto p-0">
                 <CardHeader className="pt-6">
-                    <CardTitle>Recent deliveries</CardTitle>
+                    <CardTitle>{t('Recent deliveries')}</CardTitle>
                     <CardDescription>
-                        Failed deliveries are retried with increasing delays.
+                        {t(
+                            'Failed deliveries are retried with increasing delays.',
+                        )}
                     </CardDescription>
                 </CardHeader>
                 <table className="w-full text-sm">
-                    <caption className="sr-only">Recent deliveries</caption>
+                    <caption className="sr-only">
+                        {t('Recent deliveries')}
+                    </caption>
                     <thead className="border-y text-left text-xs text-muted-foreground uppercase">
                         <tr>
                             <th scope="col" className="px-4 py-3 font-medium">
-                                Event
+                                {t('Event')}
                             </th>
                             <th scope="col" className="px-4 py-3 font-medium">
-                                Endpoint
+                                {t('Endpoint')}
                             </th>
                             <th scope="col" className="px-4 py-3 font-medium">
-                                Status
+                                {t('Status')}
                             </th>
                             <th scope="col" className="px-4 py-3 font-medium">
-                                When
+                                {t('When')}
                             </th>
                         </tr>
                     </thead>
@@ -436,11 +462,19 @@ export default function Webhooks({
                                     <TonePill
                                         tone={deliveryTones[delivery.status]}
                                     >
-                                        {delivery.status}
-                                        {delivery.response_status &&
-                                            ` · ${delivery.response_status}`}
-                                        {delivery.attempts > 1 &&
-                                            ` · ${delivery.attempts} tries`}
+                                        {[
+                                            t(deliveryText[delivery.status]),
+                                            delivery.response_status,
+                                            delivery.attempts > 1 &&
+                                                t(
+                                                    '{count, plural, one {# try} other {# tries}}',
+                                                    {
+                                                        count: delivery.attempts,
+                                                    },
+                                                ),
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' · ')}
                                     </TonePill>
                                     {delivery.error && (
                                         <p className="mt-1 max-w-64 truncate text-xs text-muted-foreground">
@@ -459,7 +493,7 @@ export default function Webhooks({
                                     colSpan={4}
                                     className="px-4 py-8 text-center text-muted-foreground"
                                 >
-                                    Nothing sent yet.
+                                    {t('Nothing sent yet.')}
                                 </td>
                             </tr>
                         )}
@@ -481,5 +515,5 @@ export default function Webhooks({
 }
 
 Webhooks.layout = {
-    breadcrumbs: [{ title: 'Webhooks', href: index() }],
+    breadcrumbs: [{ title: msg('Webhooks'), href: index() }],
 };

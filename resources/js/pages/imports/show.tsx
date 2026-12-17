@@ -17,6 +17,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
     discard,
@@ -96,6 +98,8 @@ function ReviewStep({
     preview: Preview;
     columns: Column[];
 }) {
+    const { t } = useTranslation();
+
     const [processing, setProcessing] = useState(false);
     const shown = columns.filter((column) =>
         preview.sample.some((row) => column.key in row.values),
@@ -115,17 +119,25 @@ function ReviewStep({
     };
 
     return (
-        <Step number={3} title="Review and import">
+        <Step number={3} title={t('Review and import')}>
             <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="inline-flex items-center gap-1.5 font-medium">
                     <FileSpreadsheet className="size-4" aria-hidden />
                     {preview.file_name}
                 </span>
-                <TonePill tone="info">{preview.total} rows</TonePill>
-                <TonePill tone="success">{preview.valid} ready</TonePill>
+                <TonePill tone="info">
+                    {t('{total, plural, one {# row} other {# rows}}', {
+                        total: preview.total,
+                    })}
+                </TonePill>
+                <TonePill tone="success">
+                    {t('{valid} ready', { valid: preview.valid })}
+                </TonePill>
                 {preview.invalid > 0 && (
                     <TonePill tone="danger">
-                        {preview.invalid} with problems
+                        {t('{invalid} with problems', {
+                            invalid: preview.invalid,
+                        })}
                     </TonePill>
                 )}
             </div>
@@ -136,9 +148,10 @@ function ReviewStep({
                         className="mt-0.5 size-4 shrink-0"
                         aria-hidden
                     />
-                    Every row passed the checks. Importing saves all{' '}
-                    {preview.total} records together; if anything fails while
-                    saving, nothing is saved.
+                    {t(
+                        'Every row passed the checks. Importing saves all records together ({total}); if anything fails while saving, nothing is saved.',
+                        { total: preview.total },
+                    )}
                 </p>
             ) : (
                 <div className="mt-4 space-y-3">
@@ -147,21 +160,22 @@ function ReviewStep({
                             className="mt-0.5 size-4 shrink-0"
                             aria-hidden
                         />
-                        Fix these rows in your file, save it, and upload it
-                        again. Nothing has been saved yet.
+                        {t(
+                            'Fix these rows in your file, save it, and upload it again. Nothing has been saved yet.',
+                        )}
                     </p>
                     <div className="max-h-96 overflow-auto rounded-lg border">
                         <table className="w-full text-sm">
                             <caption className="sr-only">
-                                Rows with problems
+                                {t('Rows with problems')}
                             </caption>
                             <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="w-20 px-3 py-2">
-                                        Row
+                                        {t('Row')}
                                     </th>
                                     <th scope="col" className="px-3 py-2">
-                                        Problem
+                                        {t('Problem')}
                                     </th>
                                 </tr>
                             </thead>
@@ -189,8 +203,10 @@ function ReviewStep({
                     </div>
                     {preview.errors_truncated && (
                         <p className="text-xs text-muted-foreground">
-                            Only the first {preview.errors.length} problem rows
-                            are listed.
+                            {t(
+                                '{count, plural, one {Only the first problem row is listed.} other {Only the first # problem rows are listed.}}',
+                                { count: preview.errors.length },
+                            )}
                         </p>
                     )}
                 </div>
@@ -199,17 +215,17 @@ function ReviewStep({
             {shown.length > 0 && (
                 <div className="mt-4">
                     <p className="mb-2 text-xs font-medium text-muted-foreground uppercase">
-                        First rows in the file
+                        {t('First rows in the file')}
                     </p>
                     <div className="overflow-x-auto rounded-lg border">
                         <table className="w-full text-sm">
                             <caption className="sr-only">
-                                First rows of the uploaded file
+                                {t('First rows of the uploaded file')}
                             </caption>
                             <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="px-3 py-2">
-                                        Row
+                                        {t('Row')}
                                     </th>
                                     {shown.map((column) => (
                                         <th
@@ -252,7 +268,10 @@ function ReviewStep({
                 {ready && (
                     <Button onClick={runImport} disabled={processing}>
                         {processing ? <Spinner /> : <Upload aria-hidden />}
-                        Import {preview.total} records
+                        {t(
+                            '{total, plural, one {Import # record} other {Import # records}}',
+                            { total: preview.total },
+                        )}
                     </Button>
                 )}
                 <Button
@@ -265,7 +284,7 @@ function ReviewStep({
                     }
                 >
                     <X aria-hidden />
-                    Discard this file
+                    {t('Discard this file')}
                 </Button>
             </div>
         </Step>
@@ -273,6 +292,8 @@ function ReviewStep({
 }
 
 export default function ImportShow({ importer, preview }: Props) {
+    const { t } = useTranslation();
+
     const { errors } = usePage().props;
     const form = useForm<{ file: File | null }>({ file: null });
 
@@ -290,38 +311,40 @@ export default function ImportShow({ importer, preview }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={`Import ${importer.title.toLowerCase()}`}
+                title={t('Import {importer}', {
+                    importer: importer.title.toLowerCase(),
+                })}
                 description={importer.description}
                 actions={
                     <Button asChild variant="outline">
                         <Link href={index()}>
                             <ArrowLeft aria-hidden />
-                            All imports
+                            {t('All imports')}
                         </Link>
                     </Button>
                 }
             />
 
             <div className="grid gap-4 lg:grid-cols-2">
-                <Step number={1} title="Download the template">
+                <Step number={1} title={t('Download the template')}>
                     <p className="text-sm text-muted-foreground">
-                        Fill one row per record on the “Data” sheet. Columns
-                        marked * are required. The “Instructions” sheet explains
-                        every column.
+                        {t(
+                            'Fill one row per record on the “Data” sheet. Columns marked * are required. The “Instructions” sheet explains every column.',
+                        )}
                     </p>
                     <Button asChild variant="outline" className="mt-4">
                         <a href={template.url(importer.key)} download>
                             <Download aria-hidden />
-                            Download Excel template
+                            {t('Download Excel template')}
                         </a>
                     </Button>
                 </Step>
 
-                <Step number={2} title="Upload your file" done={!!preview}>
+                <Step number={2} title={t('Upload your file')} done={!!preview}>
                     <form onSubmit={submit} className="space-y-3">
                         <div className="grid gap-2">
                             <Label htmlFor="import-file">
-                                Excel (.xlsx) or CSV file, up to 5 MB
+                                {t('Excel (.xlsx) or CSV file, up to 5 MB')}
                             </Label>
                             <Input
                                 id="import-file"
@@ -346,7 +369,7 @@ export default function ImportShow({ importer, preview }: Props) {
                             ) : (
                                 <Upload aria-hidden />
                             )}
-                            Check file
+                            {t('Check file')}
                         </Button>
                     </form>
                 </Step>
@@ -361,22 +384,24 @@ export default function ImportShow({ importer, preview }: Props) {
             )}
 
             <section className="rounded-2xl border bg-card shadow-sm">
-                <h2 className="border-b px-5 py-3 font-semibold">Columns</h2>
+                <h2 className="border-b px-5 py-3 font-semibold">
+                    {t('Columns')}
+                </h2>
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <caption className="sr-only">
-                            Columns accepted in the file
+                            {t('Columns accepted in the file')}
                         </caption>
                         <thead className="bg-gradient-to-r from-navy-50 via-royal-50 to-gold-50 text-left text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:via-royal-500/10 dark:to-gold-500/10 dark:text-navy-100/80">
                             <tr>
                                 <th scope="col" className="px-4 py-2">
-                                    Column
+                                    {t('Column')}
                                 </th>
                                 <th scope="col" className="px-4 py-2">
-                                    What to enter
+                                    {t('What to enter')}
                                 </th>
                                 <th scope="col" className="px-4 py-2">
-                                    Example
+                                    {t('Example')}
                                 </th>
                             </tr>
                         </thead>
@@ -388,7 +413,7 @@ export default function ImportShow({ importer, preview }: Props) {
                                         {column.required && (
                                             <span
                                                 className="ml-1 text-rose-600 dark:text-rose-400"
-                                                title="Required"
+                                                title={t('Required')}
                                             >
                                                 *
                                             </span>
@@ -411,5 +436,5 @@ export default function ImportShow({ importer, preview }: Props) {
 }
 
 ImportShow.layout = {
-    breadcrumbs: [{ title: 'Bulk import', href: index() }],
+    breadcrumbs: [{ title: msg('Bulk import'), href: index() }],
 };

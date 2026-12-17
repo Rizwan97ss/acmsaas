@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { answerText, keyText } from '@/components/assessment/answer-text';
+import RichText from '@/components/locale/rich-text';
 import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,8 @@ import {
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, start } from '@/routes/exams/my';
 import type { Answer, ExamState } from '@/types/exams';
@@ -78,14 +81,9 @@ type Props = {
     } | null;
 };
 
-function ordinal(value: number): string {
-    const suffix = ['th', 'st', 'nd', 'rd'];
-    const remainder = value % 100;
-
-    return `${value}${suffix[(remainder - 20) % 10] ?? suffix[remainder] ?? suffix[0]}`;
-}
-
 export default function MyExam({ exam, student, isExaminee, result }: Props) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const [confirming, setConfirming] = useState(false);
     const [starting, setStarting] = useState(false);
@@ -124,7 +122,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                       },
                             )}
                         >
-                            <ArrowLeft aria-hidden /> All exams
+                            <ArrowLeft aria-hidden /> {t('All exams')}
                         </Link>
                     </Button>
                 }
@@ -156,8 +154,8 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                 <div>
                                     <p className="text-sm opacity-90">
                                         {result.passed
-                                            ? 'Passed'
-                                            : 'Not passed'}
+                                            ? t('Passed')
+                                            : t('Not passed')}
                                     </p>
                                     <p className="text-3xl font-bold tabular-nums">
                                         {mark(result.score)} /{' '}
@@ -167,7 +165,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                 <dl className="ml-auto flex gap-6 text-sm">
                                     <div>
                                         <dt className="opacity-80">
-                                            Percentage
+                                            {t('Percentage')}
                                         </dt>
                                         <dd className="text-xl font-semibold tabular-nums">
                                             {mark(result.percentage)}%
@@ -176,7 +174,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                     {result.grade && (
                                         <div>
                                             <dt className="opacity-80">
-                                                Grade
+                                                {t('Grade')}
                                             </dt>
                                             <dd className="text-xl font-semibold">
                                                 {result.grade}
@@ -185,13 +183,28 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                     )}
                                     {result.rank !== null && (
                                         <div>
-                                            <dt className="opacity-80">Rank</dt>
+                                            <dt className="opacity-80">
+                                                {t('Rank')}
+                                            </dt>
                                             <dd className="text-xl font-semibold">
-                                                {ordinal(result.rank)}
-                                                <span className="text-sm font-normal opacity-80">
-                                                    {' '}
-                                                    of {result.ranked_out_of}
-                                                </span>
+                                                <RichText
+                                                    text={t(
+                                                        '{rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} <small>of {total}</small>',
+                                                        {
+                                                            rank: result.rank,
+                                                            total:
+                                                                result.ranked_out_of ??
+                                                                '—',
+                                                        },
+                                                    )}
+                                                    tags={{
+                                                        small: (words) => (
+                                                            <span className="text-sm font-normal opacity-80">
+                                                                {words}
+                                                            </span>
+                                                        ),
+                                                    }}
+                                                />
                                             </dd>
                                         </div>
                                     )}
@@ -200,7 +213,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                             {result.feedback && (
                                 <div className="bg-card p-5">
                                     <p className="text-sm font-semibold">
-                                        Teacher’s feedback
+                                        {t('Teacher’s feedback')}
                                     </p>
                                     <p className="mt-1 text-sm whitespace-pre-line">
                                         {result.feedback}
@@ -213,7 +226,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                             {exam.instructions ? (
                                 <>
                                     <h2 className="font-semibold">
-                                        Instructions
+                                        {t('Instructions')}
                                     </h2>
                                     <p className="mt-2 text-sm whitespace-pre-line">
                                         {exam.instructions}
@@ -221,25 +234,30 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                 </>
                             ) : (
                                 <p className="text-sm text-muted-foreground">
-                                    No special instructions.
+                                    {t('No special instructions.')}
                                 </p>
                             )}
                             <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                                 <li>
-                                    You have {exam.duration_minutes} minutes
-                                    from when you start, and the exam closes at{' '}
-                                    {dateTime(exam.ends_at)}.
+                                    {t(
+                                        '{durationMinutes, plural, one {You have # minute from when you start, and the exam closes at {date}.} other {You have # minutes from when you start, and the exam closes at {date}.}}',
+                                        {
+                                            durationMinutes:
+                                                exam.duration_minutes,
+                                            date: dateTime(exam.ends_at),
+                                        },
+                                    )}
                                 </li>
                                 <li>
-                                    Your answers save automatically as you work.
-                                    If time runs out, the answers saved so far
-                                    are handed in for you.
+                                    {t(
+                                        'Your answers save automatically as you work. If time runs out, the answers saved so far are handed in for you.',
+                                    )}
                                 </li>
                                 {exam.negative_marking && (
                                     <li className="font-medium text-amber-700 dark:text-amber-300">
-                                        Negative marking: wrong objective
-                                        answers lose marks; leaving a question
-                                        blank does not.
+                                        {t(
+                                            'Negative marking: wrong objective answers lose marks; leaving a question blank does not.',
+                                        )}
                                     </li>
                                 )}
                             </ul>
@@ -250,13 +268,14 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                     className="mt-6"
                                     onClick={() => setConfirming(true)}
                                 >
-                                    <PlayCircle aria-hidden /> Start exam
+                                    <PlayCircle aria-hidden /> {t('Start exam')}
                                 </Button>
                             )}
                             {exam.state === 'scheduled' && (
                                 <p className="mt-6 rounded-xl bg-sky-50 p-3 text-sm text-sky-900 dark:bg-sky-500/10 dark:text-sky-200">
-                                    This exam opens at{' '}
-                                    {dateTime(exam.starts_at)}.
+                                    {t('This exam opens at {date}.', {
+                                        date: dateTime(exam.starts_at),
+                                    })}
                                 </p>
                             )}
                             {exam.handed_in && !exam.results_published && (
@@ -265,8 +284,9 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                         className="size-4"
                                         aria-hidden
                                     />
-                                    Handed in. Results appear here when your
-                                    teacher publishes them.
+                                    {t(
+                                        'Handed in. Results appear here when your teacher publishes them.',
+                                    )}
                                 </p>
                             )}
                             {isExaminee &&
@@ -275,7 +295,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                 (exam.state === 'completed' ||
                                     exam.state === 'results_published') && (
                                     <p className="mt-6 rounded-xl bg-muted p-3 text-sm text-muted-foreground">
-                                        This exam has closed.
+                                        {t('This exam has closed.')}
                                     </p>
                                 )}
                         </section>
@@ -284,10 +304,11 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                     {result && (
                         <section className="space-y-3">
                             <h2 className="text-lg font-semibold">
-                                Your answers
+                                {t('Your answers')}
                             </h2>
                             {result.questions.map((question) => {
                                 const key = keyText(
+                                    t,
                                     question.type,
                                     question.options,
                                     question.answer_key,
@@ -316,9 +337,10 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                                 </div>
                                                 <div className="rounded-xl bg-muted/60 p-3 text-sm break-words whitespace-pre-line">
                                                     <span className="text-xs text-muted-foreground">
-                                                        Your answer:{' '}
+                                                        {t('Your answer:')}{' '}
                                                     </span>
                                                     {answerText(
+                                                        t,
                                                         question.type,
                                                         question.options,
                                                         question.answer,
@@ -331,7 +353,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                                             className="size-4"
                                                             aria-hidden
                                                         />
-                                                        Not answered
+                                                        {t('Not answered')}
                                                     </p>
                                                 ) : question.is_correct ===
                                                   true ? (
@@ -340,7 +362,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                                             className="size-4"
                                                             aria-hidden
                                                         />
-                                                        Correct
+                                                        {t('Correct')}
                                                     </p>
                                                 ) : question.is_correct ===
                                                   false ? (
@@ -349,15 +371,17 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                                             className="size-4"
                                                             aria-hidden
                                                         />
-                                                        Not correct
+                                                        {t('Not correct')}
                                                     </p>
                                                 ) : null}
                                                 {key &&
                                                     question.is_correct !==
                                                         true && (
                                                         <p className="text-sm text-emerald-700 dark:text-emerald-300">
-                                                            Correct answer:{' '}
-                                                            {key}
+                                                            {t(
+                                                                'Correct answer: {key}',
+                                                                { key },
+                                                            )}
                                                         </p>
                                                     )}
                                                 {question.explanation && (
@@ -385,17 +409,29 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                     </TonePill>
                     <dl className="mt-4 space-y-3 text-sm">
                         {[
-                            ['Opens', dateTime(exam.starts_at)],
-                            ['Closes', dateTime(exam.ends_at)],
-                            ['Duration', `${exam.duration_minutes} minutes`],
-                            ['Questions', String(exam.questions_count)],
+                            [t('Opens'), dateTime(exam.starts_at)],
+                            [t('Closes'), dateTime(exam.ends_at)],
                             [
-                                'Marks',
-                                `${mark(exam.total_marks)} (pass ${mark(exam.passing_marks)})`,
+                                t('Duration'),
+                                t(
+                                    '{count, plural, one {# minute} other {# minutes}}',
+                                    { count: exam.duration_minutes },
+                                ),
+                            ],
+                            [t('Questions'), String(exam.questions_count)],
+                            [
+                                t('Marks'),
+                                t('{totalMarks} (pass {passingMarks})', {
+                                    totalMarks: mark(exam.total_marks),
+                                    passingMarks: mark(exam.passing_marks),
+                                }),
                             ],
                             [
-                                'Attempts',
-                                `${exam.attempts_used} of ${exam.max_attempts} used`,
+                                t('Attempts'),
+                                t('{used} of {allowed} used', {
+                                    used: exam.attempts_used,
+                                    allowed: exam.max_attempts,
+                                }),
                             ],
                         ].map(([label, value]) => (
                             <div
@@ -417,14 +453,15 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
             <Dialog open={confirming} onOpenChange={setConfirming}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Start the exam now?</DialogTitle>
+                        <DialogTitle>{t('Start the exam now?')}</DialogTitle>
                         <DialogDescription>
-                            The {exam.duration_minutes}-minute timer starts as
-                            soon as you begin and keeps running even if you
-                            close the page.
-                            {attemptsLeft === 1
-                                ? ' This is your only attempt.'
-                                : ` You have ${attemptsLeft} attempts left.`}
+                            {t(
+                                '{count, plural, one {The {durationMinutes}-minute timer starts as soon as you begin and keeps running even if you close the page. This is your only attempt.} other {The {durationMinutes}-minute timer starts as soon as you begin and keeps running even if you close the page. You have # attempts left.}}',
+                                {
+                                    count: attemptsLeft,
+                                    durationMinutes: exam.duration_minutes,
+                                },
+                            )}
                         </DialogDescription>
                     </DialogHeader>
                     {exam.negative_marking && (
@@ -433,8 +470,9 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                 className="mt-0.5 size-4 shrink-0"
                                 aria-hidden
                             />
-                            Wrong objective answers lose marks. If unsure, you
-                            may leave a question blank.
+                            {t(
+                                'Wrong objective answers lose marks. If unsure, you may leave a question blank.',
+                            )}
                         </p>
                     )}
                     <DialogFooter>
@@ -442,10 +480,10 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                             variant="ghost"
                             onClick={() => setConfirming(false)}
                         >
-                            Not yet
+                            {t('Not yet')}
                         </Button>
                         <Button onClick={begin} disabled={starting}>
-                            {starting && <Spinner />} Start now
+                            {starting && <Spinner />} {t('Start now')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -455,5 +493,5 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
 }
 
 MyExam.layout = {
-    breadcrumbs: [{ title: 'Exams', href: index() }],
+    breadcrumbs: [{ title: msg('Exams'), href: index() }],
 };

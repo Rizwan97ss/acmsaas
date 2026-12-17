@@ -20,6 +20,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { destroy, download, index, store } from '@/routes/records/documents';
 import type { Option } from '@/types';
 import type { PaginatedList } from '@/types/communication';
@@ -61,6 +63,8 @@ function UploadDialog({
 }: Pick<Props, 'audiences' | 'classes' | 'categories' | 'allowed'> & {
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         title: '',
         category: '',
@@ -81,14 +85,16 @@ function UploadDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
-                <DialogTitle>Upload a document</DialogTitle>
+                <DialogTitle>{t('Upload a document')}</DialogTitle>
                 <DialogDescription>
-                    Up to 10 MB. Allowed: {allowed.join(', ')}.
+                    {t('Up to 10 MB. Allowed: {allowed}.', {
+                        allowed: allowed.join(', '),
+                    })}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     <FormField
                         id="doc-title"
-                        label="Title"
+                        label={t('Title')}
                         error={form.errors.title}
                         required
                         className="sm:col-span-2"
@@ -104,7 +110,7 @@ function UploadDialog({
                     </FormField>
                     <FormField
                         id="doc-file"
-                        label="File"
+                        label={t('File')}
                         error={form.errors.file}
                         required
                         className="sm:col-span-2"
@@ -124,7 +130,7 @@ function UploadDialog({
                     </FormField>
                     <FormField
                         id="doc-category"
-                        label="Category"
+                        label={t('Category')}
                         error={form.errors.category}
                         className="sm:col-span-2"
                     >
@@ -135,7 +141,7 @@ function UploadDialog({
                             onChange={(e) =>
                                 form.setData('category', e.target.value)
                             }
-                            placeholder="e.g. Policies"
+                            placeholder={t('e.g. Policies')}
                         />
                         <datalist id="doc-categories">
                             {categories.map((category) => (
@@ -166,7 +172,7 @@ function UploadDialog({
                     )}
                     <div className="flex justify-end sm:col-span-2">
                         <Button type="submit" disabled={form.processing}>
-                            <Upload aria-hidden /> Upload
+                            <Upload aria-hidden /> {t('Upload')}
                         </Button>
                     </div>
                 </form>
@@ -184,6 +190,8 @@ export default function Documents({
     allowed,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const [search, setSearch] = useState(filters.search ?? '');
     const [uploading, setUploading] = useState(false);
@@ -209,12 +217,14 @@ export default function Documents({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Documents"
-                description="Policies, forms and handouts shared with the school community."
+                title={t('Documents')}
+                description={t(
+                    'Policies, forms and handouts shared with the school community.',
+                )}
                 actions={
                     can.create ? (
                         <Button onClick={() => setUploading(true)}>
-                            <Upload aria-hidden /> Upload
+                            <Upload aria-hidden /> {t('Upload')}
                         </Button>
                     ) : null
                 }
@@ -223,10 +233,10 @@ export default function Documents({
                 <SearchInput
                     value={search}
                     onChange={setSearch}
-                    placeholder="Search documents…"
+                    placeholder={t('Search documents…')}
                 />
                 <NativeSelect
-                    aria-label="Category"
+                    aria-label={t('Category')}
                     value={filters.category ?? ''}
                     onChange={(e) =>
                         router.get(
@@ -240,7 +250,7 @@ export default function Documents({
                     }
                     className="sm:w-48"
                 >
-                    <option value="">All categories</option>
+                    <option value="">{t('All categories')}</option>
                     {categories.map((category) => (
                         <option key={category} value={category}>
                             {category}
@@ -251,7 +261,7 @@ export default function Documents({
             {documents.data.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
                     <FileText className="size-8 text-primary" aria-hidden />
-                    No documents.
+                    {t('No documents.')}
                 </div>
             ) : (
                 <Card className="divide-y p-0">
@@ -287,14 +297,17 @@ export default function Documents({
                             </TonePill>
                             <Button size="sm" variant="outline" asChild>
                                 <a href={download.url(document.id)}>
-                                    <Download aria-hidden /> Download
+                                    <Download aria-hidden /> {t('Download')}
                                 </a>
                             </Button>
                             {can.delete && (
                                 <ConfirmDelete
                                     action={destroy(document.id)}
-                                    title="Delete document?"
-                                    description={`“${document.title}” will be removed for everyone.`}
+                                    title={t('Delete document?')}
+                                    description={t(
+                                        '“{document}” will be removed for everyone.',
+                                        { document: document.title },
+                                    )}
                                 />
                             )}
                         </div>
@@ -316,5 +329,5 @@ export default function Documents({
 }
 
 Documents.layout = {
-    breadcrumbs: [{ title: 'Documents', href: index() }],
+    breadcrumbs: [{ title: msg('Documents'), href: index() }],
 };

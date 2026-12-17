@@ -31,6 +31,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, show, store, update } from '@/routes/operations/transport';
 
@@ -82,6 +84,8 @@ export function RouteDialog({
     route: TransportRouteItem | null;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         name: route?.name ?? '',
         vehicle_no: route?.vehicle_no ?? '',
@@ -129,14 +133,18 @@ export function RouteDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-                <DialogTitle>{route ? 'Edit route' : 'New route'}</DialogTitle>
+                <DialogTitle>
+                    {route ? t('Edit route') : t('New route')}
+                </DialogTitle>
                 <DialogDescription>
-                    Stops are listed in the order the vehicle reaches them.
+                    {t(
+                        'Stops are listed in the order the vehicle reaches them.',
+                    )}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     <FormField
                         id="route-name"
-                        label="Route name"
+                        label={t('Route name')}
                         error={form.errors.name}
                         required
                     >
@@ -151,7 +159,7 @@ export function RouteDialog({
                     </FormField>
                     <FormField
                         id="route-vehicle"
-                        label="Vehicle number"
+                        label={t('Vehicle number')}
                         error={form.errors.vehicle_no}
                     >
                         <Input
@@ -164,7 +172,7 @@ export function RouteDialog({
                     </FormField>
                     <FormField
                         id="route-driver"
-                        label="Driver"
+                        label={t('Driver')}
                         error={form.errors.driver_name}
                     >
                         <Input
@@ -177,7 +185,7 @@ export function RouteDialog({
                     </FormField>
                     <FormField
                         id="route-phone"
-                        label="Driver phone"
+                        label={t('Driver phone')}
                         error={form.errors.driver_phone}
                     >
                         <Input
@@ -191,7 +199,7 @@ export function RouteDialog({
                     </FormField>
                     <FormField
                         id="route-capacity"
-                        label="Seats"
+                        label={t('Seats')}
                         error={form.errors.capacity}
                         required
                     >
@@ -215,11 +223,13 @@ export function RouteDialog({
                                 form.setData('is_active', checked === true)
                             }
                         />
-                        <Label htmlFor="route-active">Running</Label>
+                        <Label htmlFor="route-active">
+                            {t('Running|bus route')}
+                        </Label>
                     </div>
                     <fieldset className="space-y-2 sm:col-span-2">
                         <legend className="mb-2 text-sm font-medium">
-                            Stops
+                            {t('Stops')}
                         </legend>
                         {form.data.stops.map((stop, i) => (
                             <div
@@ -228,12 +238,14 @@ export function RouteDialog({
                             >
                                 <div>
                                     <Input
-                                        aria-label={`Stop ${i + 1} name`}
+                                        aria-label={t('Stop {number} name', {
+                                            number: i + 1,
+                                        })}
                                         value={stop.name}
                                         onChange={(e) =>
                                             setStop(i, { name: e.target.value })
                                         }
-                                        placeholder="Stop name"
+                                        placeholder={t('Stop name')}
                                         required
                                     />
                                     {errors[`stops.${i}.name`] && (
@@ -243,7 +255,10 @@ export function RouteDialog({
                                     )}
                                 </div>
                                 <Input
-                                    aria-label={`Stop ${i + 1} pick-up time`}
+                                    aria-label={t(
+                                        'Stop {number} pick-up time',
+                                        { number: i + 1 },
+                                    )}
                                     type="time"
                                     value={stop.pickup_time}
                                     onChange={(e) =>
@@ -253,7 +268,10 @@ export function RouteDialog({
                                     }
                                 />
                                 <Input
-                                    aria-label={`Stop ${i + 1} drop-off time`}
+                                    aria-label={t(
+                                        'Stop {number} drop-off time',
+                                        { number: i + 1 },
+                                    )}
                                     type="time"
                                     value={stop.drop_time}
                                     onChange={(e) =>
@@ -266,7 +284,9 @@ export function RouteDialog({
                                     type="button"
                                     variant="ghost"
                                     size="icon"
-                                    aria-label={`Remove stop ${i + 1}`}
+                                    aria-label={t('Remove stop {number}', {
+                                        number: i + 1,
+                                    })}
                                     onClick={() =>
                                         form.setData(
                                             'stops',
@@ -282,7 +302,7 @@ export function RouteDialog({
                         ))}
                         {form.data.stops.length > 0 && (
                             <p className="text-xs text-muted-foreground">
-                                Columns: name · pick-up · drop-off
+                                {t('Columns: name · pick-up · drop-off')}
                             </p>
                         )}
                         <Button
@@ -300,12 +320,12 @@ export function RouteDialog({
                                 ])
                             }
                         >
-                            <Plus aria-hidden /> Add stop
+                            <Plus aria-hidden /> {t('Add stop')}
                         </Button>
                     </fieldset>
                     <div className="flex justify-end sm:col-span-2">
                         <Button type="submit" disabled={form.processing}>
-                            Save route
+                            {t('Save route')}
                         </Button>
                     </div>
                 </form>
@@ -315,11 +335,13 @@ export function RouteDialog({
 }
 
 function MySeats({ mine }: { mine: Seat[] }) {
+    const { t } = useTranslation();
+
     if (mine.length === 0) {
         return (
             <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
                 <Bus className="size-8 text-primary" aria-hidden />
-                No school transport is booked.
+                {t('No school transport is booked.')}
             </div>
         );
     }
@@ -355,9 +377,17 @@ function MySeats({ mine }: { mine: Seat[] }) {
                                     className="size-4 text-primary"
                                     aria-hidden
                                 />{' '}
-                                Pick-up {seat.stop.pickup_time}
-                                {seat.stop.drop_time &&
-                                    ` · drop-off ${seat.stop.drop_time}`}
+                                {seat.stop.drop_time
+                                    ? t(
+                                          'Pick-up {pickupTime} · drop-off {dropTime}',
+                                          {
+                                              pickupTime: seat.stop.pickup_time,
+                                              dropTime: seat.stop.drop_time,
+                                          },
+                                      )
+                                    : t('Pick-up {pickupTime}', {
+                                          pickupTime: seat.stop.pickup_time,
+                                      })}
                             </p>
                         )}
                         {seat.driver_name && (
@@ -378,6 +408,8 @@ function MySeats({ mine }: { mine: Seat[] }) {
 }
 
 export default function Transport({ routes, mine, can }: Props) {
+    const { t } = useTranslation();
+
     const [editing, setEditing] = useState<TransportRouteItem | null | 'new'>(
         null,
     );
@@ -386,16 +418,16 @@ export default function Transport({ routes, mine, can }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Transport"
+                title={t('Transport')}
                 description={
                     isPortal
-                        ? 'Your school transport details.'
-                        : 'Routes, stops and riders.'
+                        ? t('Your school transport details.')
+                        : t('Routes, stops and riders.')
                 }
                 actions={
                     can.create ? (
                         <Button onClick={() => setEditing('new')}>
-                            <Plus aria-hidden /> New route
+                            <Plus aria-hidden /> {t('New route')}
                         </Button>
                     ) : null
                 }
@@ -437,12 +469,12 @@ export default function Transport({ routes, mine, can }: Props) {
                                             ]
                                                 .filter(Boolean)
                                                 .join(' · ') ||
-                                                'No vehicle details'}
+                                                t('No vehicle details')}
                                         </CardDescription>
                                     </div>
                                     {!route.is_active && (
                                         <TonePill tone="neutral">
-                                            Not running
+                                            {t('Not running')}
                                         </TonePill>
                                     )}
                                 </CardHeader>
@@ -454,12 +486,19 @@ export default function Transport({ routes, mine, can }: Props) {
                                                     className="size-3"
                                                     aria-hidden
                                                 />{' '}
-                                                {route.riders} of{' '}
-                                                {route.capacity} seats
+                                                {t(
+                                                    '{riders} of {capacity} seats',
+                                                    {
+                                                        riders:
+                                                            route.riders ?? 0,
+                                                        capacity:
+                                                            route.capacity,
+                                                    },
+                                                )}
                                             </span>
                                             {full && (
                                                 <span className="font-medium text-rose-600">
-                                                    Full
+                                                    {t('Full')}
                                                 </span>
                                             )}
                                         </div>
@@ -496,7 +535,7 @@ export default function Transport({ routes, mine, can }: Props) {
                                         ))}
                                         {route.stops.length === 0 && (
                                             <li className="text-muted-foreground">
-                                                No stops yet
+                                                {t('No stops yet')}
                                             </li>
                                         )}
                                     </ol>
@@ -507,7 +546,7 @@ export default function Transport({ routes, mine, can }: Props) {
                                             asChild
                                         >
                                             <Link href={show(route.id)}>
-                                                Riders
+                                                {t('Riders')}
                                             </Link>
                                         </Button>
                                         {can.edit && (
@@ -518,7 +557,8 @@ export default function Transport({ routes, mine, can }: Props) {
                                                     setEditing(route)
                                                 }
                                             >
-                                                <Pencil aria-hidden /> Edit
+                                                <Pencil aria-hidden />{' '}
+                                                {t('Edit')}
                                             </Button>
                                         )}
                                     </div>
@@ -529,7 +569,7 @@ export default function Transport({ routes, mine, can }: Props) {
                     {routes.length === 0 && (
                         <div className="col-span-full flex flex-col items-center gap-2 rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
                             <Bus className="size-8 text-primary" aria-hidden />
-                            No routes yet.
+                            {t('No routes yet.')}
                         </div>
                     )}
                 </div>
@@ -545,5 +585,5 @@ export default function Transport({ routes, mine, can }: Props) {
 }
 
 Transport.layout = {
-    breadcrumbs: [{ title: 'Transport', href: index() }],
+    breadcrumbs: [{ title: msg('Transport'), href: index() }],
 };

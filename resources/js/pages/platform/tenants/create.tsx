@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
 import { store } from '@/routes/central/tenants';
 
 /**
@@ -18,6 +19,8 @@ export default function TenantCreate({
     centralDomain: string;
     reserved: string[];
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         name: '',
         slug: '',
@@ -45,18 +48,18 @@ export default function TenantCreate({
             .slice(0, 30);
 
     return (
-        <PlatformLayout title="New institute">
+        <PlatformLayout title={t('New institute')}>
             <form
                 onSubmit={submit}
                 className="grid max-w-3xl gap-6 rounded-2xl border bg-card p-6 shadow-sm"
             >
                 <fieldset className="grid gap-4 sm:grid-cols-2">
                     <legend className="mb-2 text-sm font-semibold">
-                        Institute
+                        {t('Institute')}
                     </legend>
                     <FormField
                         id="name"
-                        label="Name"
+                        label={t('Name')}
                         required
                         error={form.errors.name}
                         className="sm:col-span-2"
@@ -76,15 +79,17 @@ export default function TenantCreate({
                                             : data.slug,
                                 }));
                             }}
-                            placeholder="e.g. Greenfield High School"
+                            placeholder={t('e.g. Greenfield High School')}
                         />
                     </FormField>
                     <FormField
                         id="slug"
-                        label="Address"
+                        label={t('Address')}
                         required
                         error={form.errors.slug}
-                        description="Lowercase letters, numbers and hyphens. It cannot be changed later."
+                        description={t(
+                            'Lowercase letters, numbers and hyphens. It cannot be changed later.',
+                        )}
                         className="sm:col-span-2"
                     >
                         <div className="flex items-center rounded-md border focus-within:ring-2 focus-within:ring-ring">
@@ -107,7 +112,7 @@ export default function TenantCreate({
                     </FormField>
                     <FormField
                         id="branches_mode"
-                        label="Campuses"
+                        label={t('Campuses')}
                         error={form.errors.branches_mode}
                     >
                         <NativeSelect
@@ -120,14 +125,16 @@ export default function TenantCreate({
                                 )
                             }
                         >
-                            <option value="single">One campus</option>
-                            <option value="multi">Several branches</option>
+                            <option value="single">{t('One campus')}</option>
+                            <option value="multi">
+                                {t('Several branches')}
+                            </option>
                         </NativeSelect>
                     </FormField>
                     <div />
                     <FormField
                         id="contact_name"
-                        label="Contact person"
+                        label={t('Contact person')}
                         error={form.errors.contact_name}
                     >
                         <Input
@@ -140,7 +147,7 @@ export default function TenantCreate({
                     </FormField>
                     <FormField
                         id="contact_email"
-                        label="Contact email"
+                        label={t('Contact email')}
                         error={form.errors.contact_email}
                     >
                         <Input
@@ -159,16 +166,16 @@ export default function TenantCreate({
 
                 <fieldset className="grid gap-4 sm:grid-cols-2">
                     <legend className="mb-1 text-sm font-semibold">
-                        Owner account
+                        {t('Owner account')}
                     </legend>
                     <p className="text-sm text-muted-foreground sm:col-span-2">
-                        The first user of the institute, with full rights there.
-                        This account exists only in the institute’s own
-                        database.
+                        {t(
+                            'The first user of the institute, with full rights there. This account exists only in the institute’s own database.',
+                        )}
                     </p>
                     <FormField
                         id="owner_name"
-                        label="Name"
+                        label={t('Name')}
                         required
                         error={form.errors.owner_name}
                     >
@@ -182,7 +189,7 @@ export default function TenantCreate({
                     </FormField>
                     <FormField
                         id="owner_email"
-                        label="Email"
+                        label={t('Email')}
                         required
                         error={form.errors.owner_email}
                     >
@@ -197,10 +204,12 @@ export default function TenantCreate({
                     </FormField>
                     <FormField
                         id="owner_password"
-                        label="Password"
+                        label={t('Password')}
                         required
                         error={form.errors.owner_password}
-                        description="At least 12 characters with upper and lower case letters and a number."
+                        description={t(
+                            'At least 12 characters with upper and lower case letters and a number.',
+                        )}
                     >
                         <Input
                             id="owner_password"
@@ -217,7 +226,7 @@ export default function TenantCreate({
                     </FormField>
                     <FormField
                         id="owner_password_confirmation"
-                        label="Confirm password"
+                        label={t('Confirm password')}
                         required
                     >
                         <Input
@@ -239,12 +248,13 @@ export default function TenantCreate({
                     <Button type="submit" disabled={form.processing}>
                         {form.processing && <Spinner />}
                         {form.processing
-                            ? 'Setting up the database…'
-                            : 'Create institute'}
+                            ? t('Setting up the database…')
+                            : t('Create institute')}
                     </Button>
                     <p className="text-sm text-muted-foreground">
-                        Creates a separate database, its tables and the owner
-                        account. Takes a few seconds.
+                        {t(
+                            'Creates a separate database, its tables and the owner account. Takes a few seconds.',
+                        )}
                     </p>
                 </div>
             </form>

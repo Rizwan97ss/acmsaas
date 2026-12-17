@@ -42,7 +42,7 @@ class RoleDistributionWidget implements DashboardWidget
             ->limit(8)
             ->get()
             ->filter(fn (Role $role): bool => $role->users_count > 0)
-            ->map(fn (Role $role): array => ['name' => $role->name, 'count' => (int) $role->users_count])
+            ->map(fn (Role $role): array => ['name' => $role->displayName(), 'count' => (int) $role->users_count])
             ->all();
 
         return array_values($roles);

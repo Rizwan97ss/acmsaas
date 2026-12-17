@@ -10,6 +10,8 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { create, index, show } from '@/routes/academics/exams';
 import type { ExamSummary } from '@/types';
 
@@ -20,19 +22,23 @@ export default function ExamsIndex({
     exams: ExamSummary[];
     can: { create: boolean };
 }) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const day = (value: string): string => format.date(`${value}T12:00:00Z`);
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Exams & results"
-                description="Set up exams, enter marks and publish results to students and parents."
+                title={t('Exams & results')}
+                description={t(
+                    'Set up exams, enter marks and publish results to students and parents.',
+                )}
                 actions={
                     can.create && (
                         <Button asChild>
                             <Link href={create()}>
-                                <Plus aria-hidden /> New exam
+                                <Plus aria-hidden /> {t('New exam')}
                             </Link>
                         </Button>
                     )
@@ -41,9 +47,11 @@ export default function ExamsIndex({
             {exams.length === 0 && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>No exams yet</CardTitle>
+                        <CardTitle>{t('No exams yet')}</CardTitle>
                         <CardDescription>
-                            Create an exam, then add its papers for each class.
+                            {t(
+                                'Create an exam, then add its papers for each class.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -80,14 +88,19 @@ export default function ExamsIndex({
                             </p>
                             <div className="flex items-center justify-between">
                                 <span className="text-xs text-muted-foreground">
-                                    {exam.papers_count} papers
+                                    {t(
+                                        '{count, plural, one {# paper} other {# papers}}',
+                                        { count: exam.papers_count ?? 0 },
+                                    )}
                                 </span>
                                 {exam.published_at ? (
                                     <TonePill tone="success">
-                                        Published
+                                        {t('Published')}
                                     </TonePill>
                                 ) : (
-                                    <TonePill tone="warning">Draft</TonePill>
+                                    <TonePill tone="warning">
+                                        {t('Draft')}
+                                    </TonePill>
                                 )}
                             </div>
                         </div>
@@ -99,5 +112,5 @@ export default function ExamsIndex({
 }
 
 ExamsIndex.layout = {
-    breadcrumbs: [{ title: 'Exams & results', href: index() }],
+    breadcrumbs: [{ title: msg('Exams & results'), href: index() }],
 };

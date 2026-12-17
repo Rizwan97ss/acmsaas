@@ -5,6 +5,8 @@ import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { create, destroy, edit, index } from '@/routes/academics/grade-scales';
 import type { GradeBandData } from '@/types';
 
@@ -32,16 +34,20 @@ export default function GradeScalesIndex({
     scales: Scale[];
     can: { create: boolean };
 }) {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Grading scales"
-                description="How percentages become grades on results and report cards."
+                title={t('Grading scales')}
+                description={t(
+                    'How percentages become grades on results and report cards.',
+                )}
                 actions={
                     can.create && (
                         <Button asChild>
                             <Link href={create()}>
-                                <Plus aria-hidden /> New scale
+                                <Plus aria-hidden /> {t('New scale')}
                             </Link>
                         </Button>
                     )
@@ -54,7 +60,9 @@ export default function GradeScalesIndex({
                             <CardTitle className="flex items-center gap-2">
                                 {scale.name}
                                 {scale.is_default && (
-                                    <TonePill tone="info">Default</TonePill>
+                                    <TonePill tone="info">
+                                        {t('Default')}
+                                    </TonePill>
                                 )}
                             </CardTitle>
                             <div className="flex">
@@ -62,7 +70,9 @@ export default function GradeScalesIndex({
                                     <Button variant="ghost" size="sm" asChild>
                                         <Link
                                             href={edit(scale.id)}
-                                            aria-label={`Edit ${scale.name}`}
+                                            aria-label={t('Edit {scale}', {
+                                                scale: scale.name,
+                                            })}
                                         >
                                             <Pencil aria-hidden />
                                         </Link>
@@ -71,8 +81,12 @@ export default function GradeScalesIndex({
                                 {scale.can.delete && (
                                     <ConfirmDelete
                                         action={destroy(scale.id)}
-                                        title={`Delete ${scale.name}?`}
-                                        description="Scales used by an exam cannot be deleted."
+                                        title={t('Delete {scale}?', {
+                                            scale: scale.name,
+                                        })}
+                                        description={t(
+                                            'Scales used by an exam cannot be deleted.',
+                                        )}
                                     />
                                 )}
                             </div>
@@ -91,7 +105,10 @@ export default function GradeScalesIndex({
                                                 {band.grade}
                                             </p>
                                             <p className="text-xs text-white/85">
-                                                from {band.min_percentage}%
+                                                {t('from {minPercentage}%', {
+                                                    minPercentage:
+                                                        band.min_percentage,
+                                                })}
                                             </p>
                                         </div>
                                         <p className="truncate px-3 py-1.5 text-xs text-muted-foreground">
@@ -111,5 +128,5 @@ export default function GradeScalesIndex({
 }
 
 GradeScalesIndex.layout = {
-    breadcrumbs: [{ title: 'Grading scales', href: index() }],
+    breadcrumbs: [{ title: msg('Grading scales'), href: index() }],
 };

@@ -8,6 +8,7 @@ import { TonePill } from '@/components/status-badge';
 import type { StatusTone } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
 import { create, index, show } from '@/routes/central/tenants';
 import type { PaginationMeta } from '@/types/learning';
 
@@ -36,31 +37,37 @@ export default function TenantsIndex({
     filters: { search: string };
     counts: { total: number; active: number; suspended: number };
 }) {
+    const { t } = useTranslation();
+
     const { values, update } = useTableFilters(index.url(), {
         search: filters.search ?? '',
     });
 
     return (
         <PlatformLayout
-            title="Institutes"
+            title={t('Institutes')}
             actions={
                 <Button asChild>
                     <Link href={create()}>
-                        <Plus aria-hidden /> New institute
+                        <Plus aria-hidden /> {t('New institute')}
                     </Link>
                 </Button>
             }
         >
             <div className="grid gap-4 sm:grid-cols-3">
                 <StatCard
-                    label="Institutes"
+                    label={t('Institutes')}
                     value={counts.total}
                     icon={Building2}
                     tone="violet"
                 />
-                <StatCard label="Active" value={counts.active} tone="emerald" />
                 <StatCard
-                    label="Suspended"
+                    label={t('Active')}
+                    value={counts.active}
+                    tone="emerald"
+                />
+                <StatCard
+                    label={t('Suspended')}
                     value={counts.suspended}
                     tone="orange"
                 />
@@ -69,7 +76,7 @@ export default function TenantsIndex({
             <SearchInput
                 value={values.search}
                 onChange={(search) => update({ search }, { debounce: true })}
-                placeholder="Name or subdomain"
+                placeholder={t('Name or subdomain')}
             />
 
             {tenants.data.length === 0 ? (
@@ -78,26 +85,27 @@ export default function TenantsIndex({
                         className="mx-auto size-8 text-muted-foreground"
                         aria-hidden
                     />
-                    <p className="mt-3 font-medium">No institutes yet</p>
+                    <p className="mt-3 font-medium">{t('No institutes yet')}</p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Each institute gets its own database, address and owner
-                        account.
+                        {t(
+                            'Each institute gets its own database, address and owner account.',
+                        )}
                     </p>
                 </div>
             ) : (
                 <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                     <table className="w-full text-sm">
-                        <caption className="sr-only">Institutes</caption>
+                        <caption className="sr-only">{t('Institutes')}</caption>
                         <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th scope="col" className="px-4 py-3">
-                                    Institute
+                                    {t('Institute')}
                                 </th>
                                 <th scope="col" className="px-4 py-3">
-                                    Address
+                                    {t('Address')}
                                 </th>
                                 <th scope="col" className="px-4 py-3">
-                                    Status
+                                    {t('Status')}
                                 </th>
                             </tr>
                         </thead>

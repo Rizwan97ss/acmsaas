@@ -12,6 +12,8 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index, store, update } from '@/routes/learning/quizzes';
 import type { PublishStatus, TeachingOption } from '@/types/learning';
 
@@ -46,6 +48,8 @@ type Props = {
 };
 
 export default function QuizForm({ quiz, options, types, courses }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm<
         AudienceValue & {
             title: string;
@@ -105,8 +109,14 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={quiz ? `Settings: ${quiz.title}` : 'New quiz or test'}
-                description="Create the quiz, add questions, then publish it to students."
+                title={
+                    quiz
+                        ? t('Settings: {quiz}', { quiz: quiz.title })
+                        : t('New quiz or test')
+                }
+                description={t(
+                    'Create the quiz, add questions, then publish it to students.',
+                )}
             />
             <form
                 onSubmit={submit}
@@ -122,7 +132,7 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                 />
                 <FormField
                     id="course"
-                    label="Course (optional)"
+                    label={t('Course (optional)')}
                     error={form.errors.course_id}
                 >
                     <NativeSelect
@@ -137,7 +147,7 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                             )
                         }
                     >
-                        <option value="">None</option>
+                        <option value="">{t('None')}</option>
                         {matchingCourses.map((course) => (
                             <option key={course.id} value={course.id}>
                                 {course.title}
@@ -147,7 +157,7 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                 </FormField>
                 <FormField
                     id="title"
-                    label="Title"
+                    label={t('Title')}
                     required
                     error={form.errors.title}
                 >
@@ -161,7 +171,7 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                 </FormField>
                 <FormField
                     id="type"
-                    label="Type"
+                    label={t('Type')}
                     required
                     error={form.errors.type}
                 >
@@ -181,7 +191,7 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                 </FormField>
                 <FormField
                     id="instructions"
-                    label="Instructions"
+                    label={t('Instructions')}
                     error={form.errors.instructions}
                     className="sm:col-span-2"
                 >
@@ -196,9 +206,11 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                 </FormField>
                 <FormField
                     id="opens_at"
-                    label="Opens"
+                    label={t('Opens')}
                     error={form.errors.opens_at}
-                    description="Leave empty to open as soon as it is published."
+                    description={t(
+                        'Leave empty to open as soon as it is published.',
+                    )}
                 >
                     <Input
                         id="opens_at"
@@ -211,7 +223,7 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                 </FormField>
                 <FormField
                     id="closes_at"
-                    label="Closes"
+                    label={t('Closes')}
                     error={form.errors.closes_at}
                 >
                     <Input
@@ -225,9 +237,11 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                 </FormField>
                 <FormField
                     id="time_limit"
-                    label="Time limit (minutes)"
+                    label={t('Time limit (minutes)')}
                     error={form.errors.time_limit_minutes}
-                    description="Optional. The quiz is handed in automatically when time runs out."
+                    description={t(
+                        'Optional. The quiz is handed in automatically when time runs out.',
+                    )}
                 >
                     <Input
                         id="time_limit"
@@ -247,7 +261,7 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                 </FormField>
                 <FormField
                     id="attempts"
-                    label="Attempts allowed"
+                    label={t('Attempts allowed')}
                     required
                     error={form.errors.max_attempts}
                 >
@@ -274,7 +288,7 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                         }
                     />
                     <Label htmlFor="shuffle" className="font-normal">
-                        Shuffle question order for each student
+                        {t('Shuffle question order for each student')}
                     </Label>
                 </div>
                 <div className="flex items-center gap-2">
@@ -286,15 +300,15 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                         }
                     />
                     <Label htmlFor="results" className="font-normal">
-                        Show scores and correct answers after marking
+                        {t('Show scores and correct answers after marking')}
                     </Label>
                 </div>
                 {quiz && (
                     <FormField
                         id="status"
-                        label="Status"
+                        label={t('Status')}
                         error={form.errors.status}
-                        description="Publishing notifies the students."
+                        description={t('Publishing notifies the students.')}
                     >
                         <NativeSelect
                             id="status"
@@ -306,22 +320,24 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
                                 )
                             }
                         >
-                            <option value="draft">Draft</option>
-                            <option value="published">Published</option>
+                            <option value="draft">{t('Draft')}</option>
+                            <option value="published">{t('Published')}</option>
                         </NativeSelect>
                     </FormField>
                 )}
                 <div className="flex gap-2 sm:col-span-2">
                     <Button type="submit" disabled={form.processing}>
                         {form.processing && <Spinner />}
-                        {quiz ? 'Save settings' : 'Create and add questions'}
+                        {quiz
+                            ? t('Save settings')
+                            : t('Create and add questions')}
                     </Button>
                     <Button
                         type="button"
                         variant="ghost"
                         onClick={() => history.back()}
                     >
-                        Cancel
+                        {t('Cancel')}
                     </Button>
                 </div>
             </form>
@@ -330,5 +346,5 @@ export default function QuizForm({ quiz, options, types, courses }: Props) {
 }
 
 QuizForm.layout = {
-    breadcrumbs: [{ title: 'Quizzes & tests', href: index() }],
+    breadcrumbs: [{ title: msg('Quizzes & tests'), href: index() }],
 };

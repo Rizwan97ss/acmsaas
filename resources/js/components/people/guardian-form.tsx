@@ -31,7 +31,7 @@ export default function GuardianForm({ guardian, action, submitLabel }: Props) {
                         <CardContent className="grid gap-5 sm:grid-cols-2">
                             <FormField
                                 id="first_name"
-                                label="First name"
+                                label={t('First name')}
                                 error={errors.first_name}
                                 required
                             >
@@ -45,7 +45,7 @@ export default function GuardianForm({ guardian, action, submitLabel }: Props) {
                             </FormField>
                             <FormField
                                 id="last_name"
-                                label="Last name"
+                                label={t('Last name')}
                                 error={errors.last_name}
                                 required
                             >
@@ -59,10 +59,12 @@ export default function GuardianForm({ guardian, action, submitLabel }: Props) {
                             </FormField>
                             <FormField
                                 id="phone"
-                                label="Phone"
+                                label={t('Phone')}
                                 error={errors.phone}
                                 required
-                                description="Encrypted; searchable by exact number."
+                                description={t(
+                                    'Encrypted; searchable by exact number.',
+                                )}
                             >
                                 <Input
                                     id="phone"
@@ -74,9 +76,9 @@ export default function GuardianForm({ guardian, action, submitLabel }: Props) {
                             </FormField>
                             <FormField
                                 id="email"
-                                label="Email"
+                                label={t('Email')}
                                 error={errors.email}
-                                description="Needed for a portal account."
+                                description={t('Needed for a portal account.')}
                             >
                                 <Input
                                     id="email"
@@ -87,7 +89,7 @@ export default function GuardianForm({ guardian, action, submitLabel }: Props) {
                             </FormField>
                             <FormField
                                 id="occupation"
-                                label="Occupation"
+                                label={t('Occupation')}
                                 error={errors.occupation}
                             >
                                 <Input
@@ -124,7 +126,7 @@ export default function GuardianForm({ guardian, action, submitLabel }: Props) {
                             </FormField>
                             <FormField
                                 id="address"
-                                label="Address"
+                                label={t('Address')}
                                 error={errors.address}
                                 className="sm:col-span-2"
                             >
@@ -142,7 +144,7 @@ export default function GuardianForm({ guardian, action, submitLabel }: Props) {
                             {submitLabel}
                         </Button>
                         <Button variant="ghost" asChild>
-                            <Link href={index()}>Cancel</Link>
+                            <Link href={index()}>{t('Cancel')}</Link>
                         </Button>
                     </div>
                 </>

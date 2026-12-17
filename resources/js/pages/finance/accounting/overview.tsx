@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { journal, overview } from '@/routes/finance/accounting';
 
@@ -43,6 +45,8 @@ type Props = {
  * each labelled in the legend and the accessible table.
  */
 function MonthlyChart({ monthly }: { monthly: Props['monthly'] }) {
+    const { t } = useTranslation();
+
     const money = useMoney();
     const max = Math.max(
         1,
@@ -61,14 +65,14 @@ function MonthlyChart({ monthly }: { monthly: Props['monthly'] }) {
                         className="size-2.5 rounded-sm bg-emerald-500"
                         aria-hidden
                     />{' '}
-                    Income
+                    {t('Income')}
                 </span>
                 <span className="flex items-center gap-1.5">
                     <span
                         className="size-2.5 rounded-sm bg-rose-500"
                         aria-hidden
                     />{' '}
-                    Expenses
+                    {t('Expenses')}
                 </span>
             </figcaption>
             <div className="flex h-48 items-end gap-3 border-b" aria-hidden>
@@ -91,8 +95,16 @@ function MonthlyChart({ monthly }: { monthly: Props['monthly'] }) {
                         />
                         <div className="pointer-events-none absolute -top-2 left-1/2 z-10 hidden -translate-x-1/2 -translate-y-full rounded-md border bg-popover px-2 py-1 text-xs whitespace-nowrap shadow-md group-hover:block">
                             <p className="font-medium">{label(month.month)}</p>
-                            <p>Income {money.format(month.income)}</p>
-                            <p>Expenses {money.format(month.expenses)}</p>
+                            <p>
+                                {t('Income {amount}', {
+                                    amount: money.format(month.income),
+                                })}
+                            </p>
+                            <p>
+                                {t('Expenses {amount}', {
+                                    amount: money.format(month.expenses),
+                                })}
+                            </p>
                         </div>
                     </div>
                 ))}
@@ -108,13 +120,21 @@ function MonthlyChart({ monthly }: { monthly: Props['monthly'] }) {
                 ))}
             </div>
             <table className="sr-only">
-                <caption>Income and expenses by month</caption>
+                <caption>{t('Income and expenses by month')}</caption>
                 <tbody>
                     {monthly.map((month) => (
                         <tr key={month.month}>
                             <th scope="row">{month.month}</th>
-                            <td>Income {money.format(month.income)}</td>
-                            <td>Expenses {money.format(month.expenses)}</td>
+                            <td>
+                                {t('Income {amount}', {
+                                    amount: money.format(month.income),
+                                })}
+                            </td>
+                            <td>
+                                {t('Expenses {amount}', {
+                                    amount: money.format(month.expenses),
+                                })}
+                            </td>
                         </tr>
                     ))}
                 </tbody>
@@ -131,6 +151,8 @@ export default function AccountingOverview({
     totals,
     monthly,
 }: Props) {
+    const { t } = useTranslation();
+
     const money = useMoney();
     const visit = (changes: Partial<Props['filters']>): void =>
         router.get(
@@ -144,12 +166,14 @@ export default function AccountingOverview({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Accounting"
-                description="Figures come from the double-entry ledger posted by invoices, payments, expenses and payroll."
+                title={t('Accounting')}
+                description={t(
+                    'Figures come from the double-entry ledger posted by invoices, payments, expenses and payroll.',
+                )}
                 actions={
                     <Button variant="outline" asChild>
                         <Link href={journal()}>
-                            <BookText aria-hidden /> Journal
+                            <BookText aria-hidden /> {t('Journal')}
                         </Link>
                     </Button>
                 }
@@ -157,7 +181,7 @@ export default function AccountingOverview({
             <div className="flex flex-col gap-2 sm:flex-row">
                 <Input
                     type="date"
-                    aria-label="From"
+                    aria-label={t('From|date')}
                     value={filters.from}
                     onChange={(e) =>
                         e.target.value && visit({ from: e.target.value })
@@ -166,7 +190,7 @@ export default function AccountingOverview({
                 />
                 <Input
                     type="date"
-                    aria-label="To"
+                    aria-label={t('To|date')}
                     value={filters.to}
                     onChange={(e) =>
                         e.target.value && visit({ to: e.target.value })
@@ -175,26 +199,26 @@ export default function AccountingOverview({
                 />
             </div>
             <section
-                aria-label="Summary"
+                aria-label={t('Summary')}
                 className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
             >
                 <StatCard
-                    label="Income"
+                    label={t('Income')}
                     value={money.format(totals.income)}
                     tone="emerald"
                 />
                 <StatCard
-                    label="Expenses"
+                    label={t('Expenses')}
                     value={money.format(totals.expenses)}
                     tone="pink"
                 />
                 <StatCard
-                    label={totals.net >= 0 ? 'Surplus' : 'Deficit'}
+                    label={totals.net >= 0 ? t('Surplus') : t('Deficit')}
                     value={money.format(Math.abs(totals.net))}
                     tone={totals.net >= 0 ? 'sky' : 'orange'}
                 />
                 <StatCard
-                    label="Fees outstanding"
+                    label={t('Fees outstanding')}
                     value={money.format(totals.receivable)}
                     tone="violet"
                 />
@@ -202,7 +226,7 @@ export default function AccountingOverview({
             <div className="grid gap-4 lg:grid-cols-5">
                 <Card className="lg:col-span-3">
                     <CardHeader>
-                        <CardTitle>Last six months</CardTitle>
+                        <CardTitle>{t('Last six months')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <MonthlyChart monthly={monthly} />
@@ -210,9 +234,9 @@ export default function AccountingOverview({
                 </Card>
                 <Card className="lg:col-span-2">
                     <CardHeader>
-                        <CardTitle>Income statement</CardTitle>
+                        <CardTitle>{t('Income statement')}</CardTitle>
                         <CardDescription>
-                            For the selected period
+                            {t('For the selected period')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-1 text-sm">
@@ -235,7 +259,7 @@ export default function AccountingOverview({
                             </div>
                         ))}
                         <div className="flex justify-between border-t pt-2 font-semibold">
-                            <span>Net</span>
+                            <span>{t('Net')}</span>
                             <span className="tabular-nums">
                                 {money.format(totals.net)}
                             </span>
@@ -245,37 +269,41 @@ export default function AccountingOverview({
             </div>
             <Card>
                 <CardHeader>
-                    <CardTitle>Trial balance</CardTitle>
+                    <CardTitle>{t('Trial balance')}</CardTitle>
                     <CardDescription>
-                        All postings up to {filters.to}. Debits and credits
-                        always match.
+                        {t(
+                            'All postings up to {to}. Debits and credits always match.',
+                            { to: filters.to },
+                        )}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="overflow-x-auto">
                     <table className="w-full text-sm">
-                        <caption className="sr-only">Trial balance</caption>
+                        <caption className="sr-only">
+                            {t('Trial balance')}
+                        </caption>
                         <thead className="text-left text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th scope="col" className="py-2 font-medium">
-                                    Account
+                                    {t('Account')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="py-2 text-right font-medium"
                                 >
-                                    Debit
+                                    {t('Debit')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="py-2 text-right font-medium"
                                 >
-                                    Credit
+                                    {t('Credit')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="py-2 text-right font-medium"
                                 >
-                                    Balance
+                                    {t('Balance')}
                                 </th>
                             </tr>
                         </thead>
@@ -300,7 +328,7 @@ export default function AccountingOverview({
                                 </tr>
                             ))}
                             <tr className="font-semibold">
-                                <td className="py-2">Total</td>
+                                <td className="py-2">{t('Total')}</td>
                                 <td className="py-2 text-right tabular-nums">
                                     {money.format(debitTotal)}
                                 </td>
@@ -318,5 +346,5 @@ export default function AccountingOverview({
 }
 
 AccountingOverview.layout = {
-    breadcrumbs: [{ title: 'Accounting', href: overview() }],
+    breadcrumbs: [{ title: msg('Accounting'), href: overview() }],
 };

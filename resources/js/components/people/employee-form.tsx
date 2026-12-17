@@ -11,6 +11,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/people/staff';
 import type { Employee, EnumOption } from '@/types';
 import type { RouteFormDefinition } from '@/wayfinder';
@@ -39,6 +40,8 @@ export default function EmployeeForm({
     action,
     submitLabel,
 }: Props) {
+    const { t } = useTranslation();
+
     const today = new Date().toISOString().slice(0, 10);
 
     return (
@@ -51,12 +54,12 @@ export default function EmployeeForm({
                 <>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Personal details</CardTitle>
+                            <CardTitle>{t('Personal details')}</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                             <FormField
                                 id="first_name"
-                                label="First name"
+                                label={t('First name')}
                                 error={errors.first_name}
                                 required
                             >
@@ -69,7 +72,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="last_name"
-                                label="Last name"
+                                label={t('Last name')}
                                 error={errors.last_name}
                                 required
                             >
@@ -82,7 +85,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="gender"
-                                label="Gender"
+                                label={t('Gender')}
                                 error={errors.gender}
                             >
                                 <NativeSelect
@@ -90,7 +93,9 @@ export default function EmployeeForm({
                                     name="gender"
                                     defaultValue={employee?.gender ?? ''}
                                 >
-                                    <option value="">Not specified</option>
+                                    <option value="">
+                                        {t('Not specified')}
+                                    </option>
                                     {genders.map((gender) => (
                                         <option
                                             key={gender.value}
@@ -103,7 +108,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="date_of_birth"
-                                label="Date of birth"
+                                label={t('Date of birth')}
                                 error={errors.date_of_birth}
                             >
                                 <Input
@@ -116,7 +121,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="email"
-                                label="Email"
+                                label={t('Email')}
                                 error={errors.email}
                             >
                                 <Input
@@ -128,7 +133,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="phone"
-                                label="Phone"
+                                label={t('Phone')}
                                 error={errors.phone}
                             >
                                 <Input
@@ -143,17 +148,17 @@ export default function EmployeeForm({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Employment</CardTitle>
+                            <CardTitle>{t('Employment')}</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                             <FormField
                                 id="employee_no"
-                                label="Employee number"
+                                label={t('Employee number')}
                                 error={errors.employee_no}
                                 description={
                                     employee
                                         ? undefined
-                                        : 'Leave empty to generate one.'
+                                        : t('Leave empty to generate one.')
                                 }
                             >
                                 <Input
@@ -165,7 +170,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="is_teaching"
-                                label="Staff type"
+                                label={t('Staff type')}
                                 error={errors.is_teaching}
                                 required
                             >
@@ -181,9 +186,11 @@ export default function EmployeeForm({
                                     }
                                     disabled={!canManageNonTeaching}
                                 >
-                                    <option value="1">Teaching staff</option>
+                                    <option value="1">
+                                        {t('Teaching staff')}
+                                    </option>
                                     <option value="0">
-                                        Non-teaching staff
+                                        {t('Non-teaching staff')}
                                     </option>
                                 </NativeSelect>
                                 {!canManageNonTeaching && (
@@ -196,7 +203,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="designation"
-                                label="Designation"
+                                label={t('Designation')}
                                 error={errors.designation}
                                 required
                             >
@@ -204,13 +211,13 @@ export default function EmployeeForm({
                                     id="designation"
                                     name="designation"
                                     defaultValue={employee?.designation}
-                                    placeholder="Mathematics teacher"
+                                    placeholder={t('Mathematics teacher')}
                                     required
                                 />
                             </FormField>
                             <FormField
                                 id="department"
-                                label="Department"
+                                label={t('Department')}
                                 error={errors.department}
                             >
                                 <Input
@@ -221,7 +228,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="qualification"
-                                label="Qualification"
+                                label={t('Qualification')}
                                 error={errors.qualification}
                             >
                                 <Input
@@ -232,7 +239,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="employment_type"
-                                label="Employment type"
+                                label={t('Employment type')}
                                 error={errors.employment_type}
                                 required
                             >
@@ -255,7 +262,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="joined_on"
-                                label="Joined on"
+                                label={t('Joined on')}
                                 error={errors.joined_on}
                                 required
                             >
@@ -269,7 +276,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="left_on"
-                                label="Left on"
+                                label={t('Left on')}
                                 error={errors.left_on}
                             >
                                 <Input
@@ -281,7 +288,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="status"
-                                label="Status"
+                                label={t('Status')}
                                 error={errors.status}
                                 required
                             >
@@ -302,17 +309,19 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="user_id"
-                                label="Login account"
+                                label={t('Login account')}
                                 error={errors.user_id}
                                 className="sm:col-span-2 lg:col-span-3"
-                                description="Link the user account this person signs in with. Teaching staff with an account can be scheduled on timetables."
+                                description={t(
+                                    'Link the user account this person signs in with. Teaching staff with an account can be scheduled on timetables.',
+                                )}
                             >
                                 <NativeSelect
                                     id="user_id"
                                     name="user_id"
                                     defaultValue={employee?.user_id ?? ''}
                                 >
-                                    <option value="">No account</option>
+                                    <option value="">{t('No account')}</option>
                                     {users.map((user) => (
                                         <option key={user.id} value={user.id}>
                                             {user.name} ({user.email})
@@ -325,15 +334,15 @@ export default function EmployeeForm({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Confidential details</CardTitle>
+                            <CardTitle>{t('Confidential details')}</CardTitle>
                             <CardDescription>
-                                Encrypted at rest; used later by payroll.
+                                {t('Encrypted at rest; used later by payroll.')}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-5 sm:grid-cols-2">
                             <FormField
                                 id="national_id"
-                                label="National ID"
+                                label={t('National ID')}
                                 error={errors.national_id}
                             >
                                 <Input
@@ -345,7 +354,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="bank_account"
-                                label="Bank account"
+                                label={t('Bank account')}
                                 error={errors.bank_account}
                             >
                                 <Input
@@ -357,7 +366,7 @@ export default function EmployeeForm({
                             </FormField>
                             <FormField
                                 id="address"
-                                label="Address"
+                                label={t('Address')}
                                 error={errors.address}
                                 className="sm:col-span-2"
                             >
@@ -376,7 +385,7 @@ export default function EmployeeForm({
                             {submitLabel}
                         </Button>
                         <Button variant="ghost" asChild>
-                            <Link href={index()}>Cancel</Link>
+                            <Link href={index()}>{t('Cancel')}</Link>
                         </Button>
                     </div>
                 </>

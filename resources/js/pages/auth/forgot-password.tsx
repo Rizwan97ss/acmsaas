@@ -7,13 +7,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
 
 export default function ForgotPassword({ status }: { status?: string }) {
+    const { t } = useTranslation();
+
     return (
         <>
-            <Head title="Forgot password" />
+            <Head title={t('Forgot password')} />
 
             <AuthStatus>{status}</AuthStatus>
 
@@ -21,7 +25,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-2">
-                            <Label htmlFor="email">Email address</Label>
+                            <Label htmlFor="email">{t('Email address')}</Label>
                             <div className="relative">
                                 <Mail
                                     className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -48,7 +52,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                             data-test="email-password-reset-link-button"
                         >
                             {processing ? <Spinner /> : <Send />}
-                            Email me a reset link
+                            {t('Email me a reset link')}
                         </Button>
                     </>
                 )}
@@ -59,14 +63,15 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 className="mt-8 inline-flex items-center justify-center gap-1.5 self-center text-sm"
             >
                 <ArrowLeft className="size-4" />
-                Back to log in
+                {t('Back to log in')}
             </TextLink>
         </>
     );
 }
 
 ForgotPassword.layout = {
-    title: 'Forgot your password?',
-    description:
+    title: msg('Forgot your password?'),
+    description: msg(
         'Enter the email address on your account and we’ll send you a link to choose a new password.',
+    ),
 };

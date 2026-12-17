@@ -2,7 +2,9 @@ import { router } from '@inertiajs/react';
 import PageHeader from '@/components/page-header';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useTranslation } from '@/hooks/use-translation';
 import { statusStyles } from '@/lib/attendance';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, register } from '@/routes/academics/attendance';
 import type { SectionOption } from '@/types';
@@ -26,6 +28,8 @@ export default function AttendanceRegister({
     days,
     students,
 }: Props) {
+    const { t } = useTranslation();
+
     const visit = (changes: Partial<Props['selected']>): void =>
         router.get(
             register.url(),
@@ -36,12 +40,14 @@ export default function AttendanceRegister({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Attendance register"
-                description="Monthly view. P present · A absent · L late · E excused."
+                title={t('Attendance register')}
+                description={t(
+                    'Monthly view. P present · A absent · L late · E excused.',
+                )}
             />
             <div className="flex flex-col gap-2 sm:flex-row">
                 <NativeSelect
-                    aria-label="Section"
+                    aria-label={t('Section')}
                     value={selected.section_id ?? ''}
                     onChange={(e) =>
                         visit({ section_id: Number(e.target.value) })
@@ -56,7 +62,7 @@ export default function AttendanceRegister({
                 </NativeSelect>
                 <Input
                     type="month"
-                    aria-label="Month"
+                    aria-label={t('Month')}
                     value={selected.month}
                     onChange={(e) =>
                         e.target.value && visit({ month: e.target.value })
@@ -67,7 +73,9 @@ export default function AttendanceRegister({
             <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                 <table className="w-full text-xs">
                     <caption className="sr-only">
-                        Attendance register for {selected.month}
+                        {t('Attendance register for {month}', {
+                            month: selected.month,
+                        })}
                     </caption>
                     <thead className="bg-gradient-to-r from-navy-50 to-crimson-50 dark:from-navy-500/10 dark:to-crimson-500/10">
                         <tr>
@@ -75,7 +83,7 @@ export default function AttendanceRegister({
                                 scope="col"
                                 className="sticky left-0 z-10 bg-navy-50 px-3 py-2 text-left font-medium dark:bg-[oklch(0.21_0.03_278)]"
                             >
-                                Student
+                                {t('Student')}
                             </th>
                             {days.map((day) => (
                                 <th
@@ -121,9 +129,15 @@ export default function AttendanceRegister({
                                                         statusStyles[status]
                                                             .active,
                                                     )}
-                                                    title={status}
+                                                    title={t(
+                                                        statusStyles[status]
+                                                            .label,
+                                                    )}
                                                 >
-                                                    {statusStyles[status].short}
+                                                    {t(
+                                                        statusStyles[status]
+                                                            .short,
+                                                    )}
                                                 </span>
                                             ) : (
                                                 <span className="text-muted-foreground/40">
@@ -152,7 +166,7 @@ export default function AttendanceRegister({
                                     colSpan={days.length + 2}
                                     className="px-3 py-8 text-center text-muted-foreground"
                                 >
-                                    No students enrolled.
+                                    {t('No students enrolled.')}
                                 </td>
                             </tr>
                         )}
@@ -165,7 +179,7 @@ export default function AttendanceRegister({
 
 AttendanceRegister.layout = {
     breadcrumbs: [
-        { title: 'Attendance', href: index() },
-        { title: 'Register', href: register() },
+        { title: msg('Attendance'), href: index() },
+        { title: msg('Register'), href: register() },
     ],
 };

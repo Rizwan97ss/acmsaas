@@ -14,6 +14,8 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, store } from '@/routes/finance/invoices';
 import type { Option } from '@/types';
@@ -34,6 +36,8 @@ const toggle = (list: number[], id: number, checked: boolean): number[] =>
     checked ? [...list, id] : list.filter((item) => item !== id);
 
 export default function GenerateInvoices({ year, classes, feeItems }: Props) {
+    const { t } = useTranslation();
+
     const money = useMoney();
     const today = new Date().toISOString().slice(0, 10);
     const form = useForm({
@@ -52,9 +56,9 @@ export default function GenerateInvoices({ year, classes, feeItems }: Props) {
     if (!year) {
         return (
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <PageHeader title="Generate invoices" />
+                <PageHeader title={t('Generate invoices')} />
                 <p className="text-sm text-muted-foreground">
-                    Set a current academic year first.
+                    {t('Set a current academic year first.')}
                 </p>
             </div>
         );
@@ -63,15 +67,18 @@ export default function GenerateInvoices({ year, classes, feeItems }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Generate invoices"
-                description={`Bill every enrolled student in the chosen classes · ${year.name}. Concessions are applied automatically, and students already billed under the same title are skipped.`}
+                title={t('Generate invoices')}
+                description={t(
+                    'Bill every enrolled student in the chosen classes · {year}. Concessions are applied automatically, and students already billed under the same title are skipped.',
+                    { year: year.name },
+                )}
             />
             <form onSubmit={submit} className="max-w-4xl space-y-6">
                 <Card>
                     <CardContent className="grid gap-5 sm:grid-cols-3">
                         <FormField
                             id="title"
-                            label="Title"
+                            label={t('Title')}
                             error={form.errors.title}
                             required
                             className="sm:col-span-3"
@@ -82,13 +89,13 @@ export default function GenerateInvoices({ year, classes, feeItems }: Props) {
                                 onChange={(e) =>
                                     form.setData('title', e.target.value)
                                 }
-                                placeholder="September 2026 fees"
+                                placeholder={t('September 2026 fees')}
                                 required
                             />
                         </FormField>
                         <FormField
                             id="issued_on"
-                            label="Issue date"
+                            label={t('Issue date')}
                             error={form.errors.issued_on}
                             required
                         >
@@ -104,7 +111,7 @@ export default function GenerateInvoices({ year, classes, feeItems }: Props) {
                         </FormField>
                         <FormField
                             id="due_on"
-                            label="Due date"
+                            label={t('Due date')}
                             error={form.errors.due_on}
                             required
                         >
@@ -122,9 +129,11 @@ export default function GenerateInvoices({ year, classes, feeItems }: Props) {
                 </Card>
                 <Card>
                     <CardHeader>
-                        <CardTitle>Fees to charge</CardTitle>
+                        <CardTitle>{t('Fees to charge')}</CardTitle>
                         <CardDescription>
-                            Class-specific fees are only charged to that class.
+                            {t(
+                                'Class-specific fees are only charged to that class.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-2 sm:grid-cols-2">
@@ -160,7 +169,8 @@ export default function GenerateInvoices({ year, classes, feeItems }: Props) {
                                             {item.name}
                                         </span>
                                         <span className="text-xs text-muted-foreground">
-                                            {item.school_class ?? 'Every class'}{' '}
+                                            {item.school_class ??
+                                                t('Every class')}{' '}
                                             · {item.frequency_label}
                                         </span>
                                     </span>
@@ -172,8 +182,9 @@ export default function GenerateInvoices({ year, classes, feeItems }: Props) {
                         })}
                         {feeItems.length === 0 && (
                             <p className="text-sm text-muted-foreground">
-                                No active fees this year. Add them under Fee
-                                structure.
+                                {t(
+                                    'No active fees this year. Add them under Fee structure.',
+                                )}
                             </p>
                         )}
                         <InputError
@@ -184,7 +195,7 @@ export default function GenerateInvoices({ year, classes, feeItems }: Props) {
                 </Card>
                 <Card>
                     <CardHeader>
-                        <CardTitle>Classes</CardTitle>
+                        <CardTitle>{t('Classes')}</CardTitle>
                     </CardHeader>
                     <CardContent className="flex flex-wrap gap-2">
                         {classes.map((schoolClass) => {
@@ -230,10 +241,10 @@ export default function GenerateInvoices({ year, classes, feeItems }: Props) {
                         disabled={form.processing}
                         className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white"
                     >
-                        Generate invoices
+                        {t('Generate invoices')}
                     </Button>
                     <Button variant="ghost" asChild>
-                        <Link href={index()}>Cancel</Link>
+                        <Link href={index()}>{t('Cancel')}</Link>
                     </Button>
                 </div>
             </form>
@@ -242,5 +253,5 @@ export default function GenerateInvoices({ year, classes, feeItems }: Props) {
 }
 
 GenerateInvoices.layout = {
-    breadcrumbs: [{ title: 'Invoices', href: index() }],
+    breadcrumbs: [{ title: msg('Invoices'), href: index() }],
 };

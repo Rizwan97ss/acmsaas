@@ -14,6 +14,8 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index, update } from '@/routes/admin/users';
 import { destroy as resetTwoFactor } from '@/routes/admin/users/two-factor';
 import type { ManagedUser } from '@/types';
@@ -24,6 +26,8 @@ type Props = UserFormOptions & {
 };
 
 function ResetTwoFactor({ user }: { user: Props['user'] }) {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
     const [processing, setProcessing] = useState(false);
 
@@ -41,39 +45,44 @@ function ResetTwoFactor({ user }: { user: Props['user'] }) {
     return (
         <section className="flex max-w-3xl flex-col gap-3 rounded-xl border border-amber-300/60 bg-amber-50 p-4 sm:flex-row sm:items-center dark:border-amber-500/30 dark:bg-amber-500/10">
             <div className="min-w-0 flex-1">
-                <h2 className="font-semibold">Two-factor sign-in is on</h2>
+                <h2 className="font-semibold">
+                    {t('Two-factor sign-in is on')}
+                </h2>
                 <p className="text-sm text-muted-foreground">
-                    If {user.name} has lost their phone and recovery codes, turn
-                    it off so they can sign in with their password and set it up
-                    again. They will be signed out everywhere.
+                    {t(
+                        'If {user} has lost their phone and recovery codes, turn it off so they can sign in with their password and set it up again. They will be signed out everywhere.',
+                        { user: user.name },
+                    )}
                 </p>
             </div>
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
                     <Button variant="outline" className="self-start">
                         <ShieldOff aria-hidden />
-                        Turn off two-factor
+                        {t('Turn off two-factor')}
                     </Button>
                 </DialogTrigger>
                 <DialogContent>
                     <DialogTitle>
-                        Turn off two-factor sign-in for {user.name}?
+                        {t('Turn off two-factor sign-in for {user}?', {
+                            user: user.name,
+                        })}
                     </DialogTitle>
                     <DialogDescription>
-                        Only do this after confirming who is asking, for example
-                        in person. Their sessions and API tokens will end and
-                        the change is recorded in the audit log.
+                        {t(
+                            'Only do this after confirming who is asking, for example in person. Their sessions and API tokens will end and the change is recorded in the audit log.',
+                        )}
                     </DialogDescription>
                     <DialogFooter className="gap-2">
                         <DialogClose asChild>
-                            <Button variant="secondary">Cancel</Button>
+                            <Button variant="secondary">{t('Cancel')}</Button>
                         </DialogClose>
                         <Button
                             variant="destructive"
                             disabled={processing}
                             onClick={confirm}
                         >
-                            Turn off two-factor
+                            {t('Turn off two-factor')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -87,9 +96,14 @@ export default function EditUser({
     canResetTwoFactor,
     ...options
 }: Props) {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-            <PageHeader title={`Edit ${user.name}`} description={user.email} />
+            <PageHeader
+                title={t('Edit {user}', { user: user.name })}
+                description={user.email}
+            />
             {canResetTwoFactor && user.two_factor_enabled && (
                 <ResetTwoFactor user={user} />
             )}
@@ -97,7 +111,7 @@ export default function EditUser({
                 {...options}
                 method="put"
                 submitUrl={update.url(user.id)}
-                submitLabel="Save changes"
+                submitLabel={t('Save changes')}
                 initial={{
                     name: user.name,
                     email: user.email,
@@ -112,5 +126,5 @@ export default function EditUser({
 }
 
 EditUser.layout = {
-    breadcrumbs: [{ title: 'Users', href: index() }],
+    breadcrumbs: [{ title: msg('Users'), href: index() }],
 };

@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index, store, update } from '@/routes/learning/courses';
 import type {
     CourseSummary,
@@ -31,6 +33,8 @@ type CourseForm = AudienceValue & {
 };
 
 export default function CourseForm({ course, options }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm<CourseForm>({
         school_class_id: course?.school_class_id ?? '',
         section_id: course?.section_id ?? '',
@@ -60,8 +64,14 @@ export default function CourseForm({ course, options }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={course ? `Edit ${course.title}` : 'New course'}
-                description="A course is the learning space for one subject in a class. Students in the chosen class (or section) see it once it is published."
+                title={
+                    course
+                        ? t('Edit {course}', { course: course.title })
+                        : t('New course')
+                }
+                description={t(
+                    'A course is the learning space for one subject in a class. Students in the chosen class (or section) see it once it is published.',
+                )}
             />
             <form
                 onSubmit={submit}
@@ -82,7 +92,7 @@ export default function CourseForm({ course, options }: Props) {
                 />
                 <FormField
                     id="title"
-                    label="Course title"
+                    label={t('Course title')}
                     required
                     error={form.errors.title}
                     className="sm:col-span-2"
@@ -93,12 +103,12 @@ export default function CourseForm({ course, options }: Props) {
                         onChange={(event) =>
                             form.setData('title', event.target.value)
                         }
-                        placeholder="e.g. Fractions and decimals"
+                        placeholder={t('e.g. Fractions and decimals')}
                     />
                 </FormField>
                 <FormField
                     id="description"
-                    label="Description"
+                    label={t('Description')}
                     error={form.errors.description}
                     className="sm:col-span-2"
                 >
@@ -109,14 +119,16 @@ export default function CourseForm({ course, options }: Props) {
                         onChange={(event) =>
                             form.setData('description', event.target.value)
                         }
-                        placeholder="What students will learn in this course."
+                        placeholder={t(
+                            'What students will learn in this course.',
+                        )}
                     />
                 </FormField>
                 <FormField
                     id="status"
-                    label="Status"
+                    label={t('Status')}
                     error={form.errors.status}
-                    description="Drafts are only visible to teachers."
+                    description={t('Drafts are only visible to teachers.')}
                 >
                     <NativeSelect
                         id="status"
@@ -128,15 +140,15 @@ export default function CourseForm({ course, options }: Props) {
                             )
                         }
                     >
-                        <option value="draft">Draft</option>
-                        <option value="published">Published</option>
+                        <option value="draft">{t('Draft')}</option>
+                        <option value="published">{t('Published')}</option>
                     </NativeSelect>
                 </FormField>
                 <FormField
                     id="publish_at"
-                    label="Publish on"
+                    label={t('Publish on')}
                     error={form.errors.publish_at}
-                    description="Optional: students see it from this time."
+                    description={t('Optional: students see it from this time.')}
                 >
                     <Input
                         id="publish_at"
@@ -150,14 +162,14 @@ export default function CourseForm({ course, options }: Props) {
                 <div className="flex gap-2 sm:col-span-2">
                     <Button type="submit" disabled={form.processing}>
                         {form.processing && <Spinner />}
-                        {course ? 'Save course' : 'Create course'}
+                        {course ? t('Save course') : t('Create course')}
                     </Button>
                     <Button
                         type="button"
                         variant="ghost"
                         onClick={() => history.back()}
                     >
-                        Cancel
+                        {t('Cancel')}
                     </Button>
                 </div>
             </form>
@@ -166,5 +178,5 @@ export default function CourseForm({ course, options }: Props) {
 }
 
 CourseForm.layout = {
-    breadcrumbs: [{ title: 'Courses', href: index() }],
+    breadcrumbs: [{ title: msg('Courses'), href: index() }],
 };

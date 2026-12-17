@@ -190,3 +190,15 @@ test('unknown sort columns are rejected', function () {
 
     $this->actingAs($admin)->get(route('admin.users.index', ['sort' => 'password']))->assertSessionHasErrors('sort');
 });
+
+test('the edit page opens for a user who has a role', function () {
+    $school = School::factory()->create();
+    $admin = userWithPermissions(USER_ADMIN_PERMISSIONS, $school);
+    $colleague = userWithPermissions(['students.view'], $school);
+
+    $this->actingAs($admin)->get(route('admin.users.edit', $colleague))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/users/edit')
+            ->where('user.roles.0.name', $colleague->roles()->value('name')));
+});

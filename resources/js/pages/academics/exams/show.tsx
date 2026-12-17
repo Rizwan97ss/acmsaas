@@ -32,6 +32,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import {
     edit,
     index,
@@ -102,6 +104,8 @@ function PaperDialog({
     subjects: Option[];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm(draft);
 
     const submit = (event: FormEvent): void => {
@@ -119,15 +123,15 @@ function PaperDialog({
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
                 <DialogTitle>
-                    {draft.id ? 'Edit paper' : 'Add paper'}
+                    {draft.id ? t('Edit paper') : t('Add paper')}
                 </DialogTitle>
                 <DialogDescription>
-                    One subject sat by one class.
+                    {t('One subject sat by one class.')}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     <FormField
                         id="paper-class"
-                        label="Class"
+                        label={t('Class')}
                         error={form.errors.school_class_id}
                         required
                     >
@@ -143,7 +147,7 @@ function PaperDialog({
                             required
                         >
                             <option value="" disabled>
-                                Select…
+                                {t('Select…')}
                             </option>
                             {classOptions.map((option) => (
                                 <option key={option.id} value={option.id}>
@@ -154,7 +158,7 @@ function PaperDialog({
                     </FormField>
                     <FormField
                         id="paper-subject"
-                        label="Subject"
+                        label={t('Subject')}
                         error={form.errors.subject_id}
                         required
                     >
@@ -170,7 +174,7 @@ function PaperDialog({
                             required
                         >
                             <option value="" disabled>
-                                Select…
+                                {t('Select…')}
                             </option>
                             {subjects.map((option) => (
                                 <option key={option.id} value={option.id}>
@@ -181,7 +185,7 @@ function PaperDialog({
                     </FormField>
                     <FormField
                         id="paper-max"
-                        label="Maximum marks"
+                        label={t('Maximum marks')}
                         error={form.errors.max_marks}
                         required
                     >
@@ -202,7 +206,7 @@ function PaperDialog({
                     </FormField>
                     <FormField
                         id="paper-pass"
-                        label="Pass marks"
+                        label={t('Pass marks')}
                         error={form.errors.pass_marks}
                         required
                     >
@@ -223,7 +227,7 @@ function PaperDialog({
                     </FormField>
                     <FormField
                         id="paper-date"
-                        label="Date"
+                        label={t('Date')}
                         error={form.errors.held_on}
                     >
                         <Input
@@ -237,7 +241,7 @@ function PaperDialog({
                     </FormField>
                     <div className="flex items-end justify-end">
                         <Button type="submit" disabled={form.processing}>
-                            Save paper
+                            {t('Save paper')}
                         </Button>
                     </div>
                 </form>
@@ -253,6 +257,8 @@ export default function ShowExam({
     subjects,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const [draft, setDraft] = useState<PaperDraft | null>(null);
     const day = (value: string): string => format.date(`${value}T12:00:00Z`);
@@ -268,18 +274,28 @@ export default function ShowExam({
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
                 title={exam.name}
-                description={`${exam.academic_year}${exam.term ? ` · ${exam.term}` : ''} · ${day(exam.starts_on)} – ${day(exam.ends_on)} · ${exam.grade_scale} scale`}
+                description={[
+                    exam.academic_year,
+                    exam.term,
+                    `${day(exam.starts_on)} – ${day(exam.ends_on)}`,
+                    exam.grade_scale &&
+                        t('{gradeScale} scale', {
+                            gradeScale: exam.grade_scale,
+                        }),
+                ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 actions={
                     <>
                         {exam.published_at ? (
-                            <TonePill tone="success">Published</TonePill>
+                            <TonePill tone="success">{t('Published')}</TonePill>
                         ) : (
-                            <TonePill tone="warning">Draft</TonePill>
+                            <TonePill tone="warning">{t('Draft')}</TonePill>
                         )}
                         {can.update && (
                             <Button variant="outline" asChild>
                                 <Link href={edit(exam.id)}>
-                                    <Pencil aria-hidden /> Edit
+                                    <Pencil aria-hidden /> {t('Edit')}
                                 </Link>
                             </Button>
                         )}
@@ -293,7 +309,7 @@ export default function ShowExam({
                                         })
                                     }
                                 >
-                                    <EyeOff aria-hidden /> Unpublish
+                                    <EyeOff aria-hidden /> {t('Unpublish')}
                                 </Button>
                             ) : (
                                 <Button
@@ -305,7 +321,7 @@ export default function ShowExam({
                                         })
                                     }
                                 >
-                                    <Eye aria-hidden /> Publish results
+                                    <Eye aria-hidden /> {t('Publish results')}
                                 </Button>
                             ))}
                     </>
@@ -323,7 +339,8 @@ export default function ShowExam({
                             })
                         }
                     >
-                        <Sparkles aria-hidden /> Add papers for every class
+                        <Sparkles aria-hidden />{' '}
+                        {t('Add papers for every class')}
                     </Button>
                     <Button
                         variant="outline"
@@ -338,7 +355,7 @@ export default function ShowExam({
                             })
                         }
                     >
-                        <Plus aria-hidden /> Add one paper
+                        <Plus aria-hidden /> {t('Add one paper')}
                     </Button>
                 </div>
             )}
@@ -346,9 +363,11 @@ export default function ShowExam({
             {classes.length === 0 && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>No papers yet</CardTitle>
+                        <CardTitle>{t('No papers yet')}</CardTitle>
                         <CardDescription>
-                            Add papers to decide which subjects each class sits.
+                            {t(
+                                'Add papers to decide which subjects each class sits.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -373,8 +392,10 @@ export default function ShowExam({
                                                 section.id,
                                             ])}
                                         >
-                                            <BarChart3 aria-hidden /> Results{' '}
-                                            {section.name}
+                                            <BarChart3 aria-hidden />{' '}
+                                            {t('Results {section}', {
+                                                section: section.name,
+                                            })}
                                         </Link>
                                     </Button>
                                 ))}
@@ -384,7 +405,7 @@ export default function ShowExam({
                     <CardContent className="overflow-x-auto">
                         <table className="w-full min-w-[560px] text-sm">
                             <caption className="sr-only">
-                                Papers for {group.name}
+                                {t('Papers for {group}', { group: group.name })}
                             </caption>
                             <thead className="text-left text-xs text-muted-foreground uppercase">
                                 <tr>
@@ -392,25 +413,25 @@ export default function ShowExam({
                                         scope="col"
                                         className="py-2 pr-3 font-medium"
                                     >
-                                        Subject
+                                        {t('Subject')}
                                     </th>
                                     <th
                                         scope="col"
                                         className="py-2 pr-3 font-medium"
                                     >
-                                        Date
+                                        {t('Date')}
                                     </th>
                                     <th
                                         scope="col"
                                         className="py-2 pr-3 font-medium"
                                     >
-                                        Max / pass
+                                        {t('Max / pass')}
                                     </th>
                                     <th
                                         scope="col"
                                         className="py-2 pr-3 font-medium"
                                     >
-                                        Marks
+                                        {t('Marks')}
                                     </th>
                                     <th
                                         scope="col"
@@ -469,7 +490,9 @@ export default function ShowExam({
                                                             </Button>
                                                         ))}
                                                 <span className="self-center text-xs text-muted-foreground">
-                                                    {paper.marks_count} entered
+                                                    {t('{count} entered', {
+                                                        count: paper.marks_count,
+                                                    })}
                                                 </span>
                                             </div>
                                         </td>
@@ -479,7 +502,13 @@ export default function ShowExam({
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        aria-label={`Edit ${paper.subject}`}
+                                                        aria-label={t(
+                                                            'Edit {subject}',
+                                                            {
+                                                                subject:
+                                                                    paper.subject,
+                                                            },
+                                                        )}
                                                         onClick={() =>
                                                             setDraft({
                                                                 id: paper.id,
@@ -502,7 +531,13 @@ export default function ShowExam({
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        aria-label={`Remove ${paper.subject}`}
+                                                        aria-label={t(
+                                                            'Remove {subject}',
+                                                            {
+                                                                subject:
+                                                                    paper.subject,
+                                                            },
+                                                        )}
                                                         disabled={
                                                             paper.marks_count >
                                                             0
@@ -548,5 +583,5 @@ export default function ShowExam({
 }
 
 ShowExam.layout = {
-    breadcrumbs: [{ title: 'Exams & results', href: index() }],
+    breadcrumbs: [{ title: msg('Exams & results'), href: index() }],
 };

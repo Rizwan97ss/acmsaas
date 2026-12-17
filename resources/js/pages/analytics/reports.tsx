@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { exportMethod, index } from '@/routes/reports';
 import type { ExportableReport } from '@/types/analytics';
 
@@ -28,25 +30,29 @@ const tones = [
 ];
 
 export default function Reports({ reports, defaults }: Props) {
+    const { t } = useTranslation();
+
     const [range, setRange] = useState(defaults);
     const invalid = range.from > range.to;
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Reports & exports"
-                description="Download CSV files for spreadsheets. Every export is recorded in the audit log, and sensitive fields such as national IDs are never included."
+                title={t('Reports & exports')}
+                description={t(
+                    'Download CSV files for spreadsheets. Every export is recorded in the audit log, and sensitive fields such as national IDs are never included.',
+                )}
             />
             <Card>
                 <CardHeader>
-                    <CardTitle>Date range</CardTitle>
+                    <CardTitle>{t('Date range')}</CardTitle>
                     <CardDescription>
-                        Used by dated reports. Up to one year per file.
+                        {t('Used by dated reports. Up to one year per file.')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-end">
                     <div className="grid gap-1.5">
-                        <Label htmlFor="from">From</Label>
+                        <Label htmlFor="from">{t('From|date')}</Label>
                         <Input
                             id="from"
                             type="date"
@@ -58,7 +64,7 @@ export default function Reports({ reports, defaults }: Props) {
                         />
                     </div>
                     <div className="grid gap-1.5">
-                        <Label htmlFor="to">To</Label>
+                        <Label htmlFor="to">{t('To|date')}</Label>
                         <Input
                             id="to"
                             type="date"
@@ -71,14 +77,14 @@ export default function Reports({ reports, defaults }: Props) {
                     </div>
                     {invalid && (
                         <p className="text-sm text-destructive" role="alert">
-                            “From” must be on or before “To”.
+                            {t('“From” must be on or before “To”.')}
                         </p>
                     )}
                 </CardContent>
             </Card>
             {reports.length === 0 ? (
                 <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                    You don't have access to any exports.
+                    {t("You don't have access to any exports.")}
                 </p>
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -117,7 +123,8 @@ export default function Reports({ reports, defaults }: Props) {
                                             e.preventDefault()
                                         }
                                     >
-                                        <Download aria-hidden /> Download CSV
+                                        <Download aria-hidden />{' '}
+                                        {t('Download CSV')}
                                     </a>
                                 </Button>
                             </CardContent>
@@ -130,5 +137,5 @@ export default function Reports({ reports, defaults }: Props) {
 }
 
 Reports.layout = {
-    breadcrumbs: [{ title: 'Reports & exports', href: index() }],
+    breadcrumbs: [{ title: msg('Reports & exports'), href: index() }],
 };

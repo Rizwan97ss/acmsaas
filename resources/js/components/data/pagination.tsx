@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { Paginated } from '@/types';
 
@@ -14,21 +15,29 @@ export default function Pagination({
 }: {
     meta: Paginated<unknown>['meta'];
 }) {
+    const { t } = useTranslation();
+
     if (meta.last_page <= 1) {
         return meta.total > 0 ? (
             <p className="text-sm text-muted-foreground">
-                {meta.total} {meta.total === 1 ? 'result' : 'results'}
+                {t('{count, plural, one {# result} other {# results}}', {
+                    count: meta.total,
+                })}
             </p>
         ) : null;
     }
 
     return (
         <nav
-            aria-label="Pagination"
+            aria-label={t('Pagination')}
             className="flex flex-col items-center justify-between gap-3 sm:flex-row"
         >
             <p className="text-sm text-muted-foreground">
-                Showing {meta.from}–{meta.to} of {meta.total}
+                {t('Showing {from}–{to} of {total}', {
+                    from: meta.from ?? 0,
+                    to: meta.to ?? 0,
+                    total: meta.total,
+                })}
             </p>
             <ul className="flex flex-wrap items-center gap-1">
                 {meta.links.map((link, index) => (

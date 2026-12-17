@@ -30,6 +30,9 @@ export default function BarChart({
     const id = useId();
     const [active, setActive] = useState<number | null>(null);
     const max = Math.max(1, ...data.map((datum) => datum.value));
+    // "Students: 5" rather than "5 students", which would need a plural for each label.
+    const valued = (value: number | string): string =>
+        valueLabel === '%' ? `${value}%` : `${valueLabel}: ${value}`;
 
     return (
         <figure className="relative" aria-labelledby={`${id}-caption`}>
@@ -88,7 +91,7 @@ export default function BarChart({
                 >
                     <p className="font-medium">{data[active].label}</p>
                     <p className="tabular-nums">
-                        {data[active].value.toLocaleString()} {valueLabel}
+                        {valued(data[active].value.toLocaleString())}
                     </p>
                     {data[active].detail && (
                         <p className="text-muted-foreground">
@@ -104,7 +107,7 @@ export default function BarChart({
                         <tr key={datum.label}>
                             <th scope="row">{datum.label}</th>
                             <td>
-                                {datum.value} {valueLabel}
+                                {valued(datum.value)}
                                 {datum.detail ? `, ${datum.detail}` : ''}
                             </td>
                         </tr>

@@ -5,16 +5,20 @@ import GuardianForm from '@/components/people/guardian-form';
 import IdentityPanel from '@/components/people/identity-panel';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index, update } from '@/routes/people/guardians';
 import { store as invite } from '@/routes/people/guardians/portal-account';
 import { show as showStudent } from '@/routes/people/students';
 import type { Guardian } from '@/types';
 
 export default function EditGuardian({ guardian }: { guardian: Guardian }) {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={`Edit ${guardian.full_name}`}
+                title={t('Edit {name}', { name: guardian.full_name })}
                 actions={
                     guardian.can.invite &&
                     !guardian.has_portal_account && (
@@ -24,7 +28,7 @@ export default function EditGuardian({ guardian }: { guardian: Guardian }) {
                             title={
                                 guardian.email
                                     ? undefined
-                                    : 'Add an email address first'
+                                    : t('Add an email address first')
                             }
                             onClick={() =>
                                 router.visit(invite(guardian.id), {
@@ -32,7 +36,7 @@ export default function EditGuardian({ guardian }: { guardian: Guardian }) {
                                 })
                             }
                         >
-                            <Mail aria-hidden /> Invite to portal
+                            <Mail aria-hidden /> {t('Invite to portal')}
                         </Button>
                     )
                 }
@@ -48,11 +52,11 @@ export default function EditGuardian({ guardian }: { guardian: Guardian }) {
                 <GuardianForm
                     guardian={guardian}
                     action={update.form(guardian.id)}
-                    submitLabel="Save changes"
+                    submitLabel={t('Save changes')}
                 />
                 <Card className="h-fit">
                     <CardHeader>
-                        <CardTitle>Children</CardTitle>
+                        <CardTitle>{t('Children')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <ul className="space-y-2 text-sm">
@@ -67,14 +71,14 @@ export default function EditGuardian({ guardian }: { guardian: Guardian }) {
                                     >
                                         {student.full_name}
                                     </Link>
-                                    <span className="text-muted-foreground capitalize">
-                                        {student.relationship}
+                                    <span className="text-muted-foreground">
+                                        {student.relationship_label}
                                     </span>
                                 </li>
                             ))}
                             {guardian.students?.length === 0 && (
                                 <li className="text-muted-foreground">
-                                    Not linked to any student.
+                                    {t('Not linked to any student.')}
                                 </li>
                             )}
                         </ul>
@@ -86,5 +90,5 @@ export default function EditGuardian({ guardian }: { guardian: Guardian }) {
 }
 
 EditGuardian.layout = {
-    breadcrumbs: [{ title: 'Guardians', href: index() }],
+    breadcrumbs: [{ title: msg('Guardians'), href: index() }],
 };

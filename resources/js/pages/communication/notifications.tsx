@@ -14,6 +14,8 @@ import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, open, readAll } from '@/routes/notifications';
 import type { NotificationItem, PaginatedList } from '@/types/communication';
@@ -37,14 +39,16 @@ const icons = {
 };
 
 export default function Notifications({ notifications }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const hasUnread = notifications.data.some((item) => !item.read);
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Notifications"
-                description="Announcements and messages addressed to you."
+                title={t('Notifications')}
+                description={t('Announcements and messages addressed to you.')}
                 actions={
                     hasUnread ? (
                         <Button
@@ -57,7 +61,7 @@ export default function Notifications({ notifications }: Props) {
                                 )
                             }
                         >
-                            <CheckCheck aria-hidden /> Mark all read
+                            <CheckCheck aria-hidden /> {t('Mark all read')}
                         </Button>
                     ) : null
                 }
@@ -66,7 +70,7 @@ export default function Notifications({ notifications }: Props) {
                 {notifications.data.length === 0 ? (
                     <div className="flex flex-col items-center gap-2 p-10 text-center text-sm text-muted-foreground">
                         <Bell className="size-8 text-primary" aria-hidden />
-                        You're all caught up.
+                        {t("You're all caught up.")}
                     </div>
                 ) : (
                     <ul className="divide-y">
@@ -118,7 +122,7 @@ export default function Notifications({ notifications }: Props) {
                                         {!item.read && (
                                             <span
                                                 className="mt-1.5 size-2 shrink-0 rounded-full bg-rose-500"
-                                                aria-label="Unread"
+                                                aria-label={t('Unread')}
                                             />
                                         )}
                                     </Link>
@@ -134,5 +138,5 @@ export default function Notifications({ notifications }: Props) {
 }
 
 Notifications.layout = {
-    breadcrumbs: [{ title: 'Notifications', href: index() }],
+    breadcrumbs: [{ title: msg('Notifications'), href: index() }],
 };

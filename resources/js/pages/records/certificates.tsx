@@ -21,6 +21,8 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import {
     destroy,
     index,
@@ -68,6 +70,8 @@ function DraftDialog({
     types: EnumOption[];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         admission_no: '',
         type: types[0]?.value ?? 'bonafide',
@@ -81,15 +85,16 @@ function DraftDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
-                <DialogTitle>New certificate</DialogTitle>
+                <DialogTitle>{t('New certificate')}</DialogTitle>
                 <DialogDescription>
-                    A draft is prefilled from the student's record. You can edit
-                    the wording before it is issued.
+                    {t(
+                        "A draft is prefilled from the student's record. You can edit the wording before it is issued.",
+                    )}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4">
                     <FormField
                         id="cert-admission"
-                        label="Admission number"
+                        label={t('Admission number')}
                         error={form.errors.admission_no}
                         required
                     >
@@ -105,7 +110,7 @@ function DraftDialog({
                     </FormField>
                     <FormField
                         id="cert-type"
-                        label="Type"
+                        label={t('Type')}
                         error={form.errors.type}
                         required
                     >
@@ -125,7 +130,7 @@ function DraftDialog({
                     </FormField>
                     <div className="flex justify-end">
                         <Button type="submit" disabled={form.processing}>
-                            Create draft
+                            {t('Create draft')}
                         </Button>
                     </div>
                 </form>
@@ -141,6 +146,8 @@ function EditDialog({
     certificate: CertificateItem;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({ title: certificate.title, body: certificate.body });
 
     const submit = (e: FormEvent): void => {
@@ -154,14 +161,16 @@ function EditDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-xl">
-                <DialogTitle>Edit {certificate.serial_no}</DialogTitle>
+                <DialogTitle>
+                    {t('Edit {serialNo}', { serialNo: certificate.serial_no })}
+                </DialogTitle>
                 <DialogDescription>
-                    The wording is fixed once the certificate is issued.
+                    {t('The wording is fixed once the certificate is issued.')}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4">
                     <FormField
                         id="cert-title"
-                        label="Title"
+                        label={t('Title')}
                         error={form.errors.title}
                         required
                     >
@@ -176,7 +185,7 @@ function EditDialog({
                     </FormField>
                     <FormField
                         id="cert-body"
-                        label="Text"
+                        label={t('Text')}
                         error={form.errors.body}
                         required
                     >
@@ -193,7 +202,7 @@ function EditDialog({
                     </FormField>
                     <div className="flex justify-end">
                         <Button type="submit" disabled={form.processing}>
-                            Save draft
+                            {t('Save draft')}
                         </Button>
                     </div>
                 </form>
@@ -209,6 +218,8 @@ function RevokeDialog({
     certificate: CertificateItem;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({ reason: '' });
 
     const submit = (e: FormEvent): void => {
@@ -222,15 +233,20 @@ function RevokeDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
-                <DialogTitle>Revoke {certificate.serial_no}?</DialogTitle>
+                <DialogTitle>
+                    {t('Revoke {serialNo}?', {
+                        serialNo: certificate.serial_no,
+                    })}
+                </DialogTitle>
                 <DialogDescription>
-                    Anyone checking the verification link will see that it was
-                    revoked.
+                    {t(
+                        'Anyone checking the verification link will see that it was revoked.',
+                    )}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4">
                     <FormField
                         id="revoke-reason"
-                        label="Reason"
+                        label={t('Reason')}
                         error={form.errors.reason}
                         required
                     >
@@ -249,7 +265,7 @@ function RevokeDialog({
                             variant="destructive"
                             disabled={form.processing}
                         >
-                            Revoke
+                            {t('Revoke')}
                         </Button>
                     </div>
                 </form>
@@ -265,6 +281,8 @@ export default function Certificates({
     statuses,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const [search, setSearch] = useState(filters.search ?? '');
     const [drafting, setDrafting] = useState(false);
@@ -293,16 +311,16 @@ export default function Certificates({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Certificates"
+                title={t('Certificates')}
                 description={
                     manages
-                        ? 'Draft, issue and verify student certificates.'
-                        : 'Certificates issued to you.'
+                        ? t('Draft, issue and verify student certificates.')
+                        : t('Certificates issued to you.')
                 }
                 actions={
                     can.create ? (
                         <Button onClick={() => setDrafting(true)}>
-                            <Plus aria-hidden /> New certificate
+                            <Plus aria-hidden /> {t('New certificate')}
                         </Button>
                     ) : null
                 }
@@ -312,10 +330,10 @@ export default function Certificates({
                     <SearchInput
                         value={search}
                         onChange={setSearch}
-                        placeholder="Serial, student or admission no…"
+                        placeholder={t('Serial, student or admission no…')}
                     />
                     <NativeSelect
-                        aria-label="Status"
+                        aria-label={t('Status')}
                         value={filters.status ?? ''}
                         onChange={(e) =>
                             router.get(
@@ -329,7 +347,7 @@ export default function Certificates({
                         }
                         className="sm:w-44"
                     >
-                        <option value="">All statuses</option>
+                        <option value="">{t('All statuses')}</option>
                         {statuses.map((status) => (
                             <option key={status.value} value={status.value}>
                                 {status.label}
@@ -341,7 +359,7 @@ export default function Certificates({
             {certificates.data.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
                     <Award className="size-8 text-primary" aria-hidden />
-                    No certificates.
+                    {t('No certificates.')}
                 </div>
             ) : (
                 <div className="grid gap-4 lg:grid-cols-2">
@@ -374,13 +392,19 @@ export default function Certificates({
                                 </p>
                                 {certificate.issued_on && (
                                     <p className="text-xs">
-                                        Issued{' '}
-                                        {format.date(certificate.issued_on)}
+                                        {t('Issued {date}', {
+                                            date: format.date(
+                                                certificate.issued_on,
+                                            ),
+                                        })}
                                     </p>
                                 )}
                                 {certificate.revoke_reason && (
                                     <p className="text-xs text-rose-700 dark:text-rose-400">
-                                        Revoked: {certificate.revoke_reason}
+                                        {t('Revoked: {revokeReason}', {
+                                            revokeReason:
+                                                certificate.revoke_reason,
+                                        })}
                                     </p>
                                 )}
                                 <div className="flex flex-wrap gap-2 border-t pt-3">
@@ -398,8 +422,8 @@ export default function Certificates({
                                             >
                                                 <Printer aria-hidden />{' '}
                                                 {certificate.status === 'draft'
-                                                    ? 'Preview'
-                                                    : 'Print'}
+                                                    ? t('Preview')
+                                                    : t('Print')}
                                             </a>
                                         </Button>
                                     ) : null}
@@ -412,7 +436,8 @@ export default function Certificates({
                                                     setEditing(certificate)
                                                 }
                                             >
-                                                <Pencil aria-hidden /> Edit
+                                                <Pencil aria-hidden />{' '}
+                                                {t('Edit')}
                                             </Button>
                                         )}
                                     {certificate.status === 'draft' &&
@@ -431,7 +456,8 @@ export default function Certificates({
                                                     )
                                                 }
                                             >
-                                                <BadgeCheck aria-hidden /> Issue
+                                                <BadgeCheck aria-hidden />{' '}
+                                                {t('Issue|verb')}
                                             </Button>
                                         )}
                                     {certificate.status === 'issued' &&
@@ -443,15 +469,22 @@ export default function Certificates({
                                                     setRevoking(certificate)
                                                 }
                                             >
-                                                <Ban aria-hidden /> Revoke
+                                                <Ban aria-hidden />{' '}
+                                                {t('Revoke')}
                                             </Button>
                                         )}
                                     {certificate.status === 'draft' &&
                                         can.delete && (
                                             <ConfirmDelete
                                                 action={destroy(certificate.id)}
-                                                title="Delete draft?"
-                                                description={`${certificate.serial_no} will be removed.`}
+                                                title={t('Delete draft?')}
+                                                description={t(
+                                                    '{serialNo} will be removed.',
+                                                    {
+                                                        serialNo:
+                                                            certificate.serial_no,
+                                                    },
+                                                )}
                                             />
                                         )}
                                 </div>
@@ -481,5 +514,5 @@ export default function Certificates({
 }
 
 Certificates.layout = {
-    breadcrumbs: [{ title: 'Certificates', href: index() }],
+    breadcrumbs: [{ title: msg('Certificates'), href: index() }],
 };

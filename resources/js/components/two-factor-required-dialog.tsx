@@ -9,6 +9,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { useTranslation } from '@/hooks/use-translation';
 import { logout } from '@/routes';
 import { edit as securitySettings } from '@/routes/security';
 
@@ -20,6 +21,8 @@ const SECURITY_PAGE = 'settings/security';
  * this explains why and takes them to Security settings.
  */
 export default function TwoFactorRequiredDialog() {
+    const { t } = useTranslation();
+
     const page = usePage();
     const open =
         page.props.auth.twoFactorSetupRequired &&
@@ -39,12 +42,12 @@ export default function TwoFactorRequiredDialog() {
                         <ShieldAlert className="size-7" />
                     </span>
                     <DialogTitle className="text-xl">
-                        Turn on two-factor authentication
+                        {t('Turn on two-factor authentication')}
                     </DialogTitle>
                     <DialogDescription className="text-balance">
-                        Your school requires two-factor authentication on every
-                        account. Set it up to unlock the app. It takes about a
-                        minute.
+                        {t(
+                            'Your school requires two-factor authentication on every account. Set it up to unlock the app. It takes about a minute.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -52,15 +55,17 @@ export default function TwoFactorRequiredDialog() {
                     <li className="flex gap-3">
                         <Smartphone className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                         <span>
-                            Install an authenticator app such as Google
-                            Authenticator, Microsoft Authenticator or Authy.
+                            {t(
+                                'Install an authenticator app such as Google Authenticator, Microsoft Authenticator or Authy.',
+                            )}
                         </span>
                     </li>
                     <li className="flex gap-3">
                         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                         <span>
-                            Scan the QR code, enter the 6-digit code, and save
-                            your recovery codes somewhere safe.
+                            {t(
+                                'Scan the QR code, enter the 6-digit code, and save your recovery codes somewhere safe.',
+                            )}
                         </span>
                     </li>
                 </ul>
@@ -69,7 +74,7 @@ export default function TwoFactorRequiredDialog() {
                     <Button asChild size="lg" className="h-11 w-full">
                         <Link href={securitySettings()}>
                             <ShieldCheck />
-                            Set up two-factor authentication
+                            {t('Set up two-factor authentication')}
                         </Link>
                     </Button>
                     <Button
@@ -83,7 +88,7 @@ export default function TwoFactorRequiredDialog() {
                             onClick={() => router.flushAll()}
                         >
                             <LogOut />
-                            Log out
+                            {t('Log out')}
                         </Link>
                     </Button>
                 </DialogFooter>

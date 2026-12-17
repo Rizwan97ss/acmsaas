@@ -22,6 +22,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
     destroy,
@@ -63,6 +65,8 @@ function AnnouncementDialog({
     canPublish: boolean;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         title: announcement?.title ?? '',
         body: announcement?.body ?? '',
@@ -91,11 +95,14 @@ function AnnouncementDialog({
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-xl">
                 <DialogTitle>
-                    {announcement ? 'Edit announcement' : 'New announcement'}
+                    {announcement
+                        ? t('Edit announcement')
+                        : t('New announcement')}
                 </DialogTitle>
                 <DialogDescription>
-                    Publishing notifies everyone in the audience. Editing a
-                    published announcement does not notify again.
+                    {t(
+                        'Publishing notifies everyone in the audience. Editing a published announcement does not notify again.',
+                    )}
                 </DialogDescription>
                 <form
                     onSubmit={(e) => submit(e, false)}
@@ -103,7 +110,7 @@ function AnnouncementDialog({
                 >
                     <FormField
                         id="announcement-title"
-                        label="Title"
+                        label={t('Title')}
                         error={form.errors.title}
                         required
                         className="sm:col-span-2"
@@ -120,7 +127,7 @@ function AnnouncementDialog({
                     </FormField>
                     <FormField
                         id="announcement-body"
-                        label="Message"
+                        label={t('Message')}
                         error={form.errors.body}
                         required
                         className="sm:col-span-2"
@@ -152,7 +159,7 @@ function AnnouncementDialog({
                     />
                     <FormField
                         id="announcement-expires"
-                        label="Hide after"
+                        label={t('Hide after')}
                         error={form.errors.expires_on}
                     >
                         <Input
@@ -172,7 +179,9 @@ function AnnouncementDialog({
                                 form.setData('is_pinned', checked === true)
                             }
                         />
-                        <Label htmlFor="announcement-pinned">Pin to top</Label>
+                        <Label htmlFor="announcement-pinned">
+                            {t('Pin to top')}
+                        </Label>
                     </div>
                     <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
                         <Button
@@ -180,7 +189,9 @@ function AnnouncementDialog({
                             variant="outline"
                             disabled={form.processing}
                         >
-                            {alreadyPublished ? 'Save changes' : 'Save draft'}
+                            {alreadyPublished
+                                ? t('Save changes')
+                                : t('Save draft')}
                         </Button>
                         {canPublish && !alreadyPublished && (
                             <Button
@@ -188,7 +199,7 @@ function AnnouncementDialog({
                                 disabled={form.processing}
                                 onClick={(e) => submit(e, true)}
                             >
-                                <Send aria-hidden /> Publish
+                                <Send aria-hidden /> {t('Publish')}
                             </Button>
                         )}
                     </div>
@@ -205,6 +216,8 @@ export default function Announcements({
     classes,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const [search, setSearch] = useState(filters.search ?? '');
     const [editing, setEditing] = useState<AnnouncementItem | null | 'new'>(
@@ -231,12 +244,12 @@ export default function Announcements({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Announcements"
-                description="News and notices for the school community."
+                title={t('Announcements')}
+                description={t('News and notices for the school community.')}
                 actions={
                     can.create ? (
                         <Button onClick={() => setEditing('new')}>
-                            <Plus aria-hidden /> New announcement
+                            <Plus aria-hidden /> {t('New announcement')}
                         </Button>
                     ) : null
                 }
@@ -244,12 +257,12 @@ export default function Announcements({
             <SearchInput
                 value={search}
                 onChange={setSearch}
-                placeholder="Search announcements…"
+                placeholder={t('Search announcements…')}
             />
             {announcements.data.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
                     <Megaphone className="size-8 text-primary" aria-hidden />
-                    No announcements yet.
+                    {t('No announcements yet.')}
                 </div>
             ) : (
                 <div className="grid gap-4">
@@ -277,7 +290,7 @@ export default function Announcements({
                                             {announcement.is_pinned && (
                                                 <Pin
                                                     className="size-4 text-rose-500"
-                                                    aria-label="Pinned"
+                                                    aria-label={t('Pinned')}
                                                 />
                                             )}
                                             {announcement.title}
@@ -287,7 +300,7 @@ export default function Announcements({
                                                 ? format.dateTime(
                                                       announcement.published_at,
                                                   )
-                                                : 'Not published'}
+                                                : t('Not published')}
                                             {announcement.author &&
                                                 ` · ${announcement.author}`}
                                         </p>
@@ -295,7 +308,7 @@ export default function Announcements({
                                     <div className="flex flex-wrap gap-1.5">
                                         {!announcement.published_at && (
                                             <TonePill tone="warning">
-                                                Draft
+                                                {t('Draft')}
                                             </TonePill>
                                         )}
                                         <TonePill tone="info">
@@ -305,10 +318,11 @@ export default function Announcements({
                                         </TonePill>
                                         {announcement.expires_on && (
                                             <TonePill tone="neutral">
-                                                Until{' '}
-                                                {format.date(
-                                                    announcement.expires_on,
-                                                )}
+                                                {t('Until {date}', {
+                                                    date: format.date(
+                                                        announcement.expires_on,
+                                                    ),
+                                                })}
                                             </TonePill>
                                         )}
                                     </div>
@@ -334,7 +348,8 @@ export default function Announcements({
                                                         )
                                                     }
                                                 >
-                                                    <Send aria-hidden /> Publish
+                                                    <Send aria-hidden />{' '}
+                                                    {t('Publish')}
                                                 </Button>
                                             )}
                                         {can.approve &&
@@ -355,7 +370,7 @@ export default function Announcements({
                                                     }
                                                 >
                                                     <EyeOff aria-hidden />{' '}
-                                                    Unpublish
+                                                    {t('Unpublish')}
                                                 </Button>
                                             )}
                                         {can.edit && (
@@ -366,7 +381,8 @@ export default function Announcements({
                                                     setEditing(announcement)
                                                 }
                                             >
-                                                <Pencil aria-hidden /> Edit
+                                                <Pencil aria-hidden />{' '}
+                                                {t('Edit')}
                                             </Button>
                                         )}
                                         {can.delete && (
@@ -374,8 +390,16 @@ export default function Announcements({
                                                 action={destroy(
                                                     announcement.id,
                                                 )}
-                                                title="Delete announcement?"
-                                                description={`“${announcement.title}” will be removed for everyone.`}
+                                                title={t(
+                                                    'Delete announcement?',
+                                                )}
+                                                description={t(
+                                                    '“{announcement}” will be removed for everyone.',
+                                                    {
+                                                        announcement:
+                                                            announcement.title,
+                                                    },
+                                                )}
                                             />
                                         )}
                                     </div>
@@ -400,5 +424,5 @@ export default function Announcements({
 }
 
 Announcements.layout = {
-    breadcrumbs: [{ title: 'Announcements', href: index() }],
+    breadcrumbs: [{ title: msg('Announcements'), href: index() }],
 };

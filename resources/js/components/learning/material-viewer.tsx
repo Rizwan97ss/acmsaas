@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
 import type { MaterialKind } from '@/types/learning';
 import { fileSize } from './format';
 
@@ -48,6 +49,8 @@ export default function MaterialViewer({
 }: {
     material: StudentMaterial;
 }) {
+    const { t } = useTranslation();
+
     const Icon = materialIcons[material.kind];
 
     return (
@@ -75,14 +78,14 @@ export default function MaterialViewer({
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            <ExternalLink aria-hidden /> Open link
+                            <ExternalLink aria-hidden /> {t('Open link')}
                         </a>
                     </Button>
                 )}
                 {material.download_url && (
                     <Button asChild size="sm" variant="outline">
                         <a href={material.download_url}>
-                            <Download aria-hidden /> Download
+                            <Download aria-hidden /> {t('Download')}
                         </a>
                     </Button>
                 )}
@@ -106,7 +109,7 @@ export default function MaterialViewer({
                     className="aspect-video w-full bg-black"
                     src={material.preview_url}
                 >
-                    Your browser cannot play this video.
+                    {t('Your browser cannot play this video.')}
                 </video>
             )}
             {material.preview_url && material.kind === 'audio' && (
@@ -120,7 +123,7 @@ export default function MaterialViewer({
                         className="w-full"
                         src={material.preview_url}
                     >
-                        Your browser cannot play this audio.
+                        {t('Your browser cannot play this audio.')}
                     </audio>
                 </div>
             )}
@@ -136,19 +139,24 @@ export default function MaterialViewer({
                 !material.link_url &&
                 !material.download_url && (
                     <p className="p-4 text-sm text-muted-foreground">
-                        This file can only be opened in class. Ask your teacher
-                        if you need a copy.
+                        {t(
+                            'This file can only be opened in class. Ask your teacher if you need a copy.',
+                        )}
                     </p>
                 )}
             {!material.preview_url && material.download_url && (
                 <p className="p-4 text-sm text-muted-foreground">
-                    Download the file to open it in{' '}
                     {material.kind === 'presentation'
-                        ? 'PowerPoint, Keynote or Google Slides'
+                        ? t(
+                              'Download the file to open it in PowerPoint, Keynote or Google Slides.',
+                          )
                         : material.kind === 'spreadsheet'
-                          ? 'Excel or Google Sheets'
-                          : 'Word, Pages or Google Docs'}
-                    .
+                          ? t(
+                                'Download the file to open it in Excel or Google Sheets.',
+                            )
+                          : t(
+                                'Download the file to open it in Word, Pages or Google Docs.',
+                            )}
                 </p>
             )}
         </article>

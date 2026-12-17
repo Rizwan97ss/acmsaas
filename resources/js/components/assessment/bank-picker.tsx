@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
 import { bank } from '@/routes/academics/online-exams';
 import { importMethod } from '@/routes/academics/online-exams/questions';
 
@@ -40,6 +41,8 @@ const difficultyTone = {
  * them onto the paper.
  */
 export default function BankPicker({ examId }: { examId: number }) {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
     const [difficulty, setDifficulty] = useState('');
@@ -117,45 +120,48 @@ export default function BankPicker({ examId }: { examId: number }) {
         >
             <DialogTrigger asChild>
                 <Button size="sm" variant="outline">
-                    <Library aria-hidden /> Add from bank
+                    <Library aria-hidden /> {t('Add from bank')}
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-h-[85vh] overflow-hidden sm:max-w-2xl">
                 <DialogHeader>
-                    <DialogTitle>Add questions from the bank</DialogTitle>
+                    <DialogTitle>
+                        {t('Add questions from the bank')}
+                    </DialogTitle>
                     <DialogDescription>
-                        Questions for this subject and class. Each is copied
-                        onto the paper, so editing the bank later never changes
-                        this exam.
+                        {t(
+                            'Questions for this subject and class. Each is copied onto the paper, so editing the bank later never changes this exam.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex flex-col gap-2 sm:flex-row">
                     <SearchInput
                         value={search}
                         onChange={setSearch}
-                        placeholder="Question text or topic"
+                        placeholder={t('Question text or topic')}
                     />
                     <NativeSelect
-                        aria-label="Difficulty"
+                        aria-label={t('Difficulty')}
                         value={difficulty}
                         onChange={(event) => setDifficulty(event.target.value)}
                         className="sm:w-40"
                     >
-                        <option value="">Any difficulty</option>
-                        <option value="easy">Easy</option>
-                        <option value="medium">Medium</option>
-                        <option value="hard">Hard</option>
+                        <option value="">{t('Any difficulty')}</option>
+                        <option value="easy">{t('Easy')}</option>
+                        <option value="medium">{t('Medium')}</option>
+                        <option value="hard">{t('Hard')}</option>
                     </NativeSelect>
                 </div>
                 <div className="-mx-1 max-h-[45vh] overflow-y-auto px-1">
                     {items === null ? (
                         <p className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-                            <Spinner /> Loading…
+                            <Spinner /> {t('Loading…')}
                         </p>
                     ) : items.length === 0 ? (
                         <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                            No bank questions match. Add some in the question
-                            bank, or save questions from your exams to it.
+                            {t(
+                                'No bank questions match. Add some in the question bank, or save questions from your exams to it.',
+                            )}
                         </p>
                     ) : (
                         <ul className="space-y-2">
@@ -182,12 +188,24 @@ export default function BankPicker({ examId }: { examId: number }) {
                                                 {item.prompt}
                                             </span>
                                             <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                                                {item.type_label} · {item.marks}{' '}
-                                                {item.marks === 1
-                                                    ? 'mark'
-                                                    : 'marks'}
-                                                {item.topic &&
-                                                    ` · ${item.topic}`}
+                                                {item.topic
+                                                    ? t(
+                                                          '{count, plural, one {{typeLabel} · # mark · {topic}} other {{typeLabel} · # marks · {topic}}}',
+                                                          {
+                                                              count: item.marks,
+                                                              typeLabel:
+                                                                  item.type_label,
+                                                              topic: item.topic,
+                                                          },
+                                                      )
+                                                    : t(
+                                                          '{count, plural, one {{typeLabel} · # mark} other {{typeLabel} · # marks}}',
+                                                          {
+                                                              count: item.marks,
+                                                              typeLabel:
+                                                                  item.type_label,
+                                                          },
+                                                      )}
                                                 <TonePill
                                                     tone={
                                                         difficultyTone[
@@ -207,13 +225,19 @@ export default function BankPicker({ examId }: { examId: number }) {
                 </div>
                 <DialogFooter className="items-center gap-2 sm:justify-between">
                     <p className="text-sm text-muted-foreground">
-                        {chosen.length} chosen · {chosenMarks} marks
+                        {t(
+                            '{count} chosen · {chosenMarks, plural, one {# mark} other {# marks}}',
+                            {
+                                count: chosen.length,
+                                chosenMarks,
+                            },
+                        )}
                     </p>
                     <Button
                         onClick={add}
                         disabled={chosen.length === 0 || saving}
                     >
-                        {saving && <Spinner />} Add to paper
+                        {saving && <Spinner />} {t('Add to paper')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

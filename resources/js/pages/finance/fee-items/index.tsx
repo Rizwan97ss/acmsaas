@@ -18,6 +18,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { destroy, index, store, update } from '@/routes/finance/fee-items';
 import type { EnumOption, Option, YearOption } from '@/types';
 
@@ -54,6 +56,8 @@ function FeeDialog({
     frequencies: EnumOption[];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const money = useMoney();
     const form = useForm({
         academic_year_id: yearId,
@@ -78,14 +82,16 @@ function FeeDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
-                <DialogTitle>{item ? 'Edit fee' : 'Add fee'}</DialogTitle>
+                <DialogTitle>{item ? t('Edit fee') : t('Add fee')}</DialogTitle>
                 <DialogDescription>
-                    Amounts are in {money.currency}.
+                    {t('Amounts are in {currency}.', {
+                        currency: money.currency,
+                    })}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     <FormField
                         id="fee-name"
-                        label="Name"
+                        label={t('Name')}
                         error={form.errors.name}
                         required
                         className="sm:col-span-2"
@@ -96,13 +102,13 @@ function FeeDialog({
                             onChange={(e) =>
                                 form.setData('name', e.target.value)
                             }
-                            placeholder="Tuition fee"
+                            placeholder={t('Tuition fee')}
                             required
                         />
                     </FormField>
                     <FormField
                         id="fee-amount"
-                        label="Amount"
+                        label={t('Amount')}
                         error={form.errors.amount}
                         required
                     >
@@ -120,7 +126,7 @@ function FeeDialog({
                     </FormField>
                     <FormField
                         id="fee-frequency"
-                        label="Frequency"
+                        label={t('Frequency')}
                         error={form.errors.frequency}
                         required
                     >
@@ -143,7 +149,7 @@ function FeeDialog({
                     </FormField>
                     <FormField
                         id="fee-class"
-                        label="Applies to"
+                        label={t('Applies to')}
                         error={form.errors.school_class_id}
                         className="sm:col-span-2"
                     >
@@ -159,7 +165,7 @@ function FeeDialog({
                                 )
                             }
                         >
-                            <option value="">Every class</option>
+                            <option value="">{t('Every class')}</option>
                             {classes.map((schoolClass) => (
                                 <option
                                     key={schoolClass.id}
@@ -178,11 +184,11 @@ function FeeDialog({
                                 form.setData('is_active', checked === true)
                             }
                         />
-                        <Label htmlFor="fee-active">Active</Label>
+                        <Label htmlFor="fee-active">{t('Active')}</Label>
                     </div>
                     <div className="flex justify-end">
                         <Button type="submit" disabled={form.processing}>
-                            Save fee
+                            {t('Save fee')}
                         </Button>
                     </div>
                 </form>
@@ -199,25 +205,29 @@ export default function FeeItems({
     items,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const money = useMoney();
     const [editing, setEditing] = useState<FeeItem | 'new' | null>(null);
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Fee structure"
-                description="What each class pays this year. Invoices are generated from these fees."
+                title={t('Fee structure')}
+                description={t(
+                    'What each class pays this year. Invoices are generated from these fees.',
+                )}
                 actions={
                     can.create &&
                     selectedYearId && (
                         <Button onClick={() => setEditing('new')}>
-                            <Plus aria-hidden /> Add fee
+                            <Plus aria-hidden /> {t('Add fee')}
                         </Button>
                     )
                 }
             />
             <NativeSelect
-                aria-label="Academic year"
+                aria-label={t('Academic year')}
                 value={selectedYearId ?? ''}
                 onChange={(e) =>
                     router.get(
@@ -248,7 +258,7 @@ export default function FeeItems({
                             <div>
                                 <p className="font-semibold">{item.name}</p>
                                 <p className="text-sm text-muted-foreground">
-                                    {item.school_class ?? 'Every class'}
+                                    {item.school_class ?? t('Every class')}
                                 </p>
                             </div>
                             <div className="flex">
@@ -256,7 +266,9 @@ export default function FeeItems({
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        aria-label={`Edit ${item.name}`}
+                                        aria-label={t('Edit {name}', {
+                                            name: item.name,
+                                        })}
                                         onClick={() => setEditing(item)}
                                     >
                                         <Pencil aria-hidden />
@@ -265,8 +277,12 @@ export default function FeeItems({
                                 {can.delete && (
                                     <ConfirmDelete
                                         action={destroy(item.id)}
-                                        title={`Delete ${item.name}?`}
-                                        description="Fees that have been invoiced are deactivated instead."
+                                        title={t('Delete {name}?', {
+                                            name: item.name,
+                                        })}
+                                        description={t(
+                                            'Fees that have been invoiced are deactivated instead.',
+                                        )}
                                     />
                                 )}
                             </div>
@@ -279,14 +295,16 @@ export default function FeeItems({
                                 {item.frequency_label}
                             </TonePill>
                             {!item.is_active && (
-                                <TonePill tone="neutral">Inactive</TonePill>
+                                <TonePill tone="neutral">
+                                    {t('Inactive')}
+                                </TonePill>
                             )}
                         </div>
                     </div>
                 ))}
                 {items.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                        No fees defined for this year yet.
+                        {t('No fees defined for this year yet.')}
                     </p>
                 )}
             </div>
@@ -305,5 +323,5 @@ export default function FeeItems({
 }
 
 FeeItems.layout = {
-    breadcrumbs: [{ title: 'Fee structure', href: index() }],
+    breadcrumbs: [{ title: msg('Fee structure'), href: index() }],
 };

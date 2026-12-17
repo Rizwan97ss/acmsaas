@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/card';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { create, index, show } from '@/routes/academics/assignments';
 import type { AssignmentSummary, Paginated, SectionOption } from '@/types';
@@ -37,6 +39,8 @@ export default function AssignmentsIndex({
     filters,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const visit = (changes: Partial<Props['filters']>): void =>
         router.get(
@@ -48,13 +52,15 @@ export default function AssignmentsIndex({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Assignments & homework"
-                description="Work set for each class, with submissions and feedback."
+                title={t('Assignments & homework')}
+                description={t(
+                    'Work set for each class, with submissions and feedback.',
+                )}
                 actions={
                     can.create && (
                         <Button asChild>
                             <Link href={create()}>
-                                <Plus aria-hidden /> Set work
+                                <Plus aria-hidden /> {t('Set work')}
                             </Link>
                         </Button>
                     )
@@ -64,7 +70,7 @@ export default function AssignmentsIndex({
                 <div
                     className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1 sm:w-64"
                     role="tablist"
-                    aria-label="Due date"
+                    aria-label={t('Due date')}
                 >
                     {(['upcoming', 'past'] as const).map((when) => (
                         <button
@@ -74,18 +80,20 @@ export default function AssignmentsIndex({
                             aria-selected={filters.when === when}
                             onClick={() => visit({ when })}
                             className={cn(
-                                'rounded-lg px-3 py-1.5 text-sm capitalize',
+                                'rounded-lg px-3 py-1.5 text-sm',
                                 filters.when === when &&
                                     'bg-background font-medium shadow-sm',
                             )}
                         >
-                            {when}
+                            {when === 'upcoming'
+                                ? t('Upcoming')
+                                : t('Past')}{' '}
                         </button>
                     ))}
                 </div>
                 {sections.length > 1 && (
                     <NativeSelect
-                        aria-label="Section"
+                        aria-label={t('Section')}
                         value={filters.section_id ?? ''}
                         onChange={(e) =>
                             visit({
@@ -97,7 +105,7 @@ export default function AssignmentsIndex({
                         }
                         className="sm:w-60"
                     >
-                        <option value="">All my sections</option>
+                        <option value="">{t('All my sections')}</option>
                         {sections.map((section) => (
                             <option key={section.id} value={section.id}>
                                 {section.name}
@@ -111,13 +119,14 @@ export default function AssignmentsIndex({
                 <Card>
                     <CardHeader>
                         <CardTitle>
-                            Nothing{' '}
-                            {filters.when === 'upcoming' ? 'due' : 'here'}
+                            {filters.when === 'upcoming'
+                                ? t('Nothing due')
+                                : t('Nothing here')}
                         </CardTitle>
                         <CardDescription>
                             {filters.when === 'upcoming'
-                                ? 'No work is due soon.'
-                                : 'No past work found.'}
+                                ? t('No work is due soon.')
+                                : t('No past work found.')}
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -157,29 +166,31 @@ export default function AssignmentsIndex({
                                                 className="size-3.5"
                                                 aria-hidden
                                             />{' '}
-                                            Due{' '}
-                                            {format.date(
-                                                `${assignment.due_on}T12:00:00Z`,
-                                            )}
+                                            {t('Due {date}', {
+                                                date: format.date(
+                                                    `${assignment.due_on}T12:00:00Z`,
+                                                ),
+                                            })}
                                         </span>
                                         {assignment.my_status === null ? (
                                             <span className="text-muted-foreground">
-                                                {assignment.submissions_count}{' '}
-                                                submitted
+                                                {t('{count} submitted', {
+                                                    count: assignment.submissions_count,
+                                                })}
                                             </span>
                                         ) : assignment.my_status ===
                                           'graded' ? (
                                             <TonePill tone="success">
-                                                Graded
+                                                {t('Graded')}
                                             </TonePill>
                                         ) : assignment.my_status ===
                                           'submitted' ? (
                                             <TonePill tone="info">
-                                                Submitted
+                                                {t('Submitted')}
                                             </TonePill>
                                         ) : (
                                             <TonePill tone="warning">
-                                                To do
+                                                {t('To do')}
                                             </TonePill>
                                         )}
                                     </div>
@@ -195,5 +206,5 @@ export default function AssignmentsIndex({
 }
 
 AssignmentsIndex.layout = {
-    breadcrumbs: [{ title: 'Assignments', href: index() }],
+    breadcrumbs: [{ title: msg('Assignments'), href: index() }],
 };

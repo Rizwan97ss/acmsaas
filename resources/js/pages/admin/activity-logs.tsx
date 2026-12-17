@@ -7,6 +7,8 @@ import { TonePill } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index } from '@/routes/admin/activity-logs';
 
 type Entry = {
@@ -39,6 +41,8 @@ const levelTones: Record<Entry['level'], StatusTone> = {
 };
 
 export default function ActivityLogs({ entries, dates, filters }: Props) {
+    const { t } = useTranslation();
+
     const { values, update } = useTableFilters(index.url(), {
         date: filters.date,
         level: filters.level ?? '',
@@ -50,24 +54,24 @@ export default function ActivityLogs({ entries, dates, filters }: Props) {
     const columns: Column<Row>[] = [
         {
             key: 'time',
-            header: 'Time',
+            header: t('Time'),
             className:
                 'whitespace-nowrap font-mono text-xs text-muted-foreground',
             cell: (entry) => entry.time.slice(11),
         },
         {
             key: 'who',
-            header: 'Who',
+            header: t('Who'),
             cell: (entry) =>
                 entry.user ? (
                     <span title={entry.user.email}>{entry.user.name}</span>
                 ) : (
-                    <span className="text-muted-foreground">Guest</span>
+                    <span className="text-muted-foreground">{t('Guest')}</span>
                 ),
         },
         {
             key: 'request',
-            header: 'Request',
+            header: t('Request'),
             cell: (entry) => (
                 <div className="min-w-48 space-y-1">
                     <div className="flex items-center gap-2">
@@ -88,7 +92,7 @@ export default function ActivityLogs({ entries, dates, filters }: Props) {
         },
         {
             key: 'details',
-            header: 'Records / fields',
+            header: t('Records / fields'),
             cell: (entry) => {
                 const parameters = Object.entries(entry.parameters).map(
                     ([name, value]) => `${name} #${value ?? '?'}`,
@@ -105,7 +109,9 @@ export default function ActivityLogs({ entries, dates, filters }: Props) {
                         )}
                         {entry.fields.length > 0 && (
                             <p className="text-muted-foreground">
-                                Fields: {entry.fields.join(', ')}
+                                {t('Fields: {fields}', {
+                                    fields: entry.fields.join(', '),
+                                })}
                             </p>
                         )}
                     </div>
@@ -114,17 +120,21 @@ export default function ActivityLogs({ entries, dates, filters }: Props) {
         },
         {
             key: 'status',
-            header: 'Result',
+            header: t('Result'),
             cell: (entry) => (
                 <TonePill tone={levelTones[entry.level]}>
-                    {entry.status ?? '—'}
-                    {entry.duration_ms !== null && ` · ${entry.duration_ms} ms`}
+                    {entry.duration_ms !== null
+                        ? t('{status} · {durationMs} ms', {
+                              status: entry.status ?? '—',
+                              durationMs: entry.duration_ms,
+                          })
+                        : `${entry.status ?? '—'}`}
                 </TonePill>
             ),
         },
         {
             key: 'ip',
-            header: 'IP',
+            header: t('IP'),
             className: 'font-mono text-xs text-muted-foreground',
             cell: (entry) => entry.ip ?? '—',
         },
@@ -133,8 +143,10 @@ export default function ActivityLogs({ entries, dates, filters }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Activity log"
-                description="Every page visit and action, newest first. Submitted values are never recorded, only field names."
+                title={t('Activity log')}
+                description={t(
+                    'Every page visit and action, newest first. Submitted values are never recorded, only field names.',
+                )}
             />
             <div className="flex flex-col gap-2 md:flex-row md:items-center">
                 <SearchInput
@@ -142,10 +154,10 @@ export default function ActivityLogs({ entries, dates, filters }: Props) {
                     onChange={(search) =>
                         update({ search }, { debounce: true })
                     }
-                    placeholder="Route or controller"
+                    placeholder={t('Route or controller')}
                 />
                 <NativeSelect
-                    aria-label="Day"
+                    aria-label={t('Day')}
                     value={values.date}
                     onChange={(event) => update({ date: event.target.value })}
                     className="md:w-44"
@@ -160,28 +172,30 @@ export default function ActivityLogs({ entries, dates, filters }: Props) {
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Filter by result"
+                    aria-label={t('Filter by result')}
                     value={values.level}
                     onChange={(event) => update({ level: event.target.value })}
                     className="md:w-44"
                 >
-                    <option value="">All results</option>
-                    <option value="info">Succeeded</option>
-                    <option value="warning">Denied or invalid</option>
-                    <option value="error">Server errors</option>
+                    <option value="">{t('All results')}</option>
+                    <option value="info">{t('Succeeded')}</option>
+                    <option value="warning">{t('Denied or invalid')}</option>
+                    <option value="error">{t('Server errors')}</option>
                 </NativeSelect>
             </div>
             <DataTable
-                caption="Activity log"
+                caption={t('Activity log')}
                 rows={rows}
                 columns={columns}
                 rowKey={(row) => row.key}
-                empty="No activity for this day and filter. The 200 most recent matching entries are shown."
+                empty={t(
+                    'No activity for this day and filter. The 200 most recent matching entries are shown.',
+                )}
             />
         </div>
     );
 }
 
 ActivityLogs.layout = {
-    breadcrumbs: [{ title: 'Activity log', href: index() }],
+    breadcrumbs: [{ title: msg('Activity log'), href: index() }],
 };

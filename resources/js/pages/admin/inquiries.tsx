@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { destroy, index, update } from '@/routes/admin/inquiries';
 import type { PaginatedList } from '@/types/communication';
@@ -35,6 +37,8 @@ type Props = {
 };
 
 export default function Inquiries({ inquiries, filters, unread, can }: Props) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const { values, update: updateFilters } = useTableFilters(index.url(), {
         search: filters.search ?? '',
@@ -52,8 +56,11 @@ export default function Inquiries({ inquiries, filters, unread, can }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Website enquiries"
-                description={`Messages sent from the landing page contact form. ${unread} unread.`}
+                title={t('Website enquiries')}
+                description={t(
+                    'Messages sent from the landing page contact form. {unread} unread.',
+                    { unread },
+                )}
             />
 
             <div className="flex flex-col gap-2 md:flex-row md:items-center">
@@ -62,26 +69,27 @@ export default function Inquiries({ inquiries, filters, unread, can }: Props) {
                     onChange={(search) =>
                         updateFilters({ search }, { debounce: true })
                     }
-                    placeholder="Name, email or school"
+                    placeholder={t('Name, email or school')}
                 />
                 <NativeSelect
-                    aria-label="Filter by status"
+                    aria-label={t('Filter by status')}
                     value={values.status}
                     onChange={(event) =>
                         updateFilters({ status: event.target.value })
                     }
                     className="md:w-44"
                 >
-                    <option value="">All enquiries</option>
-                    <option value="unread">Unread</option>
-                    <option value="read">Read</option>
+                    <option value="">{t('All enquiries')}</option>
+                    <option value="unread">{t('Unread')}</option>
+                    <option value="read">{t('Read|already seen')}</option>
                 </NativeSelect>
             </div>
 
             {inquiries.data.length === 0 ? (
                 <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                    No enquiries match. New messages from the landing page
-                    appear here.
+                    {t(
+                        'No enquiries match. New messages from the landing page appear here.',
+                    )}
                 </p>
             ) : (
                 <ul className="grid gap-4">
@@ -104,7 +112,7 @@ export default function Inquiries({ inquiries, filters, unread, can }: Props) {
                                         </TonePill>
                                         {!inquiry.read && (
                                             <TonePill tone="warning">
-                                                New
+                                                {t('New')}
                                             </TonePill>
                                         )}
                                     </div>
@@ -124,14 +132,17 @@ export default function Inquiries({ inquiries, filters, unread, can }: Props) {
                                             <MailOpen aria-hidden />
                                         )}
                                         {inquiry.read
-                                            ? 'Mark unread'
-                                            : 'Mark read'}
+                                            ? t('Mark unread')
+                                            : t('Mark read')}
                                     </Button>
                                     {can.delete && (
                                         <ConfirmDelete
                                             action={destroy(inquiry.id)}
-                                            title="Delete this enquiry?"
-                                            description={`The message from ${inquiry.name} will be removed permanently.`}
+                                            title={t('Delete this enquiry?')}
+                                            description={t(
+                                                'The message from {inquiry} will be removed permanently.',
+                                                { inquiry: inquiry.name },
+                                            )}
                                         />
                                     )}
                                 </div>
@@ -142,7 +153,7 @@ export default function Inquiries({ inquiries, filters, unread, can }: Props) {
                                     <dt>
                                         <Mail
                                             className="size-4 text-muted-foreground"
-                                            aria-label="Email"
+                                            aria-label={t('Email')}
                                         />
                                     </dt>
                                     <dd className="truncate">
@@ -159,7 +170,7 @@ export default function Inquiries({ inquiries, filters, unread, can }: Props) {
                                         <dt>
                                             <Phone
                                                 className="size-4 text-muted-foreground"
-                                                aria-label="Phone"
+                                                aria-label={t('Phone')}
                                             />
                                         </dt>
                                         <dd>
@@ -177,7 +188,7 @@ export default function Inquiries({ inquiries, filters, unread, can }: Props) {
                                         <dt>
                                             <Building2
                                                 className="size-4 text-muted-foreground"
-                                                aria-label="Organisation"
+                                                aria-label={t('Organisation')}
                                             />
                                         </dt>
                                         <dd className="truncate">
@@ -192,7 +203,7 @@ export default function Inquiries({ inquiries, filters, unread, can }: Props) {
                                         <dt>
                                             <UserRound
                                                 className="size-4 text-muted-foreground"
-                                                aria-label="Role"
+                                                aria-label={t('Role')}
                                             />
                                         </dt>
                                         <dd>{inquiry.role}</dd>
@@ -214,5 +225,5 @@ export default function Inquiries({ inquiries, filters, unread, can }: Props) {
 }
 
 Inquiries.layout = {
-    breadcrumbs: [{ title: 'Website enquiries', href: index() }],
+    breadcrumbs: [{ title: msg('Website enquiries'), href: index() }],
 };

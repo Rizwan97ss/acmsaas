@@ -3,6 +3,7 @@ import { Printer } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
 import type { MoneyLine } from '@/types';
 
 type Props = {
@@ -29,6 +30,8 @@ type Props = {
 };
 
 export default function Payslip({ payslip }: Props) {
+    const { t } = useTranslation();
+
     const { tenant, branding } = usePage().props;
     const money = useMoney(payslip.currency);
     const month = new Date(`${payslip.period}-01T12:00:00Z`).toLocaleDateString(
@@ -38,13 +41,13 @@ export default function Payslip({ payslip }: Props) {
 
     return (
         <div className="flex flex-1 flex-col items-center gap-4 p-4 md:p-6 print:p-0">
-            <Head title={`Payslip ${payslip.period}`} />
+            <Head title={t('Payslip {period}', { period: payslip.period })} />
             <div className="flex w-full max-w-2xl justify-end print:hidden">
                 <Button
                     onClick={() => window.print()}
                     className="bg-gradient-to-r from-royal-600 to-crimson-600 text-white"
                 >
-                    <Printer aria-hidden /> Print
+                    <Printer aria-hidden /> {t('Print')}
                 </Button>
             </div>
             <article className="w-full max-w-2xl overflow-hidden rounded-3xl border bg-card shadow-xl print:rounded-none print:border-0 print:shadow-none">
@@ -57,7 +60,7 @@ export default function Payslip({ payslip }: Props) {
                             {tenant?.current?.name ?? branding?.name}
                         </p>
                         <p className="text-sm text-white/85 print:text-black">
-                            Payslip · {month}
+                            {t('Payslip · {month}', { month })}
                         </p>
                     </div>
                 </header>
@@ -65,7 +68,7 @@ export default function Payslip({ payslip }: Props) {
                     <dl className="grid gap-3 sm:grid-cols-3">
                         <div>
                             <dt className="text-xs text-muted-foreground">
-                                Employee
+                                {t('Employee')}
                             </dt>
                             <dd className="font-semibold">
                                 {payslip.employee.name}
@@ -73,7 +76,7 @@ export default function Payslip({ payslip }: Props) {
                         </div>
                         <div>
                             <dt className="text-xs text-muted-foreground">
-                                Employee no.
+                                {t('Employee no.')}
                             </dt>
                             <dd className="font-mono">
                                 {payslip.employee.employee_no}
@@ -81,7 +84,7 @@ export default function Payslip({ payslip }: Props) {
                         </div>
                         <div>
                             <dt className="text-xs text-muted-foreground">
-                                Designation
+                                {t('Designation')}
                             </dt>
                             <dd>
                                 {payslip.employee.designation}
@@ -94,10 +97,10 @@ export default function Payslip({ payslip }: Props) {
                     <div className="grid gap-4 sm:grid-cols-2">
                         <section className="rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-500/10">
                             <h2 className="mb-2 font-semibold text-emerald-900 dark:text-emerald-200">
-                                Earnings
+                                {t('Earnings')}
                             </h2>
                             <div className="flex justify-between py-0.5">
-                                <span>Basic salary</span>
+                                <span>{t('Basic salary')}</span>
                                 <span className="tabular-nums">
                                     {money.format(payslip.breakdown.basic)}
                                 </span>
@@ -114,7 +117,7 @@ export default function Payslip({ payslip }: Props) {
                                 </div>
                             ))}
                             <div className="mt-2 flex justify-between border-t border-emerald-200 pt-2 font-semibold dark:border-emerald-500/30">
-                                <span>Gross</span>
+                                <span>{t('Gross')}</span>
                                 <span className="tabular-nums">
                                     {money.format(payslip.gross)}
                                 </span>
@@ -122,7 +125,7 @@ export default function Payslip({ payslip }: Props) {
                         </section>
                         <section className="rounded-2xl bg-rose-50 p-4 dark:bg-rose-500/10">
                             <h2 className="mb-2 font-semibold text-rose-900 dark:text-rose-200">
-                                Deductions
+                                {t('Deductions')}
                             </h2>
                             {payslip.breakdown.deductions.map((line) => (
                                 <div
@@ -136,10 +139,12 @@ export default function Payslip({ payslip }: Props) {
                                 </div>
                             ))}
                             {payslip.breakdown.deductions.length === 0 && (
-                                <p className="text-muted-foreground">None</p>
+                                <p className="text-muted-foreground">
+                                    {t('None')}
+                                </p>
                             )}
                             <div className="mt-2 flex justify-between border-t border-rose-200 pt-2 font-semibold dark:border-rose-500/30">
-                                <span>Total</span>
+                                <span>{t('Total')}</span>
                                 <span className="tabular-nums">
                                     {money.format(payslip.deductions)}
                                 </span>
@@ -148,15 +153,17 @@ export default function Payslip({ payslip }: Props) {
                     </div>
                     <div className="rounded-2xl bg-gradient-to-br from-royal-600 to-crimson-600 p-5 text-center text-white print:bg-none print:text-black print:ring-1 print:ring-black/20">
                         <p className="text-xs text-white/85 uppercase print:text-black">
-                            Net pay
+                            {t('Net pay')}
                         </p>
                         <p className="text-3xl font-bold tabular-nums">
                             {money.format(payslip.net)}
                         </p>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                        Status: {payslip.status_label}. This payslip is
-                        confidential.
+                        {t(
+                            'Status: {statusLabel}. This payslip is confidential.',
+                            { statusLabel: payslip.status_label },
+                        )}
                     </p>
                 </div>
             </article>

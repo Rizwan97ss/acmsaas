@@ -59,9 +59,11 @@ export type Guardian = {
         full_name: string;
         admission_no: string;
         relationship: string | null;
+        relationship_label: string | null;
     }[];
     link: {
         relationship: string;
+        relationship_label: string | null;
         is_primary: boolean;
         is_emergency_contact: boolean;
     } | null;

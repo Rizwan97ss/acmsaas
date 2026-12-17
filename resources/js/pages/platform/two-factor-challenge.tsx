@@ -6,6 +6,7 @@ import FormField from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
 import { login } from '@/routes/central';
 import { store } from '@/routes/central/two-factor/login';
 
@@ -14,6 +15,8 @@ import { store } from '@/routes/central/two-factor/login';
  * one of their single-use recovery codes.
  */
 export default function PlatformTwoFactorChallenge() {
+    const { t } = useTranslation();
+
     const [useRecovery, setUseRecovery] = useState(false);
     const form = useForm({ code: '', recovery_code: '' });
 
@@ -31,7 +34,7 @@ export default function PlatformTwoFactorChallenge() {
 
     return (
         <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-royal-800 p-4">
-            <Head title="Two-factor sign in" />
+            <Head title={t('Two-factor sign in')} />
             <form
                 onSubmit={submit}
                 className="w-full max-w-sm space-y-5 rounded-2xl bg-card p-7 shadow-2xl"
@@ -41,18 +44,22 @@ export default function PlatformTwoFactorChallenge() {
                         <KeyRound className="size-6" aria-hidden />
                     </span>
                     <h1 className="text-xl font-semibold">
-                        Two-factor sign in
+                        {t('Two-factor sign in')}
                     </h1>
                     <p className="text-sm text-muted-foreground">
                         {useRecovery
-                            ? 'Enter one of your recovery codes. Each code works once.'
-                            : 'Enter the 6-digit code from your authenticator app.'}
+                            ? t(
+                                  'Enter one of your recovery codes. Each code works once.',
+                              )
+                            : t(
+                                  'Enter the 6-digit code from your authenticator app.',
+                              )}
                     </p>
                 </div>
                 {useRecovery ? (
                     <FormField
                         id="recovery_code"
-                        label="Recovery code"
+                        label={t('Recovery code')}
                         required
                         error={form.errors.recovery_code}
                     >
@@ -72,7 +79,7 @@ export default function PlatformTwoFactorChallenge() {
                 ) : (
                     <FormField
                         id="code"
-                        label="Authentication code"
+                        label={t('Authentication code')}
                         required
                         error={form.errors.code}
                     >
@@ -94,7 +101,7 @@ export default function PlatformTwoFactorChallenge() {
                     className="w-full"
                     disabled={form.processing}
                 >
-                    {form.processing && <Spinner />} Continue
+                    {form.processing && <Spinner />} {t('Continue')}
                 </Button>
                 <div className="flex justify-between text-sm">
                     <button
@@ -106,14 +113,14 @@ export default function PlatformTwoFactorChallenge() {
                         }}
                     >
                         {useRecovery
-                            ? 'Use authenticator code'
-                            : 'Use a recovery code'}
+                            ? t('Use authenticator code')
+                            : t('Use a recovery code')}
                     </button>
                     <Link
                         href={login()}
                         className="text-muted-foreground underline-offset-4 hover:underline"
                     >
-                        Start over
+                        {t('Start over')}
                     </Link>
                 </div>
             </form>

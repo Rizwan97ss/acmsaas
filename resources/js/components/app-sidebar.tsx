@@ -63,6 +63,8 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useTranslation } from '@/hooks/use-translation';
+import type { Translate } from '@/lib/i18n';
 import { dashboard, help } from '@/routes';
 import { index as organization } from '@/routes/admin/organization';
 import { index as hostels } from '@/routes/operations/hostels';
@@ -122,58 +124,62 @@ import type { NavGroup } from '@/types';
  * Sidebar navigation. Each module adds its group here; items declare the
  * permissions that reveal them, and NavMain hides what the user cannot use.
  */
-function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
+function navGroups(
+    t: Translate,
+    singleInstitute: boolean,
+    learning: boolean,
+): NavGroup[] {
     return [
         {
-            title: 'Overview',
+            title: t('Overview'),
             tone: 'sky',
             items: [
-                { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+                { title: t('Dashboard'), href: dashboard(), icon: LayoutGrid },
                 {
-                    title: 'My progress',
+                    title: t('My progress'),
                     href: progress(),
                     icon: Sparkles,
                     audience: 'portal',
                 },
-                { title: 'Help & guide', href: help(), icon: LifeBuoy },
+                { title: t('Help & guide'), href: help(), icon: LifeBuoy },
             ],
         },
         ...(learning
             ? [
                   {
-                      title: 'Learning',
+                      title: t('Learning'),
                       tone: 'amber' as const,
                       items: [
                           {
-                              title: 'My learning',
+                              title: t('My learning'),
                               href: learn(),
                               icon: GraduationCap,
                               audience: 'portal' as const,
                               permissions: ['courses.view'],
                           },
                           {
-                              title: 'Learning overview',
+                              title: t('Learning overview'),
                               href: learningDashboard(),
                               icon: LineChart,
                               audience: 'staff' as const,
                               permissions: ['courses.create'],
                           },
                           {
-                              title: 'Courses',
+                              title: t('Courses'),
                               href: learningCourses(),
                               icon: BookOpenText,
                               audience: 'staff' as const,
                               permissions: ['courses.create'],
                           },
                           {
-                              title: 'Live classes',
+                              title: t('Live classes'),
                               href: liveClasses(),
                               icon: Video,
                               audience: 'staff' as const,
                               permissions: ['live_classes.create'],
                           },
                           {
-                              title: 'Quizzes & tests',
+                              title: t('Quizzes & tests'),
                               href: quizzes(),
                               icon: ListChecks,
                               audience: 'staff' as const,
@@ -184,35 +190,35 @@ function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
               ]
             : []),
         {
-            title: 'People',
+            title: t('People'),
             tone: 'emerald',
             items: [
                 {
-                    title: 'Students',
+                    title: t('Students'),
                     href: students(),
                     icon: UserRound,
                     permissions: ['students.view'],
                 },
                 {
-                    title: 'Guardians',
+                    title: t('Guardians'),
                     href: guardians(),
                     icon: HeartHandshake,
                     permissions: ['guardians.view'],
                 },
                 {
-                    title: 'Admissions',
+                    title: t('Admissions'),
                     href: admissions(),
                     icon: ClipboardList,
                     permissions: ['admissions.view'],
                 },
                 {
-                    title: 'Staff',
+                    title: t('Staff'),
                     href: staff(),
                     icon: Briefcase,
                     permissions: ['employees.view', 'teachers.view'],
                 },
                 {
-                    title: 'ID cards',
+                    title: t('ID cards'),
                     href: idCards(),
                     icon: IdCard,
                     audience: 'staff',
@@ -224,7 +230,7 @@ function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
                     ],
                 },
                 {
-                    title: 'Bulk import',
+                    title: t('Bulk import'),
                     href: imports(),
                     icon: FileUp,
                     permissions: [
@@ -238,83 +244,83 @@ function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
             ],
         },
         {
-            title: 'Academics',
+            title: t('Academics'),
             tone: 'amber',
             items: [
                 {
-                    title: 'Timetable',
+                    title: t('Timetable'),
                     href: timetable(),
                     icon: CalendarDays,
                     permissions: ['timetables.view'],
                 },
                 {
-                    title: 'Attendance',
+                    title: t('Attendance'),
                     href: attendance(),
                     icon: ClipboardCheck,
                     permissions: ['attendance.create', 'attendance.approve'],
                     audience: 'staff',
                 },
                 {
-                    title: 'Assignments',
+                    title: t('Assignments'),
                     href: assignments(),
                     icon: NotebookPen,
                     permissions: ['assignments.view'],
                 },
                 {
-                    title: 'Exams & results',
+                    title: t('Exams & results'),
                     href: exams(),
                     icon: FileText,
                     permissions: ['exams.view'],
                     audience: 'staff',
                 },
                 {
-                    title: 'Online exams',
+                    title: t('Online exams'),
                     href: onlineExams(),
                     icon: FileQuestion,
                     permissions: ['online_exams.view'],
                     audience: 'staff',
                 },
                 {
-                    title: 'Question bank',
+                    title: t('Question bank'),
                     href: questionBank(),
                     icon: Library,
                     permissions: ['question_bank.view'],
                     audience: 'staff',
                 },
                 {
-                    title: 'My exams',
+                    title: t('My exams'),
                     href: myExams(),
                     icon: FileQuestion,
                     permissions: ['online_exams.view'],
                     audience: 'portal',
                 },
                 {
-                    title: 'Classes & sections',
+                    title: t('Classes & sections'),
                     href: classes(),
                     icon: GraduationCap,
                     permissions: ['classes.view'],
                 },
                 {
-                    title: 'Subjects',
+                    title: t('Subjects'),
                     href: subjects(),
                     icon: BookOpen,
                     permissions: ['subjects.view'],
                 },
                 {
-                    title: 'Academic years',
+                    title: t('Academic years'),
                     href: academicYears(),
                     icon: CalendarRange,
                     permissions: ['academic_years.view'],
                 },
                 {
-                    title: 'Bell schedule',
+                    title: t('Bell schedule'),
                     href: periods(),
                     icon: Bell,
                     permissions: ['timetables.view'],
                     audience: 'staff',
                 },
                 {
-                    title: 'Grading scales',
+                    title: t('Grading scales'),
                     href: gradeScales(),
                     icon: Award,
                     permissions: ['grades.approve'],
@@ -323,38 +329,38 @@ function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
             ],
         },
         {
-            title: 'Finance',
+            title: t('Finance'),
             tone: 'emerald',
             items: [
                 {
-                    title: 'Invoices',
+                    title: t('Invoices'),
                     href: invoices(),
                     icon: ReceiptText,
                     permissions: ['invoices.view'],
                 },
                 {
-                    title: 'Payments',
+                    title: t('Payments'),
                     href: payments(),
                     icon: Banknote,
                     permissions: ['payments.view'],
                     audience: 'staff',
                 },
                 {
-                    title: 'Fee structure',
+                    title: t('Fee structure'),
                     href: feeItems(),
                     icon: Coins,
                     permissions: ['fees.view'],
                     audience: 'staff',
                 },
                 {
-                    title: 'Expenses',
+                    title: t('Expenses'),
                     href: expenses(),
                     icon: Wallet,
                     permissions: ['expenses.view'],
                     audience: 'staff',
                 },
                 {
-                    title: 'Accounting',
+                    title: t('Accounting'),
                     href: accounting(),
                     icon: Landmark,
                     permissions: ['accounting.view'],
@@ -363,30 +369,30 @@ function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
             ],
         },
         {
-            title: 'HR',
+            title: t('HR'),
             tone: 'violet',
             items: [
                 {
-                    title: 'My leave',
+                    title: t('My leave'),
                     href: myLeave(),
                     icon: Plane,
                     audience: 'staff',
                 },
                 {
-                    title: 'My payslips',
+                    title: t('My payslips'),
                     href: myPayslips(),
                     icon: FileSpreadsheet,
                     audience: 'staff',
                 },
                 {
-                    title: 'Leave requests',
+                    title: t('Leave requests'),
                     href: leaveRequests(),
                     icon: CalendarX,
                     permissions: ['leaves.approve'],
                     audience: 'staff',
                 },
                 {
-                    title: 'Payroll',
+                    title: t('Payroll'),
                     href: payroll(),
                     icon: HandCoins,
                     permissions: ['payroll.view'],
@@ -395,17 +401,17 @@ function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
             ],
         },
         {
-            title: 'Library',
+            title: t('Library'),
             tone: 'amber',
             items: [
                 {
-                    title: 'Catalogue',
+                    title: t('Catalogue'),
                     href: libraryBooks(),
                     icon: Library,
                     permissions: ['library.view'],
                 },
                 {
-                    title: 'Loans',
+                    title: t('Loans'),
                     href: libraryLoans(),
                     icon: BookMarked,
                     permissions: ['library.view'],
@@ -413,37 +419,37 @@ function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
             ],
         },
         {
-            title: 'Operations',
+            title: t('Operations'),
             tone: 'sky',
             items: [
                 {
-                    title: 'Transport',
+                    title: t('Transport'),
                     href: transport(),
                     icon: Bus,
                     permissions: ['transport.view'],
                 },
                 {
-                    title: 'Inventory',
+                    title: t('Inventory'),
                     href: inventory(),
                     icon: Boxes,
                     permissions: ['inventory.view'],
                     audience: 'staff',
                 },
                 {
-                    title: 'Hostels',
+                    title: t('Hostels'),
                     href: hostels(),
                     icon: Building,
                     permissions: ['hostels.view'],
                     audience: 'staff',
                 },
                 {
-                    title: 'Documents',
+                    title: t('Documents'),
                     href: documents(),
                     icon: FolderOpen,
                     permissions: ['documents.view'],
                 },
                 {
-                    title: 'Certificates',
+                    title: t('Certificates'),
                     href: certificates(),
                     icon: Award,
                     permissions: ['certificates.view'],
@@ -451,23 +457,23 @@ function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
             ],
         },
         {
-            title: 'Communication',
+            title: t('Communication'),
             tone: 'pink',
             items: [
                 {
-                    title: 'Announcements',
+                    title: t('Announcements'),
                     href: announcements(),
                     icon: Megaphone,
                     permissions: ['announcements.view'],
                 },
                 {
-                    title: 'Calendar',
+                    title: t('Calendar'),
                     href: events(),
                     icon: CalendarDays,
                     permissions: ['events.view'],
                 },
                 {
-                    title: 'Messages',
+                    title: t('Messages'),
                     href: messages(),
                     icon: MessagesSquare,
                     permissions: ['messages.view'],
@@ -475,18 +481,18 @@ function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
             ],
         },
         {
-            title: 'Insights',
+            title: t('Insights'),
             tone: 'sky',
             items: [
                 {
-                    title: 'Insights',
+                    title: t('Insights'),
                     href: insights(),
                     icon: LineChart,
                     permissions: ['analytics.view'],
                     audience: 'staff',
                 },
                 {
-                    title: 'Reports & exports',
+                    title: t('Reports & exports'),
                     href: reports(),
                     icon: Download,
                     permissions: ['reports.export'],
@@ -495,59 +501,61 @@ function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
             ],
         },
         {
-            title: 'Administration',
+            title: t('Administration'),
             tone: 'pink',
             items: [
                 {
-                    title: singleInstitute ? 'Institute profile' : 'Schools',
+                    title: singleInstitute
+                        ? t('Institute profile')
+                        : t('Schools'),
                     href: schools(),
                     icon: Building2,
                     permissions: ['schools.view'],
                 },
                 {
-                    title: 'Users',
+                    title: t('Users'),
                     href: users(),
                     icon: Users,
                     permissions: ['users.view'],
                 },
                 {
-                    title: 'Roles & permissions',
+                    title: t('Roles & permissions'),
                     href: roles(),
                     icon: ShieldCheck,
                     permissions: ['roles.view'],
                 },
                 {
-                    title: 'Settings',
+                    title: t('Settings'),
                     href: settings(),
                     icon: Settings2,
                     permissions: ['settings.view'],
                 },
                 {
-                    title: 'Management body',
+                    title: t('Management body'),
                     href: organization(),
                     icon: Landmark,
                     permissions: ['organization.view'],
                 },
                 {
-                    title: 'Audit log',
+                    title: t('Audit log'),
                     href: auditLogs(),
                     icon: History,
                     permissions: ['audit_logs.view'],
                 },
                 {
-                    title: 'Activity log',
+                    title: t('Activity log'),
                     href: activityLogs(),
                     icon: Activity,
                     permissions: ['audit_logs.view'],
                 },
                 {
-                    title: 'Website enquiries',
+                    title: t('Website enquiries'),
                     href: inquiries(),
                     icon: Inbox,
                     permissions: ['inquiries.view'],
                 },
                 {
-                    title: 'Webhooks',
+                    title: t('Webhooks'),
                     href: webhooks(),
                     icon: Webhook,
                     permissions: ['integrations.view'],
@@ -558,6 +566,7 @@ function navGroups(singleInstitute: boolean, learning: boolean): NavGroup[] {
 }
 
 export function AppSidebar() {
+    const { t } = useTranslation();
     const { tenant, features } = usePage().props;
 
     return (
@@ -577,6 +586,7 @@ export function AppSidebar() {
 
             <SidebarContent className="gap-4">
                 {navGroups(
+                    t,
                     tenant?.mode !== 'multi',
                     features?.learning ?? false,
                 ).map((group) => (

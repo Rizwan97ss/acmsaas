@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/people/admissions';
 import type {
     AdmissionApplication,
@@ -36,6 +37,8 @@ export default function AdmissionForm({
     action,
     submitLabel,
 }: Props) {
+    const { t } = useTranslation();
+
     const defaultYear = years.find((year) => year.is_current) ?? years[0];
     const today = new Date().toISOString().slice(0, 10);
 
@@ -49,12 +52,12 @@ export default function AdmissionForm({
                 <>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Applicant</CardTitle>
+                            <CardTitle>{t('Applicant')}</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                             <FormField
                                 id="first_name"
-                                label="First name"
+                                label={t('First name')}
                                 error={errors.first_name}
                                 required
                             >
@@ -67,7 +70,7 @@ export default function AdmissionForm({
                             </FormField>
                             <FormField
                                 id="last_name"
-                                label="Last name"
+                                label={t('Last name')}
                                 error={errors.last_name}
                                 required
                             >
@@ -80,7 +83,7 @@ export default function AdmissionForm({
                             </FormField>
                             <FormField
                                 id="gender"
-                                label="Gender"
+                                label={t('Gender')}
                                 error={errors.gender}
                                 required
                             >
@@ -91,7 +94,7 @@ export default function AdmissionForm({
                                     required
                                 >
                                     <option value="" disabled>
-                                        Select…
+                                        {t('Select…')}
                                     </option>
                                     {genders.map((gender) => (
                                         <option
@@ -105,7 +108,7 @@ export default function AdmissionForm({
                             </FormField>
                             <FormField
                                 id="date_of_birth"
-                                label="Date of birth"
+                                label={t('Date of birth')}
                                 error={errors.date_of_birth}
                                 required
                             >
@@ -120,7 +123,7 @@ export default function AdmissionForm({
                             </FormField>
                             <FormField
                                 id="academic_year_id"
-                                label="For academic year"
+                                label={t('For academic year')}
                                 error={errors.academic_year_id}
                                 required
                             >
@@ -143,7 +146,7 @@ export default function AdmissionForm({
                             </FormField>
                             <FormField
                                 id="school_class_id"
-                                label="Applying for class"
+                                label={t('Applying for class')}
                                 error={errors.school_class_id}
                                 required
                             >
@@ -156,7 +159,7 @@ export default function AdmissionForm({
                                     required
                                 >
                                     <option value="" disabled>
-                                        Select…
+                                        {t('Select…')}
                                     </option>
                                     {classes.map((schoolClass) => (
                                         <option
@@ -170,7 +173,7 @@ export default function AdmissionForm({
                             </FormField>
                             <FormField
                                 id="previous_school"
-                                label="Previous school"
+                                label={t('Previous school')}
                                 error={errors.previous_school}
                                 className="sm:col-span-2 lg:col-span-3"
                             >
@@ -187,12 +190,12 @@ export default function AdmissionForm({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Parent or guardian</CardTitle>
+                            <CardTitle>{t('Parent or guardian')}</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-5 sm:grid-cols-2">
                             <FormField
                                 id="guardian_name"
-                                label="Full name"
+                                label={t('Full name')}
                                 error={errors.guardian_name}
                                 required
                             >
@@ -205,7 +208,7 @@ export default function AdmissionForm({
                             </FormField>
                             <FormField
                                 id="guardian_relationship"
-                                label="Relationship"
+                                label={t('Relationship')}
                                 error={errors.guardian_relationship}
                                 required
                             >
@@ -229,7 +232,7 @@ export default function AdmissionForm({
                             </FormField>
                             <FormField
                                 id="guardian_phone"
-                                label="Phone"
+                                label={t('Phone')}
                                 error={errors.guardian_phone}
                                 required
                             >
@@ -245,7 +248,7 @@ export default function AdmissionForm({
                             </FormField>
                             <FormField
                                 id="guardian_email"
-                                label="Email"
+                                label={t('Email')}
                                 error={errors.guardian_email}
                             >
                                 <Input
@@ -259,7 +262,7 @@ export default function AdmissionForm({
                             </FormField>
                             <FormField
                                 id="notes"
-                                label="Notes"
+                                label={t('Notes')}
                                 error={errors.notes}
                                 className="sm:col-span-2"
                             >
@@ -278,7 +281,7 @@ export default function AdmissionForm({
                             {submitLabel}
                         </Button>
                         <Button variant="ghost" asChild>
-                            <Link href={index()}>Cancel</Link>
+                            <Link href={index()}>{t('Cancel')}</Link>
                         </Button>
                     </div>
                 </>

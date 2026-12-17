@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { CheckCircle2, Clock, Send, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { answerText } from '@/components/assessment/answer-text';
 import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,9 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
+import type { Translate } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/learn';
 import { start, submit } from '@/routes/learn/quizzes';
@@ -116,19 +120,21 @@ function AnswerInput({
     value: Answer | undefined;
     onChange: (value: Answer) => void;
 }) {
+    const { t } = useTranslation();
+
     if (question.type === 'single_choice' || question.type === 'true_false') {
         const options =
             question.type === 'true_false'
                 ? [
-                      { id: 'true', text: 'True' },
-                      { id: 'false', text: 'False' },
+                      { id: 'true', text: t('True') },
+                      { id: 'false', text: t('False') },
                   ]
                 : question.options;
 
         return (
             <div
                 role="radiogroup"
-                aria-label="Your answer"
+                aria-label={t('Your answer')}
                 className="grid gap-2 sm:grid-cols-2"
             >
                 {options.map((option) => (
@@ -197,7 +203,7 @@ function AnswerInput({
     if (question.type === 'short_answer') {
         return (
             <Input
-                aria-label="Your answer"
+                aria-label={t('Your answer')}
                 value={typeof value === 'string' ? value : ''}
                 onChange={(event) => onChange(event.target.value)}
             />
@@ -206,7 +212,7 @@ function AnswerInput({
 
     return (
         <Textarea
-            aria-label="Your answer"
+            aria-label={t('Your answer')}
             rows={6}
             value={typeof value === 'string' ? value : ''}
             onChange={(event) => onChange(event.target.value)}
@@ -214,26 +220,11 @@ function AnswerInput({
     );
 }
 
-function reviewText(question: Question, value: Answer | null): string {
-    if (value === null || value === '') {
-        return 'No answer';
-    }
-
-    if (question.type === 'true_false') {
-        return value === 'true' ? 'True' : 'False';
-    }
-
-    if (question.options.length > 0) {
-        const ids = Array.isArray(value) ? value : [value];
-
-        return question.options
-            .filter((option) => ids.includes(option.id))
-            .map((option) => option.text)
-            .join(', ');
-    }
-
-    return String(value);
-}
+const reviewText = (
+    t: Translate,
+    question: Question,
+    value: Answer | null,
+): string => answerText(t, question.type, question.options, value);
 
 export default function LearnQuiz({
     quiz,
@@ -242,6 +233,8 @@ export default function LearnQuiz({
     questions,
     result,
 }: Props) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const storageKey = current ? `quiz-answers:${current.id}` : null;
     const [answers, setAnswers] = useState<Record<number, Answer>>({});
@@ -334,20 +327,39 @@ export default function LearnQuiz({
                         )}
                         <div className="flex flex-wrap gap-2 text-sm">
                             <TonePill tone="info">
-                                {quiz.questions_count} questions ·{' '}
-                                {quiz.max_score} marks
+                                {t(
+                                    '{count, plural, one {# question} other {# questions}} · {maxScore, plural, one {# mark} other {# marks}}',
+                                    {
+                                        count: quiz.questions_count,
+                                        maxScore: quiz.max_score,
+                                    },
+                                )}
                             </TonePill>
                             {quiz.time_limit_minutes && (
                                 <TonePill tone="neutral">
-                                    {quiz.time_limit_minutes} minutes
+                                    {t(
+                                        '{timeLimitMinutes, plural, one {# minute} other {# minutes}}',
+                                        {
+                                            timeLimitMinutes:
+                                                quiz.time_limit_minutes,
+                                        },
+                                    )}
                                 </TonePill>
                             )}
                             <TonePill tone="neutral">
-                                Attempts: {attemptsUsed} of {quiz.max_attempts}
+                                {t(
+                                    'Attempts: {attemptsUsed} of {maxAttempts}',
+                                    {
+                                        attemptsUsed,
+                                        maxAttempts: quiz.max_attempts,
+                                    },
+                                )}
                             </TonePill>
                             {quiz.closes_at && (
                                 <TonePill tone="neutral">
-                                    Closes {dateTime(quiz.closes_at)}
+                                    {t('Closes {date}', {
+                                        date: dateTime(quiz.closes_at),
+                                    })}
                                 </TonePill>
                             )}
                         </div>
@@ -355,8 +367,10 @@ export default function LearnQuiz({
                             <p className="text-sm text-muted-foreground">
                                 {quiz.opens_at &&
                                 new Date(quiz.opens_at) > new Date()
-                                    ? `Opens ${dateTime(quiz.opens_at)}.`
-                                    : 'This quiz is closed.'}
+                                    ? t('Opens {date}.', {
+                                          date: dateTime(quiz.opens_at),
+                                      })
+                                    : t('This quiz is closed.')}
                             </p>
                         )}
                     </div>
@@ -365,7 +379,7 @@ export default function LearnQuiz({
                             size="lg"
                             onClick={() => router.post(start.url(quiz.id))}
                         >
-                            {attemptsUsed === 0 ? 'Start' : 'Try again'}
+                            {attemptsUsed === 0 ? t('Start') : t('Try again')}
                         </Button>
                     )}
                 </section>
@@ -377,7 +391,7 @@ export default function LearnQuiz({
                     aria-labelledby="result-title"
                 >
                     <h2 id="result-title" className="font-semibold">
-                        Your latest attempt
+                        {t('Your latest attempt')}
                     </h2>
                     <div className="mt-2 flex flex-wrap items-center gap-3">
                         {result.score !== null && (
@@ -405,7 +419,7 @@ export default function LearnQuiz({
                     )}
                     {!quiz.show_results && (
                         <p className="mt-2 text-sm text-muted-foreground">
-                            Your teacher will share results later.
+                            {t('Your teacher will share results later.')}
                         </p>
                     )}
                 </section>
@@ -426,8 +440,10 @@ export default function LearnQuiz({
                                     {question.prompt}
                                 </p>
                                 <span className="shrink-0 text-xs text-muted-foreground">
-                                    {question.marks}{' '}
-                                    {question.marks === 1 ? 'mark' : 'marks'}
+                                    {t(
+                                        '{count, plural, one {# mark} other {# marks}}',
+                                        { count: question.marks },
+                                    )}
                                 </span>
                             </div>
                             {current ? (
@@ -445,6 +461,7 @@ export default function LearnQuiz({
                                 <div className="space-y-2 text-sm">
                                     <p className="rounded-xl bg-muted/60 p-3 whitespace-pre-line">
                                         {reviewText(
+                                            t,
                                             question,
                                             question.review.value,
                                         )}
@@ -455,9 +472,14 @@ export default function LearnQuiz({
                                                 className="size-4"
                                                 aria-hidden
                                             />{' '}
-                                            Correct ·{' '}
-                                            {question.review.marks_awarded}{' '}
-                                            marks
+                                            {t(
+                                                '{count, plural, one {Correct · # mark} other {Correct · # marks}}',
+                                                {
+                                                    count:
+                                                        question.review
+                                                            .marks_awarded ?? 0,
+                                                },
+                                            )}
                                         </p>
                                     )}
                                     {question.review.is_correct === false && (
@@ -466,16 +488,27 @@ export default function LearnQuiz({
                                                 className="size-4"
                                                 aria-hidden
                                             />{' '}
-                                            {question.review.marks_awarded ?? 0}{' '}
-                                            marks
+                                            {t(
+                                                '{count, plural, one {# mark} other {# marks}}',
+                                                {
+                                                    count:
+                                                        question.review
+                                                            .marks_awarded ?? 0,
+                                                },
+                                            )}
                                         </p>
                                     )}
                                     {question.review.is_correct === null &&
                                         question.review.marks_awarded !==
                                             null && (
                                             <p>
-                                                {question.review.marks_awarded}{' '}
-                                                marks
+                                                {t(
+                                                    '{count, plural, one {# mark} other {# marks}}',
+                                                    {
+                                                        count: question.review
+                                                            .marks_awarded,
+                                                    },
+                                                )}
                                             </p>
                                         )}
                                     {question.answer_key &&
@@ -483,20 +516,25 @@ export default function LearnQuiz({
                                         question.review.is_correct ===
                                             false && (
                                             <p className="text-muted-foreground">
-                                                Correct answer:{' '}
-                                                {reviewText(
-                                                    question,
-                                                    question.type ===
-                                                        'multiple_choice'
-                                                        ? question.answer_key
-                                                        : question
-                                                              .answer_key[0],
-                                                )}
+                                                {t('Correct answer: {key}', {
+                                                    key: reviewText(
+                                                        t,
+                                                        question,
+                                                        question.type ===
+                                                            'multiple_choice'
+                                                            ? question.answer_key
+                                                            : question
+                                                                  .answer_key[0],
+                                                    ),
+                                                })}
                                             </p>
                                         )}
                                     {question.review.feedback && (
                                         <p className="text-muted-foreground">
-                                            Teacher: {question.review.feedback}
+                                            {t('Teacher: {feedback}', {
+                                                feedback:
+                                                    question.review.feedback,
+                                            })}
                                         </p>
                                     )}
                                     {question.explanation && (
@@ -514,15 +552,19 @@ export default function LearnQuiz({
             {current && (
                 <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card/95 p-4 shadow-lg backdrop-blur">
                     <p className="text-sm text-muted-foreground">
-                        {answered} of {questions.length} answered. Your answers
-                        are saved on this device as you go.
+                        {t(
+                            '{answered} of {count} answered. Your answers are saved on this device as you go.',
+                            { answered, count: questions.length },
+                        )}
                     </p>
                     <Button
                         onClick={() => {
                             if (
                                 answered < questions.length &&
                                 !window.confirm(
-                                    'Some questions are unanswered. Hand in anyway?',
+                                    t(
+                                        'Some questions are unanswered. Hand in anyway?',
+                                    ),
                                 )
                             ) {
                                 return;
@@ -533,7 +575,7 @@ export default function LearnQuiz({
                         disabled={submitting}
                     >
                         {submitting ? <Spinner /> : <Send aria-hidden />}
-                        Hand in
+                        {t('Hand in')}
                     </Button>
                 </div>
             )}
@@ -542,5 +584,5 @@ export default function LearnQuiz({
 }
 
 LearnQuiz.layout = {
-    breadcrumbs: [{ title: 'My learning', href: index() }],
+    breadcrumbs: [{ title: msg('My learning'), href: index() }],
 };

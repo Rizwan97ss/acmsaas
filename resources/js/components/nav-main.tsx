@@ -25,11 +25,11 @@ const toneClasses: Record<NavTone, string> = {
  */
 export function NavMain({
     items,
-    label = 'Platform',
+    label,
     tone = 'violet',
 }: {
     items: NavItem[];
-    label?: string;
+    label: string;
     tone?: NavTone;
 }) {
     const { isCurrentOrParentUrl } = useCurrentUrl();

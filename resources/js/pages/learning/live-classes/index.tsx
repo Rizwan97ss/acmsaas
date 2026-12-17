@@ -7,6 +7,8 @@ import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
     cancel,
@@ -38,17 +40,21 @@ type Props = {
 };
 
 export default function LiveClassesIndex({ liveClasses, when }: Props) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Live classes"
-                description="Online lessons on Zoom, Google Meet, Teams or any meeting tool. Students join from their learning page."
+                title={t('Live classes')}
+                description={t(
+                    'Online lessons on Zoom, Google Meet, Teams or any meeting tool. Students join from their learning page.',
+                )}
                 actions={
                     <Button asChild>
                         <Link href={create()}>
-                            <Plus aria-hidden /> Schedule class
+                            <Plus aria-hidden /> {t('Schedule class')}
                         </Link>
                     </Button>
                 }
@@ -56,7 +62,7 @@ export default function LiveClassesIndex({ liveClasses, when }: Props) {
             <div
                 className="grid w-64 grid-cols-2 gap-1 rounded-xl bg-muted p-1"
                 role="tablist"
-                aria-label="When"
+                aria-label={t('When')}
             >
                 {(['upcoming', 'past'] as const).map((option) => (
                     <button
@@ -72,12 +78,12 @@ export default function LiveClassesIndex({ liveClasses, when }: Props) {
                             )
                         }
                         className={cn(
-                            'rounded-lg px-3 py-1.5 text-sm capitalize',
+                            'rounded-lg px-3 py-1.5 text-sm',
                             when === option &&
                                 'bg-background font-medium shadow-sm',
                         )}
                     >
-                        {option}
+                        {option === 'upcoming' ? t('Upcoming') : t('Past')}{' '}
                     </button>
                 ))}
             </div>
@@ -90,8 +96,8 @@ export default function LiveClassesIndex({ liveClasses, when }: Props) {
                     />
                     <p className="mt-3 font-medium">
                         {when === 'upcoming'
-                            ? 'No live classes scheduled'
-                            : 'No past live classes'}
+                            ? t('No live classes scheduled')
+                            : t('No past live classes')}
                     </p>
                 </div>
             ) : (
@@ -115,7 +121,7 @@ export default function LiveClassesIndex({ liveClasses, when }: Props) {
                                     </h2>
                                     {liveClass.status === 'cancelled' && (
                                         <TonePill tone="danger">
-                                            Cancelled
+                                            {t('Cancelled')}
                                         </TonePill>
                                     )}
                                 </div>
@@ -124,8 +130,11 @@ export default function LiveClassesIndex({ liveClasses, when }: Props) {
                                     {liveClass.provider_label}
                                 </p>
                                 <p className="text-sm">
-                                    {dateTime(liveClass.starts_at)} ·{' '}
-                                    {liveClass.duration_minutes} min
+                                    {t('{date} · {durationMinutes} min', {
+                                        date: dateTime(liveClass.starts_at),
+                                        durationMinutes:
+                                            liveClass.duration_minutes,
+                                    })}
                                     {when === 'upcoming' && (
                                         <span className="text-muted-foreground">
                                             {' '}
@@ -139,7 +148,7 @@ export default function LiveClassesIndex({ liveClasses, when }: Props) {
                                 <div className="flex gap-1">
                                     <Button asChild size="sm" variant="ghost">
                                         <Link href={edit(liveClass.id)}>
-                                            <Pencil aria-hidden /> Edit
+                                            <Pencil aria-hidden /> {t('Edit')}
                                         </Link>
                                     </Button>
                                     {liveClass.status === 'scheduled' &&
@@ -159,13 +168,16 @@ export default function LiveClassesIndex({ liveClasses, when }: Props) {
                                                     )
                                                 }
                                             >
-                                                <Ban aria-hidden /> Cancel
+                                                <Ban aria-hidden />{' '}
+                                                {t('Cancel')}
                                             </Button>
                                         )}
                                     <ConfirmDelete
                                         action={destroy(liveClass.id)}
-                                        title="Delete this live class?"
-                                        description="It will disappear from students’ learning pages."
+                                        title={t('Delete this live class?')}
+                                        description={t(
+                                            'It will disappear from students’ learning pages.',
+                                        )}
                                     />
                                 </div>
                             )}
@@ -179,5 +191,5 @@ export default function LiveClassesIndex({ liveClasses, when }: Props) {
 }
 
 LiveClassesIndex.layout = {
-    breadcrumbs: [{ title: 'Live classes', href: index() }],
+    breadcrumbs: [{ title: msg('Live classes'), href: index() }],
 };

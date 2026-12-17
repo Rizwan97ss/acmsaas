@@ -1,6 +1,8 @@
 import type { RoleFormOptions } from '@/components/admin/role-form';
 import RoleForm from '@/components/admin/role-form';
 import PageHeader from '@/components/page-header';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index, update } from '@/routes/admin/roles';
 import type { Role } from '@/types';
 
@@ -9,13 +11,15 @@ type Props = RoleFormOptions & {
 };
 
 export default function EditRole({ role, ...options }: Props) {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={`Edit ${role.name}`}
+                title={t('Edit {role}', { role: role.name })}
                 description={
                     role.is_system
-                        ? 'System role — changes apply to every school.'
+                        ? t('System role — changes apply to every school.')
                         : role.school?.name
                 }
             />
@@ -23,7 +27,7 @@ export default function EditRole({ role, ...options }: Props) {
                 {...options}
                 method="put"
                 submitUrl={update.url(role.id)}
-                submitLabel="Save changes"
+                submitLabel={t('Save changes')}
                 initial={{
                     name: role.name,
                     description: role.description ?? '',
@@ -36,5 +40,5 @@ export default function EditRole({ role, ...options }: Props) {
 }
 
 EditRole.layout = {
-    breadcrumbs: [{ title: 'Roles & permissions', href: index() }],
+    breadcrumbs: [{ title: msg('Roles & permissions'), href: index() }],
 };

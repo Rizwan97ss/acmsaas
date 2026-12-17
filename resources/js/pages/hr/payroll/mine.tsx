@@ -2,6 +2,8 @@ import { Link } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import PageHeader from '@/components/page-header';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { mine, payslip } from '@/routes/hr/payroll';
 
 export default function MyPayslips({
@@ -15,13 +17,15 @@ export default function MyPayslips({
         status_label: string;
     }[];
 }) {
+    const { t } = useTranslation();
+
     const money = useMoney();
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="My payslips"
-                description="Approved and paid payslips."
+                title={t('My payslips')}
+                description={t('Approved and paid payslips.')}
             />
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {payslips.map((slip) => (
@@ -53,7 +57,7 @@ export default function MyPayslips({
                 ))}
                 {payslips.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                        No payslips yet.
+                        {t('No payslips yet.')}
                     </p>
                 )}
             </div>
@@ -62,5 +66,5 @@ export default function MyPayslips({
 }
 
 MyPayslips.layout = {
-    breadcrumbs: [{ title: 'My payslips', href: mine() }],
+    breadcrumbs: [{ title: msg('My payslips'), href: mine() }],
 };

@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import {
     exportMethod,
     index as reportsIndex,
@@ -67,10 +69,12 @@ function CsvButton({
     type: string;
     query: Record<string, string>;
 }) {
+    const { t } = useTranslation();
+
     return (
         <Button asChild size="sm" variant="outline">
             <a href={exportMethod.url({ query: { ...query, type } })}>
-                <Download aria-hidden /> CSV
+                <Download aria-hidden /> {t('CSV')}
             </a>
         </Button>
     );
@@ -82,6 +86,8 @@ export default function OnlineExamReports({
     options,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const { date } = useFormat();
     const { values, update } = useTableFilters(reportsIndex.url(), {
         class_id: filters.class_id ?? '',
@@ -111,12 +117,14 @@ export default function OnlineExamReports({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Exam performance"
-                description="Online exam results with approved or published results, by exam, class, subject and student."
+                title={t('Exam performance')}
+                description={t(
+                    'Online exam results with approved or published results, by exam, class, subject and student.',
+                )}
                 actions={
                     <Button asChild variant="outline">
                         <Link href={index()}>
-                            <FileQuestion aria-hidden /> Online exams
+                            <FileQuestion aria-hidden /> {t('Online exams')}
                         </Link>
                     </Button>
                 }
@@ -124,7 +132,7 @@ export default function OnlineExamReports({
 
             <div className="flex flex-col gap-2 sm:flex-row">
                 <NativeSelect
-                    aria-label="Class"
+                    aria-label={t('Class')}
                     value={values.class_id}
                     onChange={(event) =>
                         update({
@@ -135,7 +143,7 @@ export default function OnlineExamReports({
                     }
                     className="sm:w-48"
                 >
-                    <option value="">All classes</option>
+                    <option value="">{t('All classes')}</option>
                     {options.map((option) => (
                         <option key={option.id} value={option.id}>
                             {option.name}
@@ -143,7 +151,7 @@ export default function OnlineExamReports({
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Section"
+                    aria-label={t('Section')}
                     value={values.section_id}
                     disabled={!selectedClass}
                     onChange={(event) =>
@@ -151,7 +159,7 @@ export default function OnlineExamReports({
                     }
                     className="sm:w-40"
                 >
-                    <option value="">All sections</option>
+                    <option value="">{t('All sections')}</option>
                     {selectedClass?.sections.map((section) => (
                         <option key={section.id} value={section.id}>
                             {section.name}
@@ -159,14 +167,14 @@ export default function OnlineExamReports({
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Subject"
+                    aria-label={t('Subject')}
                     value={values.subject_id}
                     onChange={(event) =>
                         update({ subject_id: event.target.value })
                     }
                     className="sm:w-48"
                 >
-                    <option value="">All subjects</option>
+                    <option value="">{t('All subjects')}</option>
                     {subjects.map((subject) => (
                         <option key={subject.id} value={subject.id}>
                             {subject.name}
@@ -177,20 +185,20 @@ export default function OnlineExamReports({
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard
-                    label="Exams"
+                    label={t('Exams')}
                     value={summary.exams}
                     icon={FileQuestion}
                     tone="sky"
                 />
                 <StatCard
-                    label="Results"
+                    label={t('Results')}
                     value={summary.attempts}
-                    hint="Marked student results"
+                    hint={t('Marked student results')}
                     icon={Users}
                     tone="violet"
                 />
                 <StatCard
-                    label="Average"
+                    label={t('Average')}
                     value={
                         summary.average !== null ? `${summary.average}%` : '—'
                     }
@@ -198,7 +206,7 @@ export default function OnlineExamReports({
                     tone="orange"
                 />
                 <StatCard
-                    label="Pass rate"
+                    label={t('Pass rate')}
                     value={
                         summary.pass_rate !== null
                             ? `${summary.pass_rate}%`
@@ -211,7 +219,9 @@ export default function OnlineExamReports({
 
             {summary.exams === 0 ? (
                 <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                    No exams with approved results for this selection yet.
+                    {t(
+                        'No exams with approved results for this selection yet.',
+                    )}
                 </p>
             ) : (
                 <>
@@ -220,10 +230,10 @@ export default function OnlineExamReports({
                             <div className="mb-4 flex items-start justify-between gap-2">
                                 <div>
                                     <h2 className="font-semibold">
-                                        Class averages
+                                        {t('Class averages')}
                                     </h2>
                                     <p className="text-sm text-muted-foreground">
-                                        Average percentage per class.
+                                        {t('Average percentage per class.')}
                                     </p>
                                 </div>
                                 {can.export && (
@@ -231,12 +241,18 @@ export default function OnlineExamReports({
                                 )}
                             </div>
                             <BarChart
-                                title="Average percentage per class"
-                                valueLabel="Average %"
+                                title={t('Average percentage per class')}
+                                valueLabel={t('Average %')}
                                 data={overview.classes.map((row) => ({
                                     label: row.name,
                                     value: row.average ?? 0,
-                                    detail: `Pass rate ${row.pass_rate ?? '—'}% · ${row.attempts} results`,
+                                    detail: t(
+                                        'Pass rate {passRate}% · {attempts, plural, one {# result} other {# results}}',
+                                        {
+                                            passRate: row.pass_rate ?? '—',
+                                            attempts: row.attempts,
+                                        },
+                                    ),
                                 }))}
                             />
                         </section>
@@ -244,10 +260,10 @@ export default function OnlineExamReports({
                             <div className="mb-4 flex items-start justify-between gap-2">
                                 <div>
                                     <h2 className="font-semibold">
-                                        Subject averages
+                                        {t('Subject averages')}
                                     </h2>
                                     <p className="text-sm text-muted-foreground">
-                                        Average percentage per subject.
+                                        {t('Average percentage per subject.')}
                                     </p>
                                 </div>
                                 {can.export && (
@@ -255,12 +271,18 @@ export default function OnlineExamReports({
                                 )}
                             </div>
                             <BarChart
-                                title="Average percentage per subject"
-                                valueLabel="Average %"
+                                title={t('Average percentage per subject')}
+                                valueLabel={t('Average %')}
                                 data={overview.subjects.map((row) => ({
                                     label: row.name,
                                     value: row.average ?? 0,
-                                    detail: `Pass rate ${row.pass_rate ?? '—'}% · ${row.attempts} results`,
+                                    detail: t(
+                                        'Pass rate {passRate}% · {attempts, plural, one {# result} other {# results}}',
+                                        {
+                                            passRate: row.pass_rate ?? '—',
+                                            attempts: row.attempts,
+                                        },
+                                    ),
                                 }))}
                             />
                         </section>
@@ -268,7 +290,9 @@ export default function OnlineExamReports({
 
                     <section className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                            <h2 className="text-lg font-semibold">By exam</h2>
+                            <h2 className="text-lg font-semibold">
+                                {t('By exam')}
+                            </h2>
                             {can.export && (
                                 <CsvButton type="exams" query={query} />
                             )}
@@ -276,39 +300,39 @@ export default function OnlineExamReports({
                         <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                             <table className="w-full text-sm">
                                 <caption className="sr-only">
-                                    Results by exam
+                                    {t('Results by exam')}
                                 </caption>
                                 <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                                     <tr>
                                         <th scope="col" className="px-4 py-2">
-                                            Exam
+                                            {t('Exam')}
                                         </th>
                                         <th scope="col" className="px-4 py-2">
-                                            Date
+                                            {t('Date')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="px-4 py-2 text-right"
                                         >
-                                            Students
+                                            {t('Students')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="px-4 py-2 text-right"
                                         >
-                                            Average
+                                            {t('Average')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="px-4 py-2 text-right"
                                         >
-                                            Pass rate
+                                            {t('Pass rate')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="px-4 py-2 text-right"
                                         >
-                                            Highest
+                                            {t('Highest')}
                                         </th>
                                     </tr>
                                 </thead>
@@ -359,11 +383,13 @@ export default function OnlineExamReports({
                         <div className="flex items-center justify-between gap-2">
                             <div>
                                 <h2 className="text-lg font-semibold">
-                                    By student
+                                    {t('By student')}
                                 </h2>
                                 {!selectedClass && (
                                     <p className="text-sm text-muted-foreground">
-                                        Choose a class to rank its students.
+                                        {t(
+                                            'Choose a class to rank its students.',
+                                        )}
                                     </p>
                                 )}
                             </div>
@@ -375,7 +401,7 @@ export default function OnlineExamReports({
                             <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                                 <table className="w-full text-sm">
                                     <caption className="sr-only">
-                                        Results by student
+                                        {t('Results by student')}
                                     </caption>
                                     <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                                         <tr>
@@ -383,37 +409,37 @@ export default function OnlineExamReports({
                                                 scope="col"
                                                 className="px-4 py-2"
                                             >
-                                                Rank
+                                                {t('Rank')}
                                             </th>
                                             <th
                                                 scope="col"
                                                 className="px-4 py-2"
                                             >
-                                                Student
+                                                {t('Student')}
                                             </th>
                                             <th
                                                 scope="col"
                                                 className="px-4 py-2 text-right"
                                             >
-                                                Exams
+                                                {t('Exams')}
                                             </th>
                                             <th
                                                 scope="col"
                                                 className="px-4 py-2 text-right"
                                             >
-                                                Average
+                                                {t('Average')}
                                             </th>
                                             <th
                                                 scope="col"
                                                 className="px-4 py-2 text-right"
                                             >
-                                                Passed
+                                                {t('Passed')}
                                             </th>
                                             <th
                                                 scope="col"
                                                 className="px-4 py-2 text-right"
                                             >
-                                                Best / lowest
+                                                {t('Best / lowest')}
                                             </th>
                                         </tr>
                                     </thead>
@@ -460,7 +486,7 @@ export default function OnlineExamReports({
 
 OnlineExamReports.layout = {
     breadcrumbs: [
-        { title: 'Online exams', href: index() },
-        { title: 'Performance', href: reportsIndex() },
+        { title: msg('Online exams'), href: index() },
+        { title: msg('Performance'), href: reportsIndex() },
     ],
 };

@@ -3,6 +3,7 @@ import { Camera, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { destroy, update } from '@/routes/people/photos';
 
@@ -27,6 +28,8 @@ export default function PhotoUploader({
     canEdit: boolean;
     size?: 'sm' | 'md' | 'lg';
 }) {
+    const { t } = useTranslation();
+
     const input = useRef<HTMLInputElement>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -49,7 +52,7 @@ export default function PhotoUploader({
         }
 
         if (file.size > 5 * 1024 * 1024) {
-            setError('Choose a photo under 5 MB.');
+            setError(t('Choose a photo under 5 MB.'));
 
             return;
         }
@@ -64,7 +67,7 @@ export default function PhotoUploader({
                 onStart: () => setBusy(true),
                 onError: (errors) =>
                     setError(
-                        errors.photo ?? 'The photo could not be uploaded.',
+                        errors.photo ?? t('The photo could not be uploaded.'),
                     ),
                 onFinish: () => {
                     setBusy(false);
@@ -88,7 +91,7 @@ export default function PhotoUploader({
                 {photoUrl ? (
                     <img
                         src={photoUrl}
-                        alt={`Photo of ${name}`}
+                        alt={t('Photo of {name}', { name })}
                         className="size-full object-cover"
                     />
                 ) : (
@@ -124,7 +127,7 @@ export default function PhotoUploader({
                             onClick={() => input.current?.click()}
                         >
                             <Camera aria-hidden />{' '}
-                            {photoUrl ? 'Change photo' : 'Upload photo'}
+                            {photoUrl ? t('Change photo') : t('Upload photo')}
                         </Button>
                         {photoUrl && (
                             <Button
@@ -139,13 +142,14 @@ export default function PhotoUploader({
                                     })
                                 }
                             >
-                                <Trash2 aria-hidden /> Remove
+                                <Trash2 aria-hidden /> {t('Remove')}
                             </Button>
                         )}
                     </div>
                     <p className="text-xs text-muted-foreground">
-                        JPG, PNG or WebP. A clear, front-facing photo works best
-                        on ID cards.
+                        {t(
+                            'JPG, PNG or WebP. A clear, front-facing photo works best on ID cards.',
+                        )}
                     </p>
                     {error && (
                         <p className="text-xs text-destructive">{error}</p>

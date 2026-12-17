@@ -15,6 +15,8 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index, store, update } from '@/routes/academics/grade-scales';
 import type { GradeBandData } from '@/types';
 
@@ -32,6 +34,8 @@ export default function GradeScaleForm({
     scale: ScaleData | null;
     template: ScaleData | null;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         name: scale?.name ?? '',
         is_default: scale?.is_default ?? false,
@@ -60,15 +64,21 @@ export default function GradeScaleForm({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={scale ? `Edit ${scale.name}` : 'New grading scale'}
-                description="Each grade applies from its minimum percentage up to the next grade."
+                title={
+                    scale
+                        ? t('Edit {scale}', { scale: scale.name })
+                        : t('New grading scale')
+                }
+                description={t(
+                    'Each grade applies from its minimum percentage up to the next grade.',
+                )}
             />
             <form onSubmit={submit} className="max-w-3xl space-y-6">
                 <Card>
                     <CardContent className="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-end">
                         <FormField
                             id="name"
-                            label="Name"
+                            label={t('Name')}
                             error={errors.name}
                             required
                         >
@@ -90,16 +100,16 @@ export default function GradeScaleForm({
                                 }
                             />
                             <Label htmlFor="is_default">
-                                Default for new exams
+                                {t('Default for new exams')}
                             </Label>
                         </div>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader>
-                        <CardTitle>Grades</CardTitle>
+                        <CardTitle>{t('Grades')}</CardTitle>
                         <CardDescription>
-                            The lowest grade must start at 0%.
+                            {t('The lowest grade must start at 0%.')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
@@ -109,11 +119,11 @@ export default function GradeScaleForm({
                                 className="grid items-start gap-2 rounded-xl border p-3 sm:grid-cols-[5rem_7rem_6rem_1fr_auto_auto]"
                             >
                                 <legend className="sr-only">
-                                    Grade {band.grade}
+                                    {t('Grade {grade}', { grade: band.grade })}
                                 </legend>
                                 <div>
                                     <Input
-                                        aria-label="Grade"
+                                        aria-label={t('Grade')}
                                         value={band.grade}
                                         onChange={(e) =>
                                             updateBand(i, {
@@ -128,7 +138,7 @@ export default function GradeScaleForm({
                                 </div>
                                 <div>
                                     <Input
-                                        aria-label="From percentage"
+                                        aria-label={t('From percentage')}
                                         type="number"
                                         min={0}
                                         max={100}
@@ -150,12 +160,12 @@ export default function GradeScaleForm({
                                     />
                                 </div>
                                 <Input
-                                    aria-label="Grade point"
+                                    aria-label={t('Grade point')}
                                     type="number"
                                     min={0}
                                     max={10}
                                     step="0.01"
-                                    placeholder="GPA"
+                                    placeholder={t('GPA')}
                                     value={band.grade_point ?? ''}
                                     onChange={(e) =>
                                         updateBand(i, {
@@ -167,8 +177,8 @@ export default function GradeScaleForm({
                                     }
                                 />
                                 <Input
-                                    aria-label="Remark"
-                                    placeholder="Remark"
+                                    aria-label={t('Remark')}
+                                    placeholder={t('Remark')}
                                     value={band.remark ?? ''}
                                     onChange={(e) =>
                                         updateBand(i, {
@@ -185,13 +195,15 @@ export default function GradeScaleForm({
                                             })
                                         }
                                     />
-                                    Pass
+                                    {t('Pass')}
                                 </label>
                                 <Button
                                     type="button"
                                     variant="ghost"
                                     size="icon"
-                                    aria-label={`Remove grade ${band.grade}`}
+                                    aria-label={t('Remove grade {grade}', {
+                                        grade: band.grade,
+                                    })}
                                     onClick={() =>
                                         form.setData(
                                             'bands',
@@ -222,16 +234,16 @@ export default function GradeScaleForm({
                                 ])
                             }
                         >
-                            <Plus aria-hidden /> Add grade
+                            <Plus aria-hidden /> {t('Add grade')}
                         </Button>
                     </CardContent>
                 </Card>
                 <div className="flex gap-2">
                     <Button type="submit" disabled={form.processing}>
-                        Save scale
+                        {t('Save scale')}
                     </Button>
                     <Button variant="ghost" asChild>
-                        <Link href={index()}>Cancel</Link>
+                        <Link href={index()}>{t('Cancel')}</Link>
                     </Button>
                 </div>
             </form>
@@ -240,5 +252,5 @@ export default function GradeScaleForm({
 }
 
 GradeScaleForm.layout = {
-    breadcrumbs: [{ title: 'Grading scales', href: index() }],
+    breadcrumbs: [{ title: msg('Grading scales'), href: index() }],
 };

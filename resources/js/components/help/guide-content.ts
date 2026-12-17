@@ -15,6 +15,7 @@ import {
     Users,
     Wallet,
 } from 'lucide-react';
+import { msg } from '@/lib/i18n';
 import { dashboard, help } from '@/routes';
 import { index as learn } from '@/routes/learn';
 import { dashboard as learningOverview } from '@/routes/learning';
@@ -122,132 +123,168 @@ const staffOnly = (viewer: GuideViewer): boolean => !viewer.isPortalUser;
 export const setupSteps: SetupStep[] = [
     {
         key: null,
-        title: 'Check the school settings',
-        description:
+        title: msg('Check the school settings'),
+        description: msg(
             'Name and colours, time zone, currency, date format, school week, pass percentage and security rules.',
-        link: { label: 'Open settings', href: settings() },
+        ),
+        link: { label: msg('Open settings'), href: settings() },
     },
     {
         key: 'academic_year',
-        title: 'Create the academic year and mark it current',
-        description:
+        title: msg('Create the academic year and mark it current'),
+        description: msg(
             'Add its terms too. Attendance, timetables, fees and reports all use the current year.',
-        link: { label: 'Academic years', href: academicYears() },
+        ),
+        link: { label: msg('Academic years'), href: academicYears() },
     },
     {
         key: 'classes',
-        title: 'Add classes and their sections',
-        description:
+        title: msg('Add classes and their sections'),
+        description: msg(
             'For example Grade 1 with sections A and B, each with a room and class teacher.',
-        link: { label: 'Classes & sections', href: classes() },
+        ),
+        link: { label: msg('Classes & sections'), href: classes() },
     },
     {
         key: 'subjects',
-        title: 'Add subjects and attach them to classes',
-        description:
+        title: msg('Add subjects and attach them to classes'),
+        description: msg(
             'Set how many periods a week each class has of each subject.',
-        link: { label: 'Subjects', href: subjects() },
+        ),
+        link: { label: msg('Subjects'), href: subjects() },
     },
     {
         key: 'periods',
-        title: 'Set the bell schedule',
-        description:
+        title: msg('Set the bell schedule'),
+        description: msg(
             'The periods of the school day, with start and end times and breaks.',
-        link: { label: 'Bell schedule', href: periods() },
+        ),
+        link: { label: msg('Bell schedule'), href: periods() },
     },
     {
         key: 'grade_scales',
-        title: 'Define a grading scale',
-        description:
+        title: msg('Define a grading scale'),
+        description: msg(
             'Grade bands (A = 90–100 …) used on results and report cards.',
-        link: { label: 'Grading scales', href: gradeScales() },
+        ),
+        link: { label: msg('Grading scales'), href: gradeScales() },
     },
     {
         key: 'staff',
-        title: 'Add staff and give them accounts',
-        description:
+        title: msg('Add staff and give them accounts'),
+        description: msg(
             'Add employees under Staff, then create sign-in accounts with the right role under Users.',
-        link: { label: 'Staff', href: staff() },
+        ),
+        link: { label: msg('Staff'), href: staff() },
     },
     {
         key: 'timetable',
-        title: 'Build the timetable',
-        description:
+        title: msg('Build the timetable'),
+        description: msg(
             'Pick a section and place a subject and teacher in each period. Clashes are blocked.',
-        link: { label: 'Timetable', href: timetable() },
+        ),
+        link: { label: msg('Timetable'), href: timetable() },
     },
     {
         key: 'students',
-        title: 'Add students and parents',
-        description:
+        title: msg('Add students and parents'),
+        description: msg(
             'Enrol new intake through Admissions, or add students directly. Then invite them and their parents to the portal.',
-        link: { label: 'Students', href: students() },
+        ),
+        link: { label: msg('Students'), href: students() },
     },
     {
         key: 'fees',
-        title: 'Set up the fee structure',
-        description:
+        title: msg('Set up the fee structure'),
+        description: msg(
             'Fee items for the current year, for all classes or one class, plus any student discounts.',
-        link: { label: 'Fee structure', href: feeItems() },
+        ),
+        link: { label: msg('Fee structure'), href: feeItems() },
     },
     {
         key: 'invoices',
-        title: 'Generate the first invoices',
-        description: 'Bill whole classes at once from the fee items you chose.',
-        link: { label: 'Invoices', href: invoices() },
+        title: msg('Generate the first invoices'),
+        description: msg(
+            'Bill whole classes at once from the fee items you chose.',
+        ),
+        link: { label: msg('Invoices'), href: invoices() },
     },
 ];
 
 export const guideSections: GuideSection[] = [
     {
         id: 'getting-started',
-        title: 'Getting started',
-        description: 'Finding your way around. Read this first.',
+        title: msg('Getting started'),
+        description: msg('Finding your way around. Read this first.'),
         icon: Compass,
         tone: 'sky',
         visible: everyone,
         topics: [
             {
-                title: 'Finding your way around',
+                title: msg('Finding your way around'),
                 steps: [
-                    'The menu on the left only shows what your role allows. If something you need is missing, ask an administrator for the permission.',
-                    'The Dashboard shows the figures and lists that matter to you.',
-                    'On a phone, open the menu with the button at the top left.',
-                    'Collapse the menu to icons with the button next to the page title.',
+                    msg(
+                        'The menu on the left only shows what your role allows. If something you need is missing, ask an administrator for the permission.',
+                    ),
+                    msg(
+                        'The Dashboard shows the figures and lists that matter to you.',
+                    ),
+                    msg(
+                        'On a phone, open the menu with the button at the top left.',
+                    ),
+                    msg(
+                        'Collapse the menu to icons with the button next to the page title.',
+                    ),
                 ],
-                link: { label: 'Go to the dashboard', href: dashboard() },
+                link: { label: msg('Go to the dashboard'), href: dashboard() },
             },
             {
-                title: 'Notifications',
+                title: msg('Notifications'),
                 steps: [
-                    'The bell at the top of the page shows a number when something new arrives: announcements, messages and updates.',
-                    'Open a notification to go straight to it. It is then marked as read.',
-                    'Use “Mark all read” on the notifications page to clear the list.',
+                    msg(
+                        'The bell at the top of the page shows a number when something new arrives: announcements, messages and updates.',
+                    ),
+                    msg(
+                        'Open a notification to go straight to it. It is then marked as read.',
+                    ),
+                    msg(
+                        'Use “Mark all read” on the notifications page to clear the list.',
+                    ),
                 ],
-                link: { label: 'Notifications', href: notifications() },
+                link: { label: msg('Notifications'), href: notifications() },
             },
             {
-                title: 'Lists, search and filters',
+                title: msg('Lists, search and filters'),
                 steps: [
-                    'Most pages have a search box and filters above the list. Results update as you type.',
-                    'Long lists are split into pages. Use the page numbers at the bottom.',
-                    'Buttons for adding, editing or deleting only appear if your role allows it.',
+                    msg(
+                        'Most pages have a search box and filters above the list. Results update as you type.',
+                    ),
+                    msg(
+                        'Long lists are split into pages. Use the page numbers at the bottom.',
+                    ),
+                    msg(
+                        'Buttons for adding, editing or deleting only appear if your role allows it.',
+                    ),
                 ],
             },
             {
-                title: 'Coming back to this guide',
+                title: msg('Coming back to this guide'),
                 steps: [
-                    'Open Help & guide from the Overview group in the menu at any time.',
-                    'Use the search box at the top of this page to find a topic.',
+                    msg(
+                        'Open Help & guide from the Overview group in the menu at any time.',
+                    ),
+                    msg(
+                        'Use the search box at the top of this page to find a topic.',
+                    ),
                 ],
-                link: { label: 'Help & guide', href: help() },
+                link: { label: msg('Help & guide'), href: help() },
             },
         ],
     },
     {
         id: 'teaching',
-        title: 'Teaching',
-        description: 'Attendance, homework, marks and your timetable.',
+        title: msg('Teaching'),
+        description: msg('Attendance, homework, marks and your timetable.'),
         icon: GraduationCap,
         tone: 'emerald',
         visible: (viewer) =>
@@ -258,48 +295,65 @@ export const guideSections: GuideSection[] = [
             ]),
         topics: [
             {
-                title: 'Take attendance',
+                title: msg('Take attendance'),
                 steps: [
-                    'Open Attendance, choose your section and the date.',
-                    'Mark each student present, absent, late or excused. Everyone starts as present, so you usually only change the exceptions.',
-                    'Save. You can correct today and the past week; older days can only be changed by a supervisor.',
+                    msg('Open Attendance, choose your section and the date.'),
+                    msg(
+                        'Mark each student present, absent, late or excused. Everyone starts as present, so you usually only change the exceptions.',
+                    ),
+                    msg(
+                        'Save. You can correct today and the past week; older days can only be changed by a supervisor.',
+                    ),
                 ],
-                tip: 'Parents see attendance in their portal straight away.',
-                link: { label: 'Attendance', href: attendance() },
+                tip: msg(
+                    'Parents see attendance in their portal straight away.',
+                ),
+                link: { label: msg('Attendance'), href: attendance() },
             },
             {
-                title: 'Set homework',
+                title: msg('Set homework'),
                 steps: [
-                    'Open Assignments and choose Add.',
-                    'Pick the section and subject, add the instructions and a due date.',
-                    'Students and parents see it under My progress. Open the assignment to see who has submitted.',
+                    msg('Open Assignments and choose Add.'),
+                    msg(
+                        'Pick the section and subject, add the instructions and a due date.',
+                    ),
+                    msg(
+                        'Students and parents see it under My progress. Open the assignment to see who has submitted.',
+                    ),
                 ],
-                link: { label: 'Assignments', href: assignments() },
+                link: { label: msg('Assignments'), href: assignments() },
             },
             {
-                title: 'Enter exam marks',
+                title: msg('Enter exam marks'),
                 steps: [
-                    'Open Exams & results and choose the exam.',
-                    'Pick your paper and section, then enter each student’s marks and save.',
-                    'Marks stay private until the exam is published by the principal or an administrator.',
+                    msg('Open Exams & results and choose the exam.'),
+                    msg(
+                        'Pick your paper and section, then enter each student’s marks and save.',
+                    ),
+                    msg(
+                        'Marks stay private until the exam is published by the principal or an administrator.',
+                    ),
                 ],
-                link: { label: 'Exams & results', href: exams() },
+                link: { label: msg('Exams & results'), href: exams() },
             },
             {
-                title: 'Your timetable',
+                title: msg('Your timetable'),
                 steps: [
-                    'Timetable opens on your own teaching schedule.',
-                    'Switch to a section view to see a whole class’s week.',
+                    msg('Timetable opens on your own teaching schedule.'),
+                    msg(
+                        'Switch to a section view to see a whole class’s week.',
+                    ),
                 ],
-                link: { label: 'Timetable', href: timetable() },
+                link: { label: msg('Timetable'), href: timetable() },
             },
         ],
     },
     {
         id: 'learning',
-        title: 'Online learning (LMS)',
-        description:
+        title: msg('Online learning (LMS)'),
+        description: msg(
             'Courses, lessons, files, live classes and quizzes for your classes.',
+        ),
         icon: BookOpen,
         tone: 'violet',
         visible: (viewer) =>
@@ -311,58 +365,101 @@ export const guideSections: GuideSection[] = [
             ]),
         topics: [
             {
-                title: 'Build a course',
+                title: msg('Build a course'),
                 steps: [
-                    'Open Learning → Courses and choose New course.',
-                    'Pick the class, an optional section and the subject. You can only pick classes and subjects you teach.',
-                    'Add chapters, then lessons inside each chapter. Open a lesson to write notes and add materials.',
-                    'Set the course and each lesson to Published when students should see them. Students are notified once.',
+                    msg('Open Learning → Courses and choose New course.'),
+                    msg(
+                        'Pick the class, an optional section and the subject. You can only pick classes and subjects you teach.',
+                    ),
+                    msg(
+                        'Add chapters, then lessons inside each chapter. Open a lesson to write notes and add materials.',
+                    ),
+                    msg(
+                        'Set the course and each lesson to Published when students should see them. Students are notified once.',
+                    ),
                 ],
-                tip: 'Leave Section on “All sections” to share with the whole class, or tick “Only selected students” for extension or catch-up work.',
-                link: { label: 'Courses', href: learningCourses() },
+                tip: msg(
+                    'Leave Section on “All sections” to share with the whole class, or tick “Only selected students” for extension or catch-up work.',
+                ),
+                link: { label: msg('Courses'), href: learningCourses() },
             },
             {
-                title: 'Add files and links',
+                title: msg('Add files and links'),
                 steps: [
-                    'In the lesson editor, upload PDFs, Word, PowerPoint, Excel, MP3, MP4 or images, or add any https:// link.',
-                    'Untick “Students may download” to make a file view-only.',
-                    'Files are private: students open them through short-lived links, only if the lesson is for them.',
+                    msg(
+                        'In the lesson editor, upload PDFs, Word, PowerPoint, Excel, MP3, MP4 or images, or add any https:// link.',
+                    ),
+                    msg(
+                        'Untick “Students may download” to make a file view-only.',
+                    ),
+                    msg(
+                        'Files are private: students open them through short-lived links, only if the lesson is for them.',
+                    ),
                 ],
-                tip: 'Your school’s upload limit and storage quota are shown above the materials list.',
+                tip: msg(
+                    'Your school’s upload limit and storage quota are shown above the materials list.',
+                ),
             },
             {
-                title: 'Run a live class',
+                title: msg('Run a live class'),
                 steps: [
-                    'Open Learning → Live classes → Schedule class and paste the Zoom, Meet or Teams link.',
-                    'Students are notified straight away and reminded shortly before the start.',
-                    'They can join from their learning page a few minutes before it starts; the link is not shown earlier.',
+                    msg(
+                        'Open Learning → Live classes → Schedule class and paste the Zoom, Meet or Teams link.',
+                    ),
+                    msg(
+                        'Students are notified straight away and reminded shortly before the start.',
+                    ),
+                    msg(
+                        'They can join from their learning page a few minutes before it starts; the link is not shown earlier.',
+                    ),
                 ],
-                link: { label: 'Live classes', href: learningLiveClasses() },
+                link: {
+                    label: msg('Live classes'),
+                    href: learningLiveClasses(),
+                },
             },
             {
-                title: 'Set a quiz or test',
+                title: msg('Set a quiz or test'),
                 steps: [
-                    'Open Learning → Quizzes & tests → New quiz, then add questions: single or multiple choice, true/false, short answer or essay.',
-                    'Publish it. Choice, true/false and short answers with accepted answers are marked automatically.',
-                    'Open a student’s attempt from Results to mark essays and add feedback.',
+                    msg(
+                        'Open Learning → Quizzes & tests → New quiz, then add questions: single or multiple choice, true/false, short answer or essay.',
+                    ),
+                    msg(
+                        'Publish it. Choice, true/false and short answers with accepted answers are marked automatically.',
+                    ),
+                    msg(
+                        'Open a student’s attempt from Results to mark essays and add feedback.',
+                    ),
                 ],
-                tip: 'Questions lock once a student starts, so everyone is marked on the same paper.',
-                link: { label: 'Quizzes & tests', href: learningQuizzes() },
+                tip: msg(
+                    'Questions lock once a student starts, so everyone is marked on the same paper.',
+                ),
+                link: {
+                    label: msg('Quizzes & tests'),
+                    href: learningQuizzes(),
+                },
             },
             {
-                title: 'Follow progress',
+                title: msg('Follow progress'),
                 steps: [
-                    'Learning overview shows course completion, quiz averages and live classes coming up.',
-                    'Student engagement combines lessons completed, quiz scores, homework handed in and recent activity, and lists who may need a nudge.',
+                    msg(
+                        'Learning overview shows course completion, quiz averages and live classes coming up.',
+                    ),
+                    msg(
+                        'Student engagement combines lessons completed, quiz scores, homework handed in and recent activity, and lists who may need a nudge.',
+                    ),
                 ],
-                link: { label: 'Learning overview', href: learningOverview() },
+                link: {
+                    label: msg('Learning overview'),
+                    href: learningOverview(),
+                },
             },
         ],
     },
     {
         id: 'leadership',
-        title: 'Approvals and results',
-        description: 'For the principal and school leaders.',
+        title: msg('Approvals and results'),
+        description: msg('For the principal and school leaders.'),
         icon: ClipboardList,
         tone: 'violet',
         visible: (viewer) =>
@@ -375,38 +472,50 @@ export const guideSections: GuideSection[] = [
             ]),
         topics: [
             {
-                title: 'Run an exam and publish results',
+                title: msg('Run an exam and publish results'),
                 steps: [
-                    'Create the exam with its dates, then generate papers for each class and subject.',
-                    'Teachers enter marks. Check progress on the exam page.',
-                    'Choose Publish results when marking is complete. Students and parents then see results, grades and ranks, and report cards can be printed.',
-                    'Unpublish if you need to correct something.',
+                    msg(
+                        'Create the exam with its dates, then generate papers for each class and subject.',
+                    ),
+                    msg(
+                        'Teachers enter marks. Check progress on the exam page.',
+                    ),
+                    msg(
+                        'Choose Publish results when marking is complete. Students and parents then see results, grades and ranks, and report cards can be printed.',
+                    ),
+                    msg('Unpublish if you need to correct something.'),
                 ],
-                link: { label: 'Exams & results', href: exams() },
+                link: { label: msg('Exams & results'), href: exams() },
             },
             {
-                title: 'Decide admission applications',
+                title: msg('Decide admission applications'),
                 steps: [
-                    'Open Admissions and pick a pending application.',
-                    'Approve or reject it, with a note.',
-                    'Approved applications can then be enrolled into a section.',
+                    msg('Open Admissions and pick a pending application.'),
+                    msg('Approve or reject it, with a note.'),
+                    msg(
+                        'Approved applications can then be enrolled into a section.',
+                    ),
                 ],
-                link: { label: 'Admissions', href: admissions() },
+                link: { label: msg('Admissions'), href: admissions() },
             },
             {
-                title: 'Approve leave and expenses',
+                title: msg('Approve leave and expenses'),
                 steps: [
-                    'Leave requests and Expenses each list items waiting for a decision.',
-                    'Approve or reject with a reason. The requester is notified.',
+                    msg(
+                        'Leave requests and Expenses each list items waiting for a decision.',
+                    ),
+                    msg(
+                        'Approve or reject with a reason. The requester is notified.',
+                    ),
                 ],
-                link: { label: 'Leave requests', href: leaveRequests() },
+                link: { label: msg('Leave requests'), href: leaveRequests() },
             },
         ],
     },
     {
         id: 'people',
-        title: 'Students, parents and admissions',
-        description: 'Adding people and giving them portal access.',
+        title: msg('Students, parents and admissions'),
+        description: msg('Adding people and giving them portal access.'),
         icon: Users,
         tone: 'emerald',
         visible: (viewer) =>
@@ -418,50 +527,76 @@ export const guideSections: GuideSection[] = [
             ]),
         topics: [
             {
-                title: 'Admit a new student',
+                title: msg('Admit a new student'),
                 steps: [
-                    'Open Admissions and record the application: the child, the class applied for and the parent’s contact details.',
-                    'After it is approved, choose Enrol and pick a section.',
-                    'The student record is created and enrolled, and the parent is linked. Siblings share the same parent when the phone or email matches.',
+                    msg(
+                        'Open Admissions and record the application: the child, the class applied for and the parent’s contact details.',
+                    ),
+                    msg(
+                        'After it is approved, choose Enrol and pick a section.',
+                    ),
+                    msg(
+                        'The student record is created and enrolled, and the parent is linked. Siblings share the same parent when the phone or email matches.',
+                    ),
                 ],
-                link: { label: 'Admissions', href: admissions() },
+                link: { label: msg('Admissions'), href: admissions() },
             },
             {
-                title: 'Add a student directly',
+                title: msg('Add a student directly'),
                 steps: [
-                    'Open Students and choose New student.',
-                    'Fill in the details and pick a section to enrol them in.',
-                    'Link parents on the student’s page.',
+                    msg('Open Students and choose New student.'),
+                    msg(
+                        'Fill in the details and pick a section to enrol them in.',
+                    ),
+                    msg('Link parents on the student’s page.'),
                 ],
-                tip: 'National ID, medical notes and address are encrypted and only shown to people who may edit the student.',
-                link: { label: 'Students', href: students() },
+                tip: msg(
+                    'National ID, medical notes and address are encrypted and only shown to people who may edit the student.',
+                ),
+                link: { label: msg('Students'), href: students() },
             },
             {
-                title: 'Import many records from Excel',
+                title: msg('Import many records from Excel'),
                 steps: [
-                    'Open Bulk import (or choose Import on the Students, Staff, Admissions or Library page) and pick what to import.',
-                    'Download the Excel template and fill one row per record on the Data sheet. The Instructions sheet explains every column.',
-                    'Upload the file and choose Check file. Every row is checked and problems are listed by row number; nothing is saved yet.',
-                    'Fix any problems, upload again, then choose Import. All rows are saved together, or none are.',
+                    msg(
+                        'Open Bulk import (or choose Import on the Students, Staff, Admissions or Library page) and pick what to import.',
+                    ),
+                    msg(
+                        'Download the Excel template and fill one row per record on the Data sheet. The Instructions sheet explains every column.',
+                    ),
+                    msg(
+                        'Upload the file and choose Check file. Every row is checked and problems are listed by row number; nothing is saved yet.',
+                    ),
+                    msg(
+                        'Fix any problems, upload again, then choose Import. All rows are saved together, or none are.',
+                    ),
                 ],
-                tip: 'For students, fill Class and Section to enrol them in the current year, and the Parent columns to add the parent. Children with the same parent phone or email share one parent record.',
-                link: { label: 'Bulk import', href: imports() },
+                tip: msg(
+                    'For students, fill Class and Section to enrol them in the current year, and the Parent columns to add the parent. Children with the same parent phone or email share one parent record.',
+                ),
+                link: { label: msg('Bulk import'), href: imports() },
             },
             {
-                title: 'Invite a student or parent to the portal',
+                title: msg('Invite a student or parent to the portal'),
                 steps: [
-                    'Make sure the person has an email address on their record.',
-                    'On the student’s or parent’s page, choose Invite to portal.',
-                    'They receive an email with a link to set their password. They only ever see their own (or their children’s) records.',
+                    msg(
+                        'Make sure the person has an email address on their record.',
+                    ),
+                    msg(
+                        'On the student’s or parent’s page, choose Invite to portal.',
+                    ),
+                    msg(
+                        'They receive an email with a link to set their password. They only ever see their own (or their children’s) records.',
+                    ),
                 ],
-                link: { label: 'Parents & guardians', href: guardians() },
+                link: { label: msg('Parents & guardians'), href: guardians() },
             },
         ],
     },
     {
         id: 'finance',
-        title: 'Fees and finance',
-        description: 'Invoices, payments, expenses and the accounts.',
+        title: msg('Fees and finance'),
+        description: msg('Invoices, payments, expenses and the accounts.'),
         icon: Wallet,
         tone: 'amber',
         visible: (viewer) =>
@@ -474,111 +609,147 @@ export const guideSections: GuideSection[] = [
             ]),
         topics: [
             {
-                title: 'Set up fees',
+                title: msg('Set up fees'),
                 steps: [
-                    'Open Fee structure and add fee items for the current year: tuition, transport, lab fee …',
-                    'Each item applies to every class or to one class, with a frequency.',
-                    'For a discount, open the student’s page and set a concession percentage.',
+                    msg(
+                        'Open Fee structure and add fee items for the current year: tuition, transport, lab fee …',
+                    ),
+                    msg(
+                        'Each item applies to every class or to one class, with a frequency.',
+                    ),
+                    msg(
+                        'For a discount, open the student’s page and set a concession percentage.',
+                    ),
                 ],
-                link: { label: 'Fee structure', href: feeItems() },
+                link: { label: msg('Fee structure'), href: feeItems() },
             },
             {
-                title: 'Bill a class',
+                title: msg('Bill a class'),
                 steps: [
-                    'Open Invoices and choose Generate invoices.',
-                    'Give it a title and dates, then pick the fee items and classes.',
-                    'Every enrolled student gets an invoice, with their discount applied.',
+                    msg('Open Invoices and choose Generate invoices.'),
+                    msg(
+                        'Give it a title and dates, then pick the fee items and classes.',
+                    ),
+                    msg(
+                        'Every enrolled student gets an invoice, with their discount applied.',
+                    ),
                 ],
-                link: { label: 'Invoices', href: invoices() },
+                link: { label: msg('Invoices'), href: invoices() },
             },
             {
-                title: 'Record a payment',
+                title: msg('Record a payment'),
                 steps: [
-                    'Open the invoice and choose Record payment.',
-                    'Enter the amount, method and date. Part payments are fine.',
-                    'Print or share the receipt from the payment.',
-                    'A mistaken payment can be reversed from Payments, with a reason.',
+                    msg('Open the invoice and choose Record payment.'),
+                    msg(
+                        'Enter the amount, method and date. Part payments are fine.',
+                    ),
+                    msg('Print or share the receipt from the payment.'),
+                    msg(
+                        'A mistaken payment can be reversed from Payments, with a reason.',
+                    ),
                 ],
-                link: { label: 'Payments', href: payments() },
+                link: { label: msg('Payments'), href: payments() },
             },
             {
-                title: 'Expenses and accounts',
+                title: msg('Expenses and accounts'),
                 steps: [
-                    'Record spending under Expenses. Approvers review it.',
-                    'Invoices, payments, expenses and payroll post themselves to the accounts automatically.',
-                    'Accounting shows the balances and every journal entry.',
+                    msg('Record spending under Expenses. Approvers review it.'),
+                    msg(
+                        'Invoices, payments, expenses and payroll post themselves to the accounts automatically.',
+                    ),
+                    msg(
+                        'Accounting shows the balances and every journal entry.',
+                    ),
                 ],
-                link: { label: 'Accounting', href: accounting() },
+                link: { label: msg('Accounting'), href: accounting() },
             },
         ],
     },
     {
         id: 'hr',
-        title: 'Staff, leave and payroll',
-        description: 'Employee records, leave and monthly pay.',
+        title: msg('Staff, leave and payroll'),
+        description: msg('Employee records, leave and monthly pay.'),
         icon: UserCog,
         tone: 'pink',
         visible: staffOnly,
         topics: [
             {
-                title: 'Apply for leave',
+                title: msg('Apply for leave'),
                 steps: [
-                    'Open My leave and fill in the request form: leave type, dates and a reason.',
-                    'Choose Submit request.',
-                    'You are notified when it is approved or rejected.',
+                    msg(
+                        'Open My leave and fill in the request form: leave type, dates and a reason.',
+                    ),
+                    msg('Choose Submit request.'),
+                    msg('You are notified when it is approved or rejected.'),
                 ],
-                link: { label: 'My leave', href: myLeave() },
+                link: { label: msg('My leave'), href: myLeave() },
             },
             {
-                title: 'See your payslips',
+                title: msg('See your payslips'),
                 steps: [
-                    'Open My payslips to see each month’s pay once payroll is finalised.',
+                    msg(
+                        'Open My payslips to see each month’s pay once payroll is finalised.',
+                    ),
                 ],
-                link: { label: 'My payslips', href: myPayslips() },
+                link: { label: msg('My payslips'), href: myPayslips() },
             },
             {
-                title: 'Run payroll (HR)',
+                title: msg('Run payroll (HR)'),
                 steps: [
-                    'Set each employee’s salary and allowances under Payroll → Salaries.',
-                    'Create a run for the month and review the payslips.',
-                    'Finalise the run. Payslips become visible to staff and the cost is posted to the accounts.',
+                    msg(
+                        'Set each employee’s salary and allowances under Payroll → Salaries.',
+                    ),
+                    msg('Create a run for the month and review the payslips.'),
+                    msg(
+                        'Finalise the run. Payslips become visible to staff and the cost is posted to the accounts.',
+                    ),
                 ],
-                link: { label: 'Payroll', href: payroll() },
+                link: { label: msg('Payroll'), href: payroll() },
             },
         ],
     },
     {
         id: 'library',
-        title: 'Library',
-        description: 'The catalogue, lending and fines.',
+        title: msg('Library'),
+        description: msg('The catalogue, lending and fines.'),
         icon: BookOpen,
         tone: 'violet',
         visible: (viewer) => viewer.canAny(['library.view']),
         topics: [
             {
-                title: 'Add books',
+                title: msg('Add books'),
                 steps: [
-                    'Open Catalogue and add each title with its number of copies.',
-                    'Increase the copies when more arrive. You cannot go below the number on loan.',
+                    msg(
+                        'Open Catalogue and add each title with its number of copies.',
+                    ),
+                    msg(
+                        'Increase the copies when more arrive. You cannot go below the number on loan.',
+                    ),
                 ],
-                link: { label: 'Catalogue', href: libraryBooks() },
+                link: { label: msg('Catalogue'), href: libraryBooks() },
             },
             {
-                title: 'Lend and return',
+                title: msg('Lend and return'),
                 steps: [
-                    'Open Loans and choose Issue book. Type the student’s admission number or the staff number.',
-                    'The due date follows the loan period in settings. Borrowers over their limit, or with overdue books, are refused.',
-                    'Choose Return when the book comes back.',
+                    msg(
+                        'Open Loans and choose Issue book. Type the student’s admission number or the staff number.',
+                    ),
+                    msg(
+                        'The due date follows the loan period in settings. Borrowers over their limit, or with overdue books, are refused.',
+                    ),
+                    msg('Choose Return when the book comes back.'),
                 ],
-                tip: 'Late returns get a fine. A student’s fine is added to a fee invoice automatically when “Bill student fines” is on in Library settings.',
-                link: { label: 'Loans', href: libraryLoans() },
+                tip: msg(
+                    'Late returns get a fine. A student’s fine is added to a fee invoice automatically when “Bill student fines” is on in Library settings.',
+                ),
+                link: { label: msg('Loans'), href: libraryLoans() },
             },
         ],
     },
     {
         id: 'operations',
-        title: 'Transport, inventory, documents and certificates',
-        description: 'Running the school’s operations and records.',
+        title: msg('Transport, inventory, documents and certificates'),
+        description: msg('Running the school’s operations and records.'),
         icon: Truck,
         tone: 'sky',
         visible: (viewer) =>
@@ -590,44 +761,60 @@ export const guideSections: GuideSection[] = [
             ]),
         topics: [
             {
-                title: 'Transport',
+                title: msg('Transport'),
                 steps: [
-                    'Create routes with their vehicle, driver and capacity, and add the stops in order.',
-                    'Assign students to a route and stop. Seats are limited by capacity.',
+                    msg(
+                        'Create routes with their vehicle, driver and capacity, and add the stops in order.',
+                    ),
+                    msg(
+                        'Assign students to a route and stop. Seats are limited by capacity.',
+                    ),
                 ],
-                link: { label: 'Transport', href: transport() },
+                link: { label: msg('Transport'), href: transport() },
             },
             {
-                title: 'Inventory',
+                title: msg('Inventory'),
                 steps: [
-                    'Add items with their unit and reorder level.',
-                    'Record stock in, stock out and adjustments. Items below their reorder level are highlighted.',
+                    msg('Add items with their unit and reorder level.'),
+                    msg(
+                        'Record stock in, stock out and adjustments. Items below their reorder level are highlighted.',
+                    ),
                 ],
-                link: { label: 'Inventory', href: inventory() },
+                link: { label: msg('Inventory'), href: inventory() },
             },
             {
-                title: 'Documents',
+                title: msg('Documents'),
                 steps: [
-                    'Upload PDFs, Office files or images (up to 10 MB), with a category and optionally for one class.',
-                    'Files are stored privately and only downloadable by people allowed to see them.',
+                    msg(
+                        'Upload PDFs, Office files or images (up to 10 MB), with a category and optionally for one class.',
+                    ),
+                    msg(
+                        'Files are stored privately and only downloadable by people allowed to see them.',
+                    ),
                 ],
-                link: { label: 'Documents', href: documents() },
+                link: { label: msg('Documents'), href: documents() },
             },
             {
-                title: 'Certificates',
+                title: msg('Certificates'),
                 steps: [
-                    'Draft a certificate for a student, then Issue it. It gets a serial number.',
-                    'Print it. Every certificate carries a verification code and link anyone can use to check it is genuine.',
-                    'Revoke a certificate issued by mistake. Its verification page then shows it as revoked.',
+                    msg(
+                        'Draft a certificate for a student, then Issue it. It gets a serial number.',
+                    ),
+                    msg(
+                        'Print it. Every certificate carries a verification code and link anyone can use to check it is genuine.',
+                    ),
+                    msg(
+                        'Revoke a certificate issued by mistake. Its verification page then shows it as revoked.',
+                    ),
                 ],
-                link: { label: 'Certificates', href: certificates() },
+                link: { label: msg('Certificates'), href: certificates() },
             },
         ],
     },
     {
         id: 'communication',
-        title: 'Announcements, calendar and messages',
-        description: 'Keeping everyone informed.',
+        title: msg('Announcements, calendar and messages'),
+        description: msg('Keeping everyone informed.'),
         icon: Megaphone,
         tone: 'pink',
         visible: (viewer) =>
@@ -638,116 +825,150 @@ export const guideSections: GuideSection[] = [
             ]),
         topics: [
             {
-                title: 'Publish an announcement',
+                title: msg('Publish an announcement'),
                 steps: [
-                    'Open Announcements and choose New announcement.',
-                    'Choose who it is for: everyone, staff, students or parents, optionally one class.',
-                    'Publish it now, or save a draft. Publishing notifies everyone in the audience.',
-                    'Pin important announcements to keep them at the top.',
+                    msg('Open Announcements and choose New announcement.'),
+                    msg(
+                        'Choose who it is for: everyone, staff, students or parents, optionally one class.',
+                    ),
+                    msg(
+                        'Publish it now, or save a draft. Publishing notifies everyone in the audience.',
+                    ),
+                    msg('Pin important announcements to keep them at the top.'),
                 ],
-                link: { label: 'Announcements', href: announcements() },
+                link: { label: msg('Announcements'), href: announcements() },
             },
             {
-                title: 'Add an event to the calendar',
+                title: msg('Add an event to the calendar'),
                 steps: [
-                    'Open Calendar and add the event with its dates, place and audience.',
-                    'People only see events meant for them.',
+                    msg(
+                        'Open Calendar and add the event with its dates, place and audience.',
+                    ),
+                    msg('People only see events meant for them.'),
                 ],
-                link: { label: 'Calendar', href: events() },
+                link: { label: msg('Calendar'), href: events() },
             },
             {
-                title: 'Send a message',
+                title: msg('Send a message'),
                 steps: [
-                    'Open Messages and start a conversation, or reply to one.',
-                    'The other person is notified. Messages are stored encrypted.',
+                    msg(
+                        'Open Messages and start a conversation, or reply to one.',
+                    ),
+                    msg(
+                        'The other person is notified. Messages are stored encrypted.',
+                    ),
                 ],
-                link: { label: 'Messages', href: messages() },
+                link: { label: msg('Messages'), href: messages() },
             },
         ],
     },
     {
         id: 'portal',
-        title: 'For students and parents',
-        description: 'Everything in your portal.',
+        title: msg('For students and parents'),
+        description: msg('Everything in your portal.'),
         icon: GraduationCap,
         tone: 'emerald',
         visible: (viewer) => viewer.isPortalUser,
         topics: [
             {
-                title: 'Learn online',
+                title: msg('Learn online'),
                 steps: [
-                    'Open My learning to see your courses, live classes, quizzes and homework.',
-                    'Open a lesson to read the notes, watch videos, listen to audio and open files. Choose Mark complete when you are done.',
-                    'Bookmark lessons to find them again; Continue takes you back to where you stopped.',
-                    'Join live classes from My learning when the Join button turns on, a few minutes before the start.',
+                    msg(
+                        'Open My learning to see your courses, live classes, quizzes and homework.',
+                    ),
+                    msg(
+                        'Open a lesson to read the notes, watch videos, listen to audio and open files. Choose Mark complete when you are done.',
+                    ),
+                    msg(
+                        'Bookmark lessons to find them again; Continue takes you back to where you stopped.',
+                    ),
+                    msg(
+                        'Join live classes from My learning when the Join button turns on, a few minutes before the start.',
+                    ),
                 ],
-                tip: 'Parents see the same page for their child, read-only. Use the child picker when you have more than one.',
-                link: { label: 'My learning', href: learn() },
+                tip: msg(
+                    'Parents see the same page for their child, read-only. Use the child picker when you have more than one.',
+                ),
+                link: { label: msg('My learning'), href: learn() },
             },
             {
-                title: 'My progress',
+                title: msg('My progress'),
                 steps: [
-                    'One page per child: attendance this year, published exam results and open homework.',
-                    'Results appear once the school publishes them.',
+                    msg(
+                        'One page per child: attendance this year, published exam results and open homework.',
+                    ),
+                    msg('Results appear once the school publishes them.'),
                 ],
-                link: { label: 'My progress', href: progress() },
+                link: { label: msg('My progress'), href: progress() },
             },
             {
-                title: 'Timetable and homework',
+                title: msg('Timetable and homework'),
                 steps: [
-                    'Timetable shows the weekly lessons for your class.',
-                    'Assignments lists homework with due dates.',
+                    msg('Timetable shows the weekly lessons for your class.'),
+                    msg('Assignments lists homework with due dates.'),
                 ],
-                link: { label: 'Timetable', href: timetable() },
+                link: { label: msg('Timetable'), href: timetable() },
             },
             {
-                title: 'Fees',
+                title: msg('Fees'),
                 steps: [
-                    'Invoices lists every bill with what has been paid and what is still due.',
-                    'Open an invoice to see its lines and download receipts.',
+                    msg(
+                        'Invoices lists every bill with what has been paid and what is still due.',
+                    ),
+                    msg(
+                        'Open an invoice to see its lines and download receipts.',
+                    ),
                 ],
-                link: { label: 'Invoices', href: invoices() },
+                link: { label: msg('Invoices'), href: invoices() },
             },
             {
-                title: 'School news and messages',
+                title: msg('School news and messages'),
                 steps: [
-                    'Announcements and the Calendar show news and events for you.',
-                    'Use Messages to contact the school.',
+                    msg(
+                        'Announcements and the Calendar show news and events for you.',
+                    ),
+                    msg('Use Messages to contact the school.'),
                 ],
-                link: { label: 'Announcements', href: announcements() },
+                link: { label: msg('Announcements'), href: announcements() },
             },
         ],
     },
     {
         id: 'insights',
-        title: 'Insights and reports',
-        description: 'Trends, forecasts and exports.',
+        title: msg('Insights and reports'),
+        description: msg('Trends, forecasts and exports.'),
         icon: BarChart3,
         tone: 'sky',
         visible: (viewer) => viewer.canAny(['analytics.view', 'reports.view']),
         topics: [
             {
-                title: 'Insights',
+                title: msg('Insights'),
                 steps: [
-                    'Attendance trends, students at risk (low attendance or failing), performance by class and subject, and a fee-collection forecast.',
-                    'If Insights says the analytics service is unavailable, ask your technical administrator to start it. Everything else keeps working.',
+                    msg(
+                        'Attendance trends, students at risk (low attendance or failing), performance by class and subject, and a fee-collection forecast.',
+                    ),
+                    msg(
+                        'If Insights says the analytics service is unavailable, ask your technical administrator to start it. Everything else keeps working.',
+                    ),
                 ],
-                link: { label: 'Insights', href: insights() },
+                link: { label: msg('Insights'), href: insights() },
             },
             {
-                title: 'Reports and exports',
+                title: msg('Reports and exports'),
                 steps: [
-                    'Pick a report, set its filters and download it as CSV for Excel or Google Sheets.',
-                    'Every export is recorded in the audit log.',
+                    msg(
+                        'Pick a report, set its filters and download it as CSV for Excel or Google Sheets.',
+                    ),
+                    msg('Every export is recorded in the audit log.'),
                 ],
-                link: { label: 'Reports & exports', href: reports() },
+                link: { label: msg('Reports & exports'), href: reports() },
             },
         ],
     },
     {
         id: 'administration',
-        title: 'Administration',
-        description: 'Users, roles, settings, logs and integrations.',
+        title: msg('Administration'),
+        description: msg('Users, roles, settings, logs and integrations.'),
         icon: Building2,
         tone: 'violet',
         visible: (viewer) =>
@@ -760,148 +981,216 @@ export const guideSections: GuideSection[] = [
             ]),
         topics: [
             {
-                title: 'Create user accounts',
+                title: msg('Create user accounts'),
                 steps: [
-                    'Open Users and choose New user. Give them one or more roles.',
-                    'Deactivate an account to block it immediately. The person is signed out on their next click.',
-                    'Students and parents get accounts through Invite to portal instead.',
+                    msg(
+                        'Open Users and choose New user. Give them one or more roles.',
+                    ),
+                    msg(
+                        'Deactivate an account to block it immediately. The person is signed out on their next click.',
+                    ),
+                    msg(
+                        'Students and parents get accounts through Invite to portal instead.',
+                    ),
                 ],
-                link: { label: 'Users', href: users() },
+                link: { label: msg('Users'), href: users() },
             },
             {
-                title: 'Roles and permissions',
+                title: msg('Roles and permissions'),
                 steps: [
-                    'Each permission is an area and an action, for example Students → view or Invoices → approve.',
-                    'Built-in roles cover the usual jobs: School Admin, Principal, Teacher, Accountant, HR, Librarian, Receptionist, Student and Parent.',
-                    'Create your own role, optionally starting from a built-in one. You can only grant permissions you have yourself.',
+                    msg(
+                        'Each permission is an area and an action, for example Students → view or Invoices → approve.',
+                    ),
+                    msg(
+                        'Built-in roles cover the usual jobs: School Admin, Principal, Teacher, Accountant, HR, Librarian, Receptionist, Student and Parent.',
+                    ),
+                    msg(
+                        'Create your own role, optionally starting from a built-in one. You can only grant permissions you have yourself.',
+                    ),
                 ],
-                link: { label: 'Roles & permissions', href: roles() },
+                link: { label: msg('Roles & permissions'), href: roles() },
             },
             {
-                title: 'School settings',
+                title: msg('School settings'),
                 steps: [
-                    'Branding, localization, academic rules, library rules, notifications and security are each a group under Settings.',
-                    'Security lets you require two-factor login for everyone and sign people out after a period of inactivity.',
+                    msg(
+                        'Branding, localization, academic rules, library rules, notifications and security are each a group under Settings.',
+                    ),
+                    msg(
+                        'Security lets you require two-factor login for everyone and sign people out after a period of inactivity.',
+                    ),
                 ],
-                link: { label: 'Settings', href: settings() },
+                link: { label: msg('Settings'), href: settings() },
             },
             {
-                title: 'Audit log and activity log',
+                title: msg('Audit log and activity log'),
                 steps: [
-                    'Audit log: what changed, with old and new values, plus sign-ins and failed sign-ins.',
-                    'Activity log: every page visit and action for a day, with who did it and the result. Typed values are never recorded.',
+                    msg(
+                        'Audit log: what changed, with old and new values, plus sign-ins and failed sign-ins.',
+                    ),
+                    msg(
+                        'Activity log: every page visit and action for a day, with who did it and the result. Typed values are never recorded.',
+                    ),
                 ],
-                link: { label: 'Audit log', href: auditLogs() },
+                link: { label: msg('Audit log'), href: auditLogs() },
             },
             {
-                title: 'Connect other systems',
+                title: msg('Connect other systems'),
                 steps: [
-                    'Webhooks send events (student created, payment recorded, announcement published, certificate issued) to another system’s https address.',
-                    'Copy the signing secret when it is shown; it is shown only once. Use Send test and watch the delivery log.',
+                    msg(
+                        'Webhooks send events (student created, payment recorded, announcement published, certificate issued) to another system’s https address.',
+                    ),
+                    msg(
+                        'Copy the signing secret when it is shown; it is shown only once. Use Send test and watch the delivery log.',
+                    ),
                 ],
-                link: { label: 'Webhooks', href: webhooks() },
+                link: { label: msg('Webhooks'), href: webhooks() },
             },
             {
-                title: 'Look up a request',
+                title: msg('Look up a request'),
                 steps: [
-                    'Open the activity log, pick the day and filter by result to find denied or failed requests.',
+                    msg(
+                        'Open the activity log, pick the day and filter by result to find denied or failed requests.',
+                    ),
                 ],
-                link: { label: 'Activity log', href: activityLogs() },
+                link: { label: msg('Activity log'), href: activityLogs() },
             },
         ],
     },
     {
         id: 'account',
-        title: 'Your account and security',
-        description: 'Profile, password, two-factor login and API tokens.',
+        title: msg('Your account and security'),
+        description: msg('Profile, password, two-factor login and API tokens.'),
         icon: ShieldCheck,
         tone: 'amber',
         visible: everyone,
         topics: [
             {
-                title: 'Profile and password',
+                title: msg('Profile and password'),
                 steps: [
-                    'Open your name at the bottom of the menu, then Settings.',
-                    'Profile changes your name and email. Security changes your password.',
-                    'Changing your password signs you out on every other device and cancels your API tokens.',
+                    msg(
+                        'Open your name at the bottom of the menu, then Settings.',
+                    ),
+                    msg(
+                        'Profile changes your name and email. Security changes your password.',
+                    ),
+                    msg(
+                        'Changing your password signs you out on every other device and cancels your API tokens.',
+                    ),
                 ],
-                link: { label: 'Profile', href: profile() },
+                link: { label: msg('Profile'), href: profile() },
             },
             {
-                title: 'Turn on two-factor login',
+                title: msg('Turn on two-factor login'),
                 steps: [
-                    'Open Settings → Security and choose Enable two-factor authentication.',
-                    'Scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password …) and enter the code.',
-                    'Save the recovery codes somewhere safe. Each one works once if you lose your phone.',
-                    'You can also add a passkey to sign in with your fingerprint, face or device PIN.',
+                    msg(
+                        'Open Settings → Security and choose Enable two-factor authentication.',
+                    ),
+                    msg(
+                        'Scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password …) and enter the code.',
+                    ),
+                    msg(
+                        'Save the recovery codes somewhere safe. Each one works once if you lose your phone.',
+                    ),
+                    msg(
+                        'You can also add a passkey to sign in with your fingerprint, face or device PIN.',
+                    ),
                 ],
-                tip: 'Your school may require two-factor login. If so, you are taken to this page until it is set up.',
-                link: { label: 'Security', href: security() },
+                tip: msg(
+                    'Your school may require two-factor login. If so, you are taken to this page until it is set up.',
+                ),
+                link: { label: msg('Security'), href: security() },
             },
             {
-                title: 'Look and preferences',
+                title: msg('Look and preferences'),
                 steps: [
-                    'Appearance switches between light, dark and your device’s setting.',
-                    'Preferences lets you override some school settings for yourself, such as date format.',
+                    msg(
+                        'Appearance switches between light, dark and your device’s setting.',
+                    ),
+                    msg(
+                        'Preferences lets you override some school settings for yourself, such as date format.',
+                    ),
                 ],
-                link: { label: 'Preferences', href: preferences() },
+                link: { label: msg('Preferences'), href: preferences() },
             },
             {
-                title: 'Mobile apps and API tokens',
+                title: msg('Mobile apps and API tokens'),
                 steps: [
-                    'Mobile apps sign in with your email and password (plus your two-factor code).',
-                    'For scripts and other systems, create a token under Settings → API tokens. Pick what it may read and when it expires, and copy it straight away; it is shown once.',
-                    'A token can never do more than your own account. Revoke any token you no longer use.',
+                    msg(
+                        'Mobile apps sign in with your email and password (plus your two-factor code).',
+                    ),
+                    msg(
+                        'For scripts and other systems, create a token under Settings → API tokens. Pick what it may read and when it expires, and copy it straight away; it is shown once.',
+                    ),
+                    msg(
+                        'A token can never do more than your own account. Revoke any token you no longer use.',
+                    ),
                 ],
-                link: { label: 'API tokens', href: apiTokens() },
+                link: { label: msg('API tokens'), href: apiTokens() },
             },
         ],
     },
     {
         id: 'faq',
-        title: 'Questions and problems',
-        description: 'Quick answers to common issues.',
+        title: msg('Questions and problems'),
+        description: msg('Quick answers to common issues.'),
         icon: HelpCircle,
         tone: 'pink',
         visible: everyone,
         topics: [
             {
-                title: 'A menu item or button is missing',
+                title: msg('A menu item or button is missing'),
                 steps: [
-                    'Your role does not include that permission. Ask an administrator to add it to your role.',
+                    msg(
+                        'Your role does not include that permission. Ask an administrator to add it to your role.',
+                    ),
                 ],
             },
             {
-                title: '“This action is unauthorized”',
+                title: msg('“This action is unauthorized”'),
                 steps: [
-                    'Your role does not allow that action. An administrator can change your role’s permissions.',
+                    msg(
+                        'Your role does not allow that action. An administrator can change your role’s permissions.',
+                    ),
                 ],
             },
             {
-                title: 'I didn’t receive the invitation or password email',
+                title: msg('I didn’t receive the invitation or password email'),
                 steps: [
-                    'Check your spam folder.',
-                    'Ask the school to check your email address on your record and send the invitation again, or use Forgot password on the sign-in page.',
+                    msg('Check your spam folder.'),
+                    msg(
+                        'Ask the school to check your email address on your record and send the invitation again, or use Forgot password on the sign-in page.',
+                    ),
                 ],
             },
             {
-                title: 'I lost my phone with the authenticator app',
+                title: msg('I lost my phone with the authenticator app'),
                 steps: [
-                    'Sign in with one of your recovery codes instead of the six-digit code.',
-                    'If you have none left, ask an administrator to open your account under Administration → Users and choose Turn off two-factor. Then sign in with your password and set it up again.',
+                    msg(
+                        'Sign in with one of your recovery codes instead of the six-digit code.',
+                    ),
+                    msg(
+                        'If you have none left, ask an administrator to open your account under Administration → Users and choose Turn off two-factor. Then sign in with your password and set it up again.',
+                    ),
                 ],
             },
             {
-                title: 'Attendance or invoices say there is no current year',
+                title: msg(
+                    'Attendance or invoices say there is no current year',
+                ),
                 steps: [
-                    'An administrator must create the academic year and mark it current under Academic years.',
+                    msg(
+                        'An administrator must create the academic year and mark it current under Academic years.',
+                    ),
                 ],
-                link: { label: 'Academic years', href: academicYears() },
+                link: { label: msg('Academic years'), href: academicYears() },
             },
             {
-                title: 'I was signed out',
+                title: msg('I was signed out'),
                 steps: [
-                    'For safety, you are signed out after a period of inactivity, or straight away if your account is deactivated.',
+                    msg(
+                        'For safety, you are signed out after a period of inactivity, or straight away if your account is deactivated.',
+                    ),
                 ],
             },
         ],

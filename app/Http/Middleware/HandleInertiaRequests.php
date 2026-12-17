@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Role;
 use App\Models\School;
 use App\Models\User;
 use App\Services\Localization\LocaleContext;
@@ -61,7 +62,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
                 'permissions' => fn (): array => $user?->permissionNames() ?? [],
-                'roles' => fn (): array => $user?->rolesInEffect()->pluck('name')->all() ?? [],
+                'roles' => fn (): array => $user?->rolesInEffect()->map(fn (Role $role): string => $role->displayName())->values()->all() ?? [],
                 'isSuperAdmin' => fn (): bool => $user?->isSuperAdmin() ?? false,
                 'isPortalUser' => fn (): bool => $user !== null && app(PortalScope::class)->isPortalUser($user),
                 'unreadNotifications' => fn (): int => $user?->unreadNotifications()->count() ?? 0,

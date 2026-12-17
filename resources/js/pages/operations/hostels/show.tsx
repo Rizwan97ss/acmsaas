@@ -27,6 +27,8 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
     destroy as destroyRoom,
@@ -61,6 +63,8 @@ type Props = {
 };
 
 function AllocateForm({ room }: { room: Room }) {
+    const { t } = useTranslation();
+
     const form = useForm({ admission_no: '', bed_label: '' });
     const errors = form.errors as Partial<Record<string, string>>;
     const problem =
@@ -81,8 +85,10 @@ function AllocateForm({ room }: { room: Room }) {
             className="grid gap-2 border-t p-3 sm:grid-cols-[1fr_5rem_auto]"
         >
             <Input
-                aria-label={`Admission number for room ${room.name}`}
-                placeholder="Admission no."
+                aria-label={t('Admission number for room {room}', {
+                    room: room.name,
+                })}
+                placeholder={t('Admission no.')}
                 value={form.data.admission_no}
                 onChange={(event) =>
                     form.setData('admission_no', event.target.value)
@@ -90,8 +96,8 @@ function AllocateForm({ room }: { room: Room }) {
                 className="h-9"
             />
             <Input
-                aria-label="Bed"
-                placeholder="Bed"
+                aria-label={t('Bed')}
+                placeholder={t('Bed')}
                 value={form.data.bed_label}
                 onChange={(event) =>
                     form.setData('bed_label', event.target.value)
@@ -106,7 +112,7 @@ function AllocateForm({ room }: { room: Room }) {
                     form.processing || form.data.admission_no.trim() === ''
                 }
             >
-                <UserPlus aria-hidden /> Add
+                <UserPlus aria-hidden /> {t('Add')}
             </Button>
             {problem && (
                 <p className="text-xs text-destructive sm:col-span-3">
@@ -124,6 +130,8 @@ export default function HostelShow({
     wardens,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const { date } = useFormat();
     const money = useMoney();
     const [editing, setEditing] = useState(false);
@@ -144,7 +152,28 @@ export default function HostelShow({
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
                 title={hostel.name}
-                description={`${hostel.type_label} hostel · ${hostel.warden ? `Warden: ${hostel.warden}` : 'No warden'} · ${money.format(Math.round(hostel.monthly_fee * 100))} per month`}
+                description={
+                    hostel.warden
+                        ? t(
+                              '{typeLabel} hostel · Warden: {warden} · {amount} per month',
+                              {
+                                  typeLabel: hostel.type_label,
+                                  warden: hostel.warden,
+                                  amount: money.format(
+                                      Math.round(hostel.monthly_fee * 100),
+                                  ),
+                              },
+                          )
+                        : t(
+                              '{typeLabel} hostel · No warden · {amount} per month',
+                              {
+                                  typeLabel: hostel.type_label,
+                                  amount: money.format(
+                                      Math.round(hostel.monthly_fee * 100),
+                                  ),
+                              },
+                          )
+                }
                 actions={
                     <>
                         {can.edit && (
@@ -152,7 +181,7 @@ export default function HostelShow({
                                 variant="outline"
                                 onClick={() => setEditing(true)}
                             >
-                                <Pencil aria-hidden /> Edit
+                                <Pencil aria-hidden /> {t('Edit')}
                             </Button>
                         )}
                         {can.delete && (
@@ -160,11 +189,14 @@ export default function HostelShow({
                                 variant="ghost"
                                 className="text-destructive"
                                 onClick={() =>
-                                    window.confirm(`Delete ${hostel.name}?`) &&
-                                    router.delete(destroy.url(hostel.id))
+                                    window.confirm(
+                                        t('Delete {hostel}?', {
+                                            hostel: hostel.name,
+                                        }),
+                                    ) && router.delete(destroy.url(hostel.id))
                                 }
                             >
-                                <Trash2 aria-hidden /> Delete
+                                <Trash2 aria-hidden /> {t('Delete')}
                             </Button>
                         )}
                     </>
@@ -173,17 +205,24 @@ export default function HostelShow({
 
             <div className="grid gap-4 md:grid-cols-[1fr_auto]">
                 <div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-4 text-sm shadow-sm">
-                    <TonePill tone="info">{rooms.length} rooms</TonePill>
+                    <TonePill tone="info">
+                        {t('{count, plural, one {# room} other {# rooms}}', {
+                            count: rooms.length,
+                        })}
+                    </TonePill>
                     <TonePill
                         tone={
                             occupied >= beds && beds > 0 ? 'warning' : 'success'
                         }
                     >
-                        {occupied} / {beds} beds occupied
+                        {t('{occupied} / {beds} beds occupied', {
+                            occupied,
+                            beds,
+                        })}
                     </TonePill>
                     {!hostel.is_active && (
                         <TonePill tone="neutral">
-                            Closed to new residents
+                            {t('Closed to new residents')}
                         </TonePill>
                     )}
                     {hostel.address && (
@@ -204,7 +243,7 @@ export default function HostelShow({
                     >
                         <FormField
                             id="bill-month"
-                            label="Bill hostel fees for"
+                            label={t('Bill hostel fees for')}
                             error={billForm.errors.month}
                         >
                             <Input
@@ -221,7 +260,7 @@ export default function HostelShow({
                             />
                         </FormField>
                         <Button type="submit" disabled={billForm.processing}>
-                            <Receipt aria-hidden /> Bill residents
+                            <Receipt aria-hidden /> {t('Bill residents')}
                         </Button>
                     </form>
                 )}
@@ -239,11 +278,23 @@ export default function HostelShow({
                             <header className="flex items-center justify-between gap-2 border-b bg-muted/40 px-4 py-3">
                                 <div>
                                     <h2 className="font-semibold">
-                                        Room {room.name}
+                                        {t('Room {room}', { room: room.name })}
                                     </h2>
                                     <p className="text-xs text-muted-foreground">
-                                        {room.floor ? `${room.floor} · ` : ''}
-                                        {room.capacity} beds
+                                        {room.floor
+                                            ? t(
+                                                  '{floor} · {capacity, plural, one {# bed} other {# beds}}',
+                                                  {
+                                                      floor: room.floor,
+                                                      capacity: room.capacity,
+                                                  },
+                                              )
+                                            : t(
+                                                  '{capacity, plural, one {# bed} other {# beds}}',
+                                                  {
+                                                      capacity: room.capacity,
+                                                  },
+                                              )}
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -252,7 +303,9 @@ export default function HostelShow({
                                             free === 0 ? 'warning' : 'success'
                                         }
                                     >
-                                        {free === 0 ? 'Full' : `${free} free`}
+                                        {free === 0
+                                            ? t('Full')
+                                            : t('{free} free', { free })}
                                     </TonePill>
                                     {can.edit &&
                                         room.residents.length === 0 && (
@@ -260,7 +313,10 @@ export default function HostelShow({
                                                 size="icon"
                                                 variant="ghost"
                                                 className="size-8 text-destructive"
-                                                aria-label={`Delete room ${room.name}`}
+                                                aria-label={t(
+                                                    'Delete room {room}',
+                                                    { room: room.name },
+                                                )}
                                                 onClick={() =>
                                                     router.delete(
                                                         destroyRoom.url(
@@ -296,7 +352,7 @@ export default function HostelShow({
                             <ul className="flex-1 divide-y px-4 py-2">
                                 {room.residents.length === 0 && (
                                     <li className="py-2 text-sm text-muted-foreground">
-                                        Empty
+                                        {t('Empty')}
                                     </li>
                                 )}
                                 {room.residents.map((resident) => (
@@ -309,11 +365,29 @@ export default function HostelShow({
                                                 {resident.student}
                                             </p>
                                             <p className="text-xs text-muted-foreground">
-                                                {resident.admission_no}
-                                                {resident.bed_label &&
-                                                    ` · bed ${resident.bed_label}`}{' '}
-                                                · since{' '}
-                                                {date(resident.starts_on)}
+                                                {resident.bed_label
+                                                    ? t(
+                                                          '{admissionNo} · bed {bedLabel} · since {date}',
+                                                          {
+                                                              admissionNo:
+                                                                  resident.admission_no,
+                                                              bedLabel:
+                                                                  resident.bed_label,
+                                                              date: date(
+                                                                  resident.starts_on,
+                                                              ),
+                                                          },
+                                                      )
+                                                    : t(
+                                                          '{admissionNo} · since {date}',
+                                                          {
+                                                              admissionNo:
+                                                                  resident.admission_no,
+                                                              date: date(
+                                                                  resident.starts_on,
+                                                              ),
+                                                          },
+                                                      )}
                                             </p>
                                         </div>
                                         {can.edit && (
@@ -322,7 +396,13 @@ export default function HostelShow({
                                                     size="icon"
                                                     variant="ghost"
                                                     className="size-8"
-                                                    aria-label={`Move ${resident.student}`}
+                                                    aria-label={t(
+                                                        'Move {student}',
+                                                        {
+                                                            student:
+                                                                resident.student,
+                                                        },
+                                                    )}
                                                     onClick={() =>
                                                         setMoving(resident)
                                                     }
@@ -335,10 +415,22 @@ export default function HostelShow({
                                                     size="icon"
                                                     variant="ghost"
                                                     className="size-8"
-                                                    aria-label={`Vacate ${resident.student}`}
+                                                    aria-label={t(
+                                                        'Vacate {student}',
+                                                        {
+                                                            student:
+                                                                resident.student,
+                                                        },
+                                                    )}
                                                     onClick={() =>
                                                         window.confirm(
-                                                            `${resident.student} leaves the hostel today?`,
+                                                            t(
+                                                                '{student} leaves the hostel today?',
+                                                                {
+                                                                    student:
+                                                                        resident.student,
+                                                                },
+                                                            ),
                                                         ) &&
                                                         router.delete(
                                                             vacate.url(
@@ -378,7 +470,7 @@ export default function HostelShow({
                 >
                     <FormField
                         id="room-name"
-                        label="Room"
+                        label={t('Room')}
                         error={roomForm.errors.name}
                     >
                         <Input
@@ -387,12 +479,12 @@ export default function HostelShow({
                             onChange={(event) =>
                                 roomForm.setData('name', event.target.value)
                             }
-                            placeholder="e.g. 101"
+                            placeholder={t('e.g. 101')}
                         />
                     </FormField>
                     <FormField
                         id="room-floor"
-                        label="Floor"
+                        label={t('Floor')}
                         error={roomForm.errors.floor}
                     >
                         <Input
@@ -401,12 +493,12 @@ export default function HostelShow({
                             onChange={(event) =>
                                 roomForm.setData('floor', event.target.value)
                             }
-                            placeholder="Ground"
+                            placeholder={t('Ground|floor')}
                         />
                     </FormField>
                     <FormField
                         id="room-capacity"
-                        label="Beds"
+                        label={t('Beds')}
                         error={roomForm.errors.capacity}
                     >
                         <Input
@@ -430,17 +522,20 @@ export default function HostelShow({
                             roomForm.data.name.trim() === ''
                         }
                     >
-                        <Plus aria-hidden /> Add room
+                        <Plus aria-hidden /> {t('Add room')}
                     </Button>
                 </form>
             )}
 
             <Dialog open={editing} onOpenChange={setEditing}>
                 <DialogContent className="sm:max-w-2xl">
-                    <DialogTitle>Edit {hostel.name}</DialogTitle>
+                    <DialogTitle>
+                        {t('Edit {hostel}', { hostel: hostel.name })}
+                    </DialogTitle>
                     <DialogDescription>
-                        Changes apply straight away. The fee is used for the
-                        next billing run.
+                        {t(
+                            'Changes apply straight away. The fee is used for the next billing run.',
+                        )}
                     </DialogDescription>
                     <HostelForm
                         hostel={hostel}
@@ -456,10 +551,15 @@ export default function HostelShow({
                 onOpenChange={(open) => !open && setMoving(null)}
             >
                 <DialogContent>
-                    <DialogTitle>Move {moving?.student}</DialogTitle>
+                    <DialogTitle>
+                        {t('Move {student}', {
+                            student: moving?.student ?? '',
+                        })}
+                    </DialogTitle>
                     <DialogDescription>
-                        Their current stay ends today and a new one starts in
-                        the chosen room.
+                        {t(
+                            'Their current stay ends today and a new one starts in the chosen room.',
+                        )}
                     </DialogDescription>
                     <form
                         onSubmit={(event) => {
@@ -476,7 +576,7 @@ export default function HostelShow({
                     >
                         <FormField
                             id="move-room"
-                            label="New room"
+                            label={t('New room')}
                             error={moveForm.errors.hostel_room_id}
                         >
                             <NativeSelect
@@ -491,7 +591,7 @@ export default function HostelShow({
                                     )
                                 }
                             >
-                                <option value="">Choose…</option>
+                                <option value="">{t('Choose…')}</option>
                                 {rooms
                                     .filter(
                                         (room) =>
@@ -500,17 +600,19 @@ export default function HostelShow({
                                     )
                                     .map((room) => (
                                         <option key={room.id} value={room.id}>
-                                            Room {room.name} (
-                                            {room.capacity -
-                                                room.residents.length}{' '}
-                                            free)
+                                            {t('Room {room} ({free} free)', {
+                                                room: room.name,
+                                                free:
+                                                    room.capacity -
+                                                    room.residents.length,
+                                            })}
                                         </option>
                                     ))}
                             </NativeSelect>
                         </FormField>
                         <FormField
                             id="move-bed"
-                            label="Bed (optional)"
+                            label={t('Bed (optional)')}
                             error={moveForm.errors.bed_label}
                         >
                             <Input
@@ -531,7 +633,7 @@ export default function HostelShow({
                                 moveForm.data.hostel_room_id === ''
                             }
                         >
-                            Move
+                            {t('Move')}
                         </Button>
                     </form>
                 </DialogContent>
@@ -541,5 +643,5 @@ export default function HostelShow({
 }
 
 HostelShow.layout = {
-    breadcrumbs: [{ title: 'Hostels', href: index() }],
+    breadcrumbs: [{ title: msg('Hostels'), href: index() }],
 };

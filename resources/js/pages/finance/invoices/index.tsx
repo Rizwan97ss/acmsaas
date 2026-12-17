@@ -13,6 +13,8 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
 import { useMoney } from '@/hooks/use-money';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { create, index, show } from '@/routes/finance/invoices';
 import type {
     EnumOption,
@@ -43,6 +45,8 @@ export default function InvoicesIndex({
     sections,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const money = useMoney();
     const format = useFormat();
     const { values, update } = useTableFilters(index.url(), {
@@ -59,7 +63,7 @@ export default function InvoicesIndex({
     const columns: Column<InvoiceSummary>[] = [
         {
             key: 'number',
-            header: 'Invoice',
+            header: t('Invoice'),
             cell: (invoice) => (
                 <Link
                     href={show(invoice.id)}
@@ -74,7 +78,7 @@ export default function InvoicesIndex({
         },
         {
             key: 'student',
-            header: 'Student',
+            header: t('Student'),
             cell: (invoice) => (
                 <div>
                     <p>{invoice.student.name}</p>
@@ -86,27 +90,27 @@ export default function InvoicesIndex({
         },
         {
             key: 'due',
-            header: 'Due',
+            header: t('Due'),
             className: 'whitespace-nowrap',
             cell: (invoice) => format.date(`${invoice.due_on}T12:00:00Z`),
         },
         {
             key: 'total',
-            header: 'Total',
+            header: t('Total'),
             className: 'text-right tabular-nums',
             headerClassName: 'text-right',
             cell: (invoice) => money.format(invoice.total, invoice.currency),
         },
         {
             key: 'balance',
-            header: 'Balance',
+            header: t('Balance'),
             className: 'text-right font-semibold tabular-nums',
             headerClassName: 'text-right',
             cell: (invoice) => money.format(invoice.balance, invoice.currency),
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (invoice) => (
                 <InvoiceStatus
                     status={invoice.status}
@@ -120,8 +124,8 @@ export default function InvoicesIndex({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Invoices"
-                description="Student fee invoices and what is still owed."
+                title={t('Invoices')}
+                description={t('Student fee invoices and what is still owed.')}
                 actions={
                     can.create && (
                         <Button
@@ -129,30 +133,36 @@ export default function InvoicesIndex({
                             className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white"
                         >
                             <Link href={create()}>
-                                <Sparkles aria-hidden /> Generate invoices
+                                <Sparkles aria-hidden />{' '}
+                                {t('Generate invoices')}
                             </Link>
                         </Button>
                     )
                 }
             />
-            <section aria-label="Totals" className="grid gap-4 sm:grid-cols-3">
+            <section
+                aria-label={t('Totals')}
+                className="grid gap-4 sm:grid-cols-3"
+            >
                 <StatCard
-                    label="Billed"
+                    label={t('Billed')}
                     value={money.format(summary.billed)}
                     tone="violet"
                 />
                 <StatCard
-                    label="Collected"
+                    label={t('Collected')}
                     value={money.format(summary.collected)}
                     hint={
                         collectionRate !== null
-                            ? `${collectionRate}% collected`
+                            ? t('{collectionRate}% collected', {
+                                  collectionRate,
+                              })
                             : null
                     }
                     tone="emerald"
                 />
                 <StatCard
-                    label="Outstanding"
+                    label={t('Outstanding')}
                     value={money.format(summary.billed - summary.collected)}
                     tone="orange"
                 />
@@ -163,15 +173,15 @@ export default function InvoicesIndex({
                     onChange={(search) =>
                         update({ search }, { debounce: true })
                     }
-                    placeholder="Invoice no., title or student"
+                    placeholder={t('Invoice no., title or student')}
                 />
                 <NativeSelect
-                    aria-label="Status"
+                    aria-label={t('Status')}
                     value={values.status}
                     onChange={(e) => update({ status: e.target.value })}
                     className="md:w-40"
                 >
-                    <option value="">Any status</option>
+                    <option value="">{t('Any status')}</option>
                     {statuses.map((status) => (
                         <option key={status.value} value={status.value}>
                             {status.label}
@@ -180,12 +190,12 @@ export default function InvoicesIndex({
                 </NativeSelect>
                 {sections.length > 0 && (
                     <NativeSelect
-                        aria-label="Section"
+                        aria-label={t('Section')}
                         value={values.section_id}
                         onChange={(e) => update({ section_id: e.target.value })}
                         className="md:w-52"
                     >
-                        <option value="">All sections</option>
+                        <option value="">{t('All sections')}</option>
                         {sections.map((section) => (
                             <option key={section.id} value={section.id}>
                                 {section.name}
@@ -200,15 +210,15 @@ export default function InvoicesIndex({
                             update({ overdue: checked === true ? 1 : '' })
                         }
                     />
-                    Overdue only
+                    {t('Overdue only')}
                 </label>
             </div>
             <DataTable
-                caption="Invoices"
+                caption={t('Invoices')}
                 rows={invoices.data}
                 columns={columns}
                 rowKey={(invoice) => invoice.id}
-                empty="No invoices found."
+                empty={t('No invoices found.')}
             />
             <Pagination meta={invoices.meta} />
         </div>
@@ -216,5 +226,5 @@ export default function InvoicesIndex({
 }
 
 InvoicesIndex.layout = {
-    breadcrumbs: [{ title: 'Invoices', href: index() }],
+    breadcrumbs: [{ title: msg('Invoices'), href: index() }],
 };

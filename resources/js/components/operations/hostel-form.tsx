@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import { store, update } from '@/routes/operations/hostels';
 
 export type HostelValues = {
@@ -32,6 +33,8 @@ export default function HostelForm({
     wardens: { id: number; name: string }[];
     onDone: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         name: hostel?.name ?? '',
         type: hostel?.type ?? 'boys',
@@ -63,7 +66,7 @@ export default function HostelForm({
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
             <FormField
                 id="h-name"
-                label="Name"
+                label={t('Name')}
                 required
                 error={form.errors.name}
             >
@@ -73,12 +76,12 @@ export default function HostelForm({
                     onChange={(event) =>
                         form.setData('name', event.target.value)
                     }
-                    placeholder="e.g. Iqbal House"
+                    placeholder={t('e.g. Iqbal House')}
                 />
             </FormField>
             <FormField
                 id="h-type"
-                label="For"
+                label={t('For|who lives there')}
                 required
                 error={form.errors.type}
             >
@@ -98,7 +101,7 @@ export default function HostelForm({
             </FormField>
             <FormField
                 id="h-warden"
-                label="Warden"
+                label={t('Warden')}
                 error={form.errors.warden_id}
             >
                 <NativeSelect
@@ -113,7 +116,7 @@ export default function HostelForm({
                         )
                     }
                 >
-                    <option value="">Not assigned</option>
+                    <option value="">{t('Not assigned')}</option>
                     {wardens.map((warden) => (
                         <option key={warden.id} value={warden.id}>
                             {warden.name}
@@ -123,7 +126,7 @@ export default function HostelForm({
             </FormField>
             <FormField
                 id="h-fee"
-                label="Monthly fee"
+                label={t('Monthly fee')}
                 required
                 error={form.errors.monthly_fee}
             >
@@ -138,7 +141,11 @@ export default function HostelForm({
                     }
                 />
             </FormField>
-            <FormField id="h-phone" label="Phone" error={form.errors.phone}>
+            <FormField
+                id="h-phone"
+                label={t('Phone')}
+                error={form.errors.phone}
+            >
                 <Input
                     id="h-phone"
                     value={form.data.phone}
@@ -156,12 +163,12 @@ export default function HostelForm({
                     }
                 />
                 <Label htmlFor="h-active" className="font-normal">
-                    Open for new residents
+                    {t('Open for new residents')}
                 </Label>
             </div>
             <FormField
                 id="h-address"
-                label="Address or block"
+                label={t('Address or block')}
                 error={form.errors.address}
                 className="sm:col-span-2"
             >
@@ -177,10 +184,10 @@ export default function HostelForm({
             <div className="flex gap-2 sm:col-span-2">
                 <Button type="submit" disabled={form.processing}>
                     {form.processing && <Spinner />}
-                    {hostel ? 'Save hostel' : 'Add hostel'}
+                    {hostel ? t('Save hostel') : t('Add hostel')}
                 </Button>
                 <Button type="button" variant="ghost" onClick={onDone}>
-                    Cancel
+                    {t('Cancel')}
                 </Button>
             </div>
         </form>

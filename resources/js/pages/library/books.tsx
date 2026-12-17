@@ -21,6 +21,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { destroy, index, store, update } from '@/routes/library/books';
 import { index as loans } from '@/routes/library/loans';
 import { show as importPage } from '@/routes/imports';
@@ -55,6 +57,8 @@ function BookDialog({
     categories: string[];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         title: book?.title ?? '',
         author: book?.author ?? '',
@@ -101,25 +105,29 @@ function BookDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-xl">
-                <DialogTitle>{book ? 'Edit book' : 'Add book'}</DialogTitle>
+                <DialogTitle>
+                    {book ? t('Edit book') : t('Add book')}
+                </DialogTitle>
                 <DialogDescription>
-                    Copies on loan are kept track of automatically.
+                    {t('Copies on loan are kept track of automatically.')}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-                    {text('title', 'Title', { required: true, wide: true })}
-                    {text('author', 'Author')}
-                    {text('isbn', 'ISBN')}
-                    {text('publisher', 'Publisher')}
-                    {text('category', 'Category', { list: 'book-categories' })}
+                    {text('title', t('Title'), { required: true, wide: true })}
+                    {text('author', t('Author'))}
+                    {text('isbn', t('ISBN'))}
+                    {text('publisher', t('Publisher'))}
+                    {text('category', t('Category'), {
+                        list: 'book-categories',
+                    })}
                     <datalist id="book-categories">
                         {categories.map((category) => (
                             <option key={category} value={category} />
                         ))}
                     </datalist>
-                    {text('shelf', 'Shelf')}
+                    {text('shelf', t('Shelf'))}
                     <FormField
                         id="book-copies"
-                        label="Copies owned"
+                        label={t('Copies owned')}
                         error={form.errors.copies_total}
                         required
                     >
@@ -140,7 +148,7 @@ function BookDialog({
                     </FormField>
                     <div className="flex justify-end sm:col-span-2">
                         <Button type="submit" disabled={form.processing}>
-                            Save book
+                            {t('Save book')}
                         </Button>
                     </div>
                 </form>
@@ -156,6 +164,8 @@ export default function Books({
     stats,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const [search, setSearch] = useState(filters.search ?? '');
     const [editing, setEditing] = useState<Book | null | 'new'>(null);
     const visit = (changes: Record<string, string | boolean | undefined>) =>
@@ -186,50 +196,63 @@ export default function Books({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Library catalogue"
-                description="Find a book and see whether a copy is on the shelf."
+                title={t('Library catalogue')}
+                description={t(
+                    'Find a book and see whether a copy is on the shelf.',
+                )}
                 actions={
                     <div className="flex gap-2">
                         <Button variant="outline" asChild>
                             <Link href={loans()}>
-                                <BookOpen aria-hidden /> Loans
+                                <BookOpen aria-hidden /> {t('Loans')}
                             </Link>
                         </Button>
                         {can.create && (
                             <Button variant="outline" asChild>
                                 <Link href={importPage('library-books')}>
-                                    <FileUp aria-hidden /> Import
+                                    <FileUp aria-hidden /> {t('Import')}
                                 </Link>
                             </Button>
                         )}
                         {can.create && (
                             <Button onClick={() => setEditing('new')}>
-                                <Plus aria-hidden /> Add book
+                                <Plus aria-hidden /> {t('Add book')}
                             </Button>
                         )}
                     </div>
                 }
             />
-            <section aria-label="Summary" className="grid gap-4 sm:grid-cols-3">
-                <StatCard label="Titles" value={stats.titles} tone="violet" />
-                <StatCard label="Copies" value={stats.copies} tone="sky" />
-                <StatCard label="On loan" value={stats.onLoan} tone="orange" />
+            <section
+                aria-label={t('Summary')}
+                className="grid gap-4 sm:grid-cols-3"
+            >
+                <StatCard
+                    label={t('Titles')}
+                    value={stats.titles}
+                    tone="violet"
+                />
+                <StatCard label={t('Copies')} value={stats.copies} tone="sky" />
+                <StatCard
+                    label={t('On loan')}
+                    value={stats.onLoan}
+                    tone="orange"
+                />
             </section>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <SearchInput
                     value={search}
                     onChange={setSearch}
-                    placeholder="Title, author or ISBN…"
+                    placeholder={t('Title, author or ISBN…')}
                 />
                 <NativeSelect
-                    aria-label="Category"
+                    aria-label={t('Category')}
                     value={filters.category ?? ''}
                     onChange={(e) =>
                         visit({ category: e.target.value || undefined })
                     }
                     className="sm:w-48"
                 >
-                    <option value="">All categories</option>
+                    <option value="">{t('All categories')}</option>
                     {categories.map((category) => (
                         <option key={category} value={category}>
                             {category}
@@ -244,47 +267,51 @@ export default function Books({
                             visit({ available: checked === true || undefined })
                         }
                     />
-                    <Label htmlFor="only-available">On the shelf only</Label>
+                    <Label htmlFor="only-available">
+                        {t('On the shelf only')}
+                    </Label>
                 </div>
             </div>
             <Card className="overflow-x-auto p-0">
                 {books.data.length === 0 ? (
                     <div className="flex flex-col items-center gap-2 p-10 text-center text-sm text-muted-foreground">
                         <Library className="size-8 text-primary" aria-hidden />
-                        No books found.
+                        {t('No books found.')}
                     </div>
                 ) : (
                     <table className="w-full text-sm">
-                        <caption className="sr-only">Books</caption>
+                        <caption className="sr-only">{t('Books')}</caption>
                         <thead className="border-b text-left text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Title
+                                    {t('Title')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Category
+                                    {t('Category')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Shelf
+                                    {t('Shelf')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Availability
+                                    {t('Availability')}
                                 </th>
                                 {(can.edit || can.delete) && (
                                     <th scope="col" className="px-4 py-3">
-                                        <span className="sr-only">Actions</span>
+                                        <span className="sr-only">
+                                            {t('Actions')}
+                                        </span>
                                     </th>
                                 )}
                             </tr>
@@ -316,8 +343,15 @@ export default function Books({
                                                     : 'danger'
                                             }
                                         >
-                                            {book.copies_available} of{' '}
-                                            {book.copies_total} available
+                                            {t(
+                                                '{copiesAvailable} of {copiesTotal} available',
+                                                {
+                                                    copiesAvailable:
+                                                        book.copies_available,
+                                                    copiesTotal:
+                                                        book.copies_total,
+                                                },
+                                            )}
                                         </TonePill>
                                     </td>
                                     {(can.edit || can.delete) && (
@@ -327,7 +361,12 @@ export default function Books({
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        aria-label={`Edit ${book.title}`}
+                                                        aria-label={t(
+                                                            'Edit {book}',
+                                                            {
+                                                                book: book.title,
+                                                            },
+                                                        )}
                                                         onClick={() =>
                                                             setEditing(book)
                                                         }
@@ -340,8 +379,15 @@ export default function Books({
                                                         action={destroy(
                                                             book.id,
                                                         )}
-                                                        title="Delete book?"
-                                                        description={`“${book.title}” will be removed from the catalogue.`}
+                                                        title={t(
+                                                            'Delete book?',
+                                                        )}
+                                                        description={t(
+                                                            '“{book}” will be removed from the catalogue.',
+                                                            {
+                                                                book: book.title,
+                                                            },
+                                                        )}
                                                     />
                                                 )}
                                             </div>
@@ -366,5 +412,5 @@ export default function Books({
 }
 
 Books.layout = {
-    breadcrumbs: [{ title: 'Library', href: index() }],
+    breadcrumbs: [{ title: msg('Library'), href: index() }],
 };

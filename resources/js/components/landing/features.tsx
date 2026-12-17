@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
 import { useRef, useState } from 'react';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { securityPoints, toneTile, tour } from './content';
 import { CountUp, Reveal } from './motion';
@@ -26,6 +27,8 @@ export type Facts = {
  * Tabs following the WAI-ARIA pattern: arrow keys, Home and End move between tabs.
  */
 export function FeatureTour() {
+    const { t } = useTranslation();
+
     const [active, setActive] = useState(0);
     const tabs = useRef<(HTMLButtonElement | null)[]>([]);
     const current = tour[active];
@@ -63,17 +66,18 @@ export function FeatureTour() {
             <Container>
                 <SectionHeading
                     id="features-title"
-                    eyebrow="Feature tour"
-                    title="See the everyday workflows, end to end."
+                    eyebrow={t('Feature tour')}
+                    title={t('See the everyday workflows, end to end.')}
                 >
-                    Pick a workflow to see how one action flows through the
-                    whole system.
+                    {t(
+                        'Pick a workflow to see how one action flows through the whole system.',
+                    )}
                 </SectionHeading>
 
                 <Reveal className="mt-12 grid gap-8 lg:grid-cols-[18rem_1fr]">
                     <div
                         role="tablist"
-                        aria-label="Workflows"
+                        aria-label={t('Workflows')}
                         aria-orientation="vertical"
                         onKeyDown={onKeyDown}
                         className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0"
@@ -113,7 +117,7 @@ export function FeatureTour() {
                                             aria-hidden
                                         />
                                     </span>
-                                    {item.label}
+                                    {t(item.label)}
                                 </button>
                             );
                         })}
@@ -138,10 +142,10 @@ export function FeatureTour() {
                             className="relative animate-in duration-500 fade-in slide-in-from-bottom-2"
                         >
                             <h3 className="text-2xl font-bold tracking-tight">
-                                {current.title}
+                                {t(current.title)}
                             </h3>
                             <p className="mt-3 max-w-2xl text-muted-foreground">
-                                {current.text}
+                                {t(current.text)}
                             </p>
                             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                                 {current.points.map((point) => (
@@ -153,7 +157,7 @@ export function FeatureTour() {
                                             className="mt-0.5 size-4 shrink-0 text-emerald-500"
                                             aria-hidden
                                         />
-                                        {point}
+                                        {t(point)}
                                     </li>
                                 ))}
                             </ul>
@@ -166,6 +170,8 @@ export function FeatureTour() {
 }
 
 export function Security() {
+    const { t } = useTranslation();
+
     return (
         <section
             id="security"
@@ -190,12 +196,14 @@ export function Security() {
                                 id="security-title"
                                 className="mt-5 text-3xl font-bold tracking-tight text-balance sm:text-4xl"
                             >
-                                Children’s data handled with the care it
-                                deserves.
+                                {t(
+                                    'Children’s data handled with the care it deserves.',
+                                )}
                             </h2>
                             <p className="mt-4 text-lg text-white/75">
-                                Security isn’t an add-on. It is part of every
-                                screen, every record and every sign-in.
+                                {t(
+                                    'Security isn’t an add-on. It is part of every screen, every record and every sign-in.',
+                                )}
                             </p>
                         </div>
                         <ul className="grid gap-3 sm:grid-cols-2">
@@ -208,7 +216,7 @@ export function Security() {
                                         className="mt-0.5 size-4 shrink-0 text-gold-300"
                                         aria-hidden
                                     />
-                                    {point}
+                                    {t(point)}
                                 </li>
                             ))}
                         </ul>
@@ -220,21 +228,32 @@ export function Security() {
 }
 
 export function Integrations({ facts }: { facts: Facts }) {
+    const { t } = useTranslation();
+
     const items = [
         {
             icon: FileSpreadsheet,
-            title: 'Excel & CSV import',
-            text: `${facts.importers} ready-made templates with row-by-row checks before anything is saved.`,
+            title: t('Excel & CSV import'),
+            text: t(
+                '{importers} ready-made templates with row-by-row checks before anything is saved.',
+                { importers: facts.importers },
+            ),
         },
         {
             icon: PlugZap,
-            title: 'REST API',
-            text: `A versioned API (${facts.apiEndpoints} endpoints) with scoped tokens for mobile and partner apps.`,
+            title: t('REST API'),
+            text: t(
+                'A versioned API ({apiEndpoints} endpoints) with scoped tokens for mobile and partner apps.',
+                { apiEndpoints: facts.apiEndpoints },
+            ),
         },
         {
             icon: Webhook,
-            title: 'Signed webhooks',
-            text: `${facts.webhookEvents} real-time events, signed and retried automatically when a delivery fails.`,
+            title: t('Signed webhooks'),
+            text: t(
+                '{webhookEvents} real-time events, signed and retried automatically when a delivery fails.',
+                { webhookEvents: facts.webhookEvents },
+            ),
         },
     ];
 
@@ -247,8 +266,8 @@ export function Integrations({ facts }: { facts: Facts }) {
             <Container>
                 <SectionHeading
                     id="integrations-title"
-                    eyebrow="Integrations"
-                    title="Works with the data and tools you already have."
+                    eyebrow={t('Integrations')}
+                    title={t('Works with the data and tools you already have.')}
                 />
                 <div className="mt-14 grid gap-5 md:grid-cols-3">
                     {items.map((item, index) => (
@@ -276,26 +295,28 @@ export function Integrations({ facts }: { facts: Facts }) {
 }
 
 export function Stats({ facts }: { facts: Facts }) {
+    const { t } = useTranslation();
+
     const stats = [
         {
             value: facts.modules,
-            label: 'Modules',
-            hint: 'with their own permissions',
+            label: t('Modules'),
+            hint: t('with their own permissions'),
         },
         {
             value: facts.permissions,
-            label: 'Permissions',
-            hint: 'for fine-grained access',
+            label: t('Permissions'),
+            hint: t('for fine-grained access'),
         },
         {
             value: facts.roles,
-            label: 'Built-in roles',
-            hint: 'ready from day one',
+            label: t('Built-in roles'),
+            hint: t('ready from day one'),
         },
         {
             value: facts.apiEndpoints,
-            label: 'API endpoints',
-            hint: 'for apps and partners',
+            label: t('API endpoints'),
+            hint: t('for apps and partners'),
         },
     ];
 
@@ -303,7 +324,7 @@ export function Stats({ facts }: { facts: Facts }) {
         <section aria-labelledby="stats-title" className="py-10">
             <Container>
                 <h2 id="stats-title" className="sr-only">
-                    The platform in numbers
+                    {t('The platform in numbers')}
                 </h2>
                 <Reveal className="grid overflow-hidden rounded-3xl border bg-card shadow-sm sm:grid-cols-2 lg:grid-cols-4">
                     {stats.map((stat) => (
@@ -322,7 +343,7 @@ export function Stats({ facts }: { facts: Facts }) {
                     ))}
                 </Reveal>
                 <p className="mt-3 text-center text-xs text-muted-foreground">
-                    Counted live from the software itself.
+                    {t('Counted live from the software itself.')}
                 </p>
             </Container>
         </section>

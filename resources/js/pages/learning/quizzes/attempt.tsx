@@ -1,6 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle2, XCircle } from 'lucide-react';
 import type { FormEvent } from 'react';
+import { answerText } from '@/components/assessment/answer-text';
 import FormField from '@/components/form-field';
 import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
@@ -8,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, show } from '@/routes/learning/quizzes';
 import { grade } from '@/routes/learning/quizzes/attempts';
@@ -45,32 +48,9 @@ type Props = {
     items: Item[];
 };
 
-function describe(item: Item): string {
-    const value = item.answer?.value;
-
-    if (value === null || value === undefined || value === '') {
-        return 'No answer';
-    }
-
-    if (item.question.type === 'true_false') {
-        return value === 'true' ? 'True' : 'False';
-    }
-
-    if (item.question.options.length > 0) {
-        const ids = Array.isArray(value) ? value : [value];
-
-        return (
-            item.question.options
-                .filter((option) => ids.includes(option.id))
-                .map((option) => option.text)
-                .join(', ') || 'No answer'
-        );
-    }
-
-    return String(value);
-}
-
 export default function AttemptGrade({ quiz, attempt, items }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm<{
         marks: Record<number, { marks: number | ''; feedback: string }>;
         feedback: string;
@@ -102,12 +82,12 @@ export default function AttemptGrade({ quiz, attempt, items }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={`Marking: ${attempt.student}`}
+                title={t('Marking: {student}', { student: attempt.student })}
                 description={quiz.title}
                 actions={
                     <Button asChild variant="outline">
                         <Link href={show(quiz.id)}>
-                            <ArrowLeft aria-hidden /> Back to quiz
+                            <ArrowLeft aria-hidden /> {t('Back to quiz')}
                         </Link>
                     </Button>
                 }
@@ -135,7 +115,12 @@ export default function AttemptGrade({ quiz, attempt, items }: Props) {
                                         {item.question.prompt}
                                     </p>
                                     <div className="rounded-xl bg-muted/60 p-3 text-sm whitespace-pre-line">
-                                        {describe(item)}
+                                        {answerText(
+                                            t,
+                                            item.question.type,
+                                            item.question.options,
+                                            item.answer?.value,
+                                        )}
                                     </div>
                                     {item.answer?.is_correct === true && (
                                         <p className="flex items-center gap-1 text-sm text-emerald-700 dark:text-emerald-300">
@@ -143,7 +128,9 @@ export default function AttemptGrade({ quiz, attempt, items }: Props) {
                                                 className="size-4"
                                                 aria-hidden
                                             />{' '}
-                                            Correct (marked automatically)
+                                            {t(
+                                                'Correct (marked automatically)',
+                                            )}
                                         </p>
                                     )}
                                     {item.answer?.is_correct === false && (
@@ -152,19 +139,23 @@ export default function AttemptGrade({ quiz, attempt, items }: Props) {
                                                 className="size-4"
                                                 aria-hidden
                                             />{' '}
-                                            Incorrect (marked automatically)
+                                            {t(
+                                                'Incorrect (marked automatically)',
+                                            )}
                                         </p>
                                     )}
                                     {needsMarking && (
                                         <TonePill tone="warning">
-                                            Needs your mark
+                                            {t('Needs your mark')}
                                         </TonePill>
                                     )}
                                     {item.answer && (
                                         <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
                                             <FormField
                                                 id={`marks-${item.answer.id}`}
-                                                label={`Marks (of ${item.question.marks})`}
+                                                label={t('Marks (of {marks})', {
+                                                    marks: item.question.marks,
+                                                })}
                                             >
                                                 <Input
                                                     id={`marks-${item.answer.id}`}
@@ -203,7 +194,7 @@ export default function AttemptGrade({ quiz, attempt, items }: Props) {
                                             </FormField>
                                             <FormField
                                                 id={`feedback-${item.answer.id}`}
-                                                label="Comment"
+                                                label={t('Comment')}
                                             >
                                                 <Input
                                                     id={`feedback-${item.answer.id}`}
@@ -239,7 +230,7 @@ export default function AttemptGrade({ quiz, attempt, items }: Props) {
                 <div className="rounded-2xl border bg-card p-5 shadow-sm">
                     <FormField
                         id="overall"
-                        label="Overall feedback for the student"
+                        label={t('Overall feedback for the student')}
                         error={form.errors.feedback}
                     >
                         <Textarea
@@ -254,10 +245,13 @@ export default function AttemptGrade({ quiz, attempt, items }: Props) {
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                         <Button type="submit" disabled={form.processing}>
                             {form.processing && <Spinner />}
-                            Save marks
+                            {t('Save marks')}
                         </Button>
                         <span className="text-sm text-muted-foreground tabular-nums">
-                            Total: {total} / {attempt.max_score}
+                            {t('Total: {total} / {maxScore}', {
+                                total,
+                                maxScore: attempt.max_score,
+                            })}
                         </span>
                     </div>
                 </div>
@@ -267,5 +261,5 @@ export default function AttemptGrade({ quiz, attempt, items }: Props) {
 }
 
 AttemptGrade.layout = {
-    breadcrumbs: [{ title: 'Quizzes & tests', href: index() }],
+    breadcrumbs: [{ title: msg('Quizzes & tests'), href: index() }],
 };

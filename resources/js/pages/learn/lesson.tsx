@@ -12,6 +12,8 @@ import type { StudentMaterial } from '@/components/learning/material-viewer';
 import MaterialViewer from '@/components/learning/material-viewer';
 import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index } from '@/routes/learn';
 import { show as showCourse } from '@/routes/learn/courses';
 import { bookmark, complete, show as showLesson } from '@/routes/learn/lessons';
@@ -46,6 +48,8 @@ export default function LearnLesson({
     previousId,
     nextId,
 }: Props) {
+    const { t } = useTranslation();
+
     const query = learner.is_self ? undefined : { student: learner.id };
 
     const toggleComplete = (): void => {
@@ -74,7 +78,7 @@ export default function LearnLesson({
                             <Link
                                 href={showCourse(lesson.course.id, { query })}
                             >
-                                <ArrowLeft aria-hidden /> Course
+                                <ArrowLeft aria-hidden /> {t('Course')}
                             </Link>
                         </Button>
                         {learner.is_self && (
@@ -94,7 +98,9 @@ export default function LearnLesson({
                                 ) : (
                                     <Bookmark aria-hidden />
                                 )}
-                                {lesson.bookmarked ? 'Bookmarked' : 'Bookmark'}
+                                {lesson.bookmarked
+                                    ? t('Bookmarked')
+                                    : t('Bookmark')}
                             </Button>
                         )}
                     </>
@@ -122,8 +128,9 @@ export default function LearnLesson({
                     ))}
                     {materials.length === 0 && !lesson.body && (
                         <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                            Your teacher has not added anything to this lesson
-                            yet.
+                            {t(
+                                'Your teacher has not added anything to this lesson yet.',
+                            )}
                         </p>
                     )}
                 </div>
@@ -132,8 +139,14 @@ export default function LearnLesson({
                     <div className="rounded-2xl border bg-card p-5 shadow-sm">
                         {lesson.estimated_minutes && (
                             <p className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
-                                <Clock className="size-4" aria-hidden /> About{' '}
-                                {lesson.estimated_minutes} minutes
+                                <Clock className="size-4" aria-hidden />{' '}
+                                {t(
+                                    '{estimatedMinutes, plural, one {About # minute} other {About # minutes}}',
+                                    {
+                                        estimatedMinutes:
+                                            lesson.estimated_minutes,
+                                    },
+                                )}
                             </p>
                         )}
                         {learner.is_self ? (
@@ -153,27 +166,33 @@ export default function LearnLesson({
                                     <Circle aria-hidden />
                                 )}
                                 {lesson.completed
-                                    ? 'Completed'
+                                    ? t('Completed')
                                     : nextId
-                                      ? 'Mark complete and continue'
-                                      : 'Mark as complete'}
+                                      ? t('Mark complete and continue')
+                                      : t('Mark as complete')}
                             </Button>
                         ) : (
                             <p className="text-sm">
                                 {lesson.completed
-                                    ? `${learner.name} has completed this lesson.`
-                                    : `${learner.name} has not completed this lesson yet.`}
+                                    ? t(
+                                          '{learner} has completed this lesson.',
+                                          { learner: learner.name },
+                                      )
+                                    : t(
+                                          '{learner} has not completed this lesson yet.',
+                                          { learner: learner.name },
+                                      )}
                             </p>
                         )}
                     </div>
                     <nav
-                        aria-label="Lessons"
+                        aria-label={t('Lessons')}
                         className="grid grid-cols-2 gap-2"
                     >
                         {previousId ? (
                             <Button asChild variant="outline">
                                 <Link href={showLesson(previousId, { query })}>
-                                    <ArrowLeft aria-hidden /> Previous
+                                    <ArrowLeft aria-hidden /> {t('Previous')}
                                 </Link>
                             </Button>
                         ) : (
@@ -182,7 +201,7 @@ export default function LearnLesson({
                         {nextId && (
                             <Button asChild variant="outline">
                                 <Link href={showLesson(nextId, { query })}>
-                                    Next <ArrowRight aria-hidden />
+                                    {t('Next')} <ArrowRight aria-hidden />
                                 </Link>
                             </Button>
                         )}
@@ -194,5 +213,5 @@ export default function LearnLesson({
 }
 
 LearnLesson.layout = {
-    breadcrumbs: [{ title: 'My learning', href: index() }],
+    breadcrumbs: [{ title: msg('My learning'), href: index() }],
 };

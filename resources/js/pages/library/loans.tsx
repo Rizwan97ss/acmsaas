@@ -19,6 +19,8 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index as books } from '@/routes/library/books';
 import { index, returnMethod, store } from '@/routes/library/loans';
@@ -53,9 +55,9 @@ type Props = {
 };
 
 const TABS: { value: Props['filters']['status']; label: string }[] = [
-    { value: 'open', label: 'On loan' },
-    { value: 'overdue', label: 'Overdue' },
-    { value: 'returned', label: 'Returned' },
+    { value: 'open', label: msg('On loan') },
+    { value: 'overdue', label: msg('Overdue') },
+    { value: 'returned', label: msg('Returned') },
 ];
 
 function IssueDialog({
@@ -65,6 +67,8 @@ function IssueDialog({
     books: Props['books'];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         library_book_id: available[0]?.id ?? ('' as number | ''),
         borrower: '',
@@ -79,15 +83,16 @@ function IssueDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
-                <DialogTitle>Issue a book</DialogTitle>
+                <DialogTitle>{t('Issue a book')}</DialogTitle>
                 <DialogDescription>
-                    Enter the student's admission number or the staff member's
-                    employee number.
+                    {t(
+                        "Enter the student's admission number or the staff member's employee number.",
+                    )}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4">
                     <FormField
                         id="loan-book"
-                        label="Book"
+                        label={t('Book')}
                         error={form.errors.library_book_id}
                         required
                     >
@@ -104,16 +109,28 @@ function IssueDialog({
                         >
                             {available.map((book) => (
                                 <option key={book.id} value={book.id}>
-                                    {book.title}
-                                    {book.author ? ` — ${book.author}` : ''} (
-                                    {book.copies_available} left)
+                                    {book.author
+                                        ? t(
+                                              '{book} — {author} ({copiesAvailable} left)',
+                                              {
+                                                  book: book.title,
+                                                  author: book.author,
+                                                  copiesAvailable:
+                                                      book.copies_available,
+                                              },
+                                          )
+                                        : t('{book} ({copiesAvailable} left)', {
+                                              book: book.title,
+                                              copiesAvailable:
+                                                  book.copies_available,
+                                          })}
                                 </option>
                             ))}
                         </NativeSelect>
                     </FormField>
                     <FormField
                         id="loan-borrower"
-                        label="Borrower number"
+                        label={t('Borrower number')}
                         error={form.errors.borrower}
                         required
                     >
@@ -123,16 +140,18 @@ function IssueDialog({
                             onChange={(e) =>
                                 form.setData('borrower', e.target.value)
                             }
-                            placeholder="e.g. ADM-2026-0001"
+                            placeholder={t('e.g. ADM-2026-0001')}
                             autoComplete="off"
                             required
                         />
                     </FormField>
                     <FormField
                         id="loan-due"
-                        label="Due date"
+                        label={t('Due date')}
                         error={form.errors.due_on}
-                        description="Leave empty to use the standard loan period."
+                        description={t(
+                            'Leave empty to use the standard loan period.',
+                        )}
                     >
                         <Input
                             id="loan-due"
@@ -148,7 +167,7 @@ function IssueDialog({
                             type="submit"
                             disabled={form.processing || available.length === 0}
                         >
-                            Issue
+                            {t('Issue|verb')}
                         </Button>
                     </div>
                 </form>
@@ -164,6 +183,8 @@ export default function Loans({
     books: available,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const money = useMoney();
     const [search, setSearch] = useState(filters.search ?? '');
@@ -190,22 +211,24 @@ export default function Loans({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={can.issue ? 'Library loans' : 'My library loans'}
+                title={can.issue ? t('Library loans') : t('My library loans')}
                 description={
                     can.issue
-                        ? 'Issue and receive books at the circulation desk.'
-                        : 'Books currently borrowed, and your borrowing history.'
+                        ? t('Issue and receive books at the circulation desk.')
+                        : t(
+                              'Books currently borrowed, and your borrowing history.',
+                          )
                 }
                 actions={
                     <div className="flex gap-2">
                         <Button variant="outline" asChild>
                             <Link href={books()}>
-                                <Library aria-hidden /> Catalogue
+                                <Library aria-hidden /> {t('Catalogue')}
                             </Link>
                         </Button>
                         {can.issue && (
                             <Button onClick={() => setIssuing(true)}>
-                                <Plus aria-hidden /> Issue book
+                                <Plus aria-hidden /> {t('Issue book')}
                             </Button>
                         )}
                     </div>
@@ -213,7 +236,7 @@ export default function Loans({
             />
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <nav
-                    aria-label="Loan status"
+                    aria-label={t('Loan status')}
                     className="inline-flex rounded-lg bg-muted p-1"
                 >
                     {TABS.map((tab) => (
@@ -233,7 +256,7 @@ export default function Loans({
                                     : undefined
                             }
                         >
-                            {tab.label}
+                            {t(tab.label)}
                             {tab.value === 'overdue' && overdueCount > 0 && (
                                 <span className="rounded-full bg-rose-600 px-1.5 text-[11px] text-white">
                                     {overdueCount}
@@ -246,7 +269,7 @@ export default function Loans({
                     <SearchInput
                         value={search}
                         onChange={setSearch}
-                        placeholder="Book, borrower or number…"
+                        placeholder={t('Book, borrower or number…')}
                     />
                 )}
             </div>
@@ -257,48 +280,48 @@ export default function Loans({
                             className="size-8 text-primary"
                             aria-hidden
                         />
-                        Nothing here.
+                        {t('Nothing here.')}
                     </div>
                 ) : (
                     <table className="w-full text-sm">
-                        <caption className="sr-only">Loans</caption>
+                        <caption className="sr-only">{t('Loans')}</caption>
                         <thead className="border-b text-left text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Book
+                                    {t('Book')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Borrower
+                                    {t('Borrower')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Issued
+                                    {t('Issued')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Due
+                                    {t('Due')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Status
+                                    {t('Status')}
                                 </th>
                                 {can.receive &&
                                     filters.status !== 'returned' && (
                                         <th scope="col" className="px-4 py-3">
                                             <span className="sr-only">
-                                                Actions
+                                                {t('Actions')}
                                             </span>
                                         </th>
                                     )}
@@ -321,7 +344,9 @@ export default function Loans({
                                         <p>{loan.borrower}</p>
                                         <p className="font-mono text-xs text-muted-foreground">
                                             {loan.borrower_code} ·{' '}
-                                            {loan.borrower_type}
+                                            {loan.borrower_type === 'student'
+                                                ? t('student')
+                                                : t('staff')}
                                         </p>
                                     </td>
                                     <td className="px-4 py-3">
@@ -339,20 +364,56 @@ export default function Loans({
                                                         : 'success'
                                                 }
                                             >
-                                                Returned{' '}
-                                                {format.date(loan.returned_on)}
-                                                {loan.fine > 0 &&
-                                                    ` · fine ${money.format(loan.fine)}`}
-                                                {loan.invoice &&
-                                                    ` (${loan.invoice})`}
+                                                {loan.fine > 0
+                                                    ? loan.invoice
+                                                        ? t(
+                                                              'Returned {date} · fine {amount} ({invoice})',
+                                                              {
+                                                                  date: format.date(
+                                                                      loan.returned_on,
+                                                                  ),
+                                                                  amount: money.format(
+                                                                      loan.fine,
+                                                                  ),
+                                                                  invoice:
+                                                                      loan.invoice,
+                                                              },
+                                                          )
+                                                        : t(
+                                                              'Returned {date} · fine {amount}',
+                                                              {
+                                                                  date: format.date(
+                                                                      loan.returned_on,
+                                                                  ),
+                                                                  amount: money.format(
+                                                                      loan.fine,
+                                                                  ),
+                                                              },
+                                                          )
+                                                    : loan.invoice
+                                                      ? t(
+                                                            'Returned {date} ({invoice})',
+                                                            {
+                                                                date: format.date(
+                                                                    loan.returned_on,
+                                                                ),
+                                                                invoice:
+                                                                    loan.invoice,
+                                                            },
+                                                        )
+                                                      : t('Returned {date}', {
+                                                            date: format.date(
+                                                                loan.returned_on,
+                                                            ),
+                                                        })}
                                             </TonePill>
                                         ) : loan.overdue ? (
                                             <TonePill tone="danger">
-                                                Overdue
+                                                {t('Overdue')}
                                             </TonePill>
                                         ) : (
                                             <TonePill tone="info">
-                                                On loan
+                                                {t('On loan')}
                                             </TonePill>
                                         )}
                                     </td>
@@ -376,7 +437,7 @@ export default function Loans({
                                                         }
                                                     >
                                                         <Undo2 aria-hidden />{' '}
-                                                        Return
+                                                        {t('Return|book')}
                                                     </Button>
                                                 )}
                                             </td>
@@ -399,5 +460,5 @@ export default function Loans({
 }
 
 Loans.layout = {
-    breadcrumbs: [{ title: 'Library loans', href: index() }],
+    breadcrumbs: [{ title: msg('Library loans'), href: index() }],
 };

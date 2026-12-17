@@ -80,7 +80,7 @@ class UserController extends Controller
     {
         Gate::authorize('update', $user);
 
-        $user->load('roles:id');
+        $user->load('roles:id,name,is_system');
 
         return Inertia::render('admin/users/edit', [
             ...$this->formOptions($request),

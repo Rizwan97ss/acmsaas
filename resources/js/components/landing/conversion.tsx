@@ -1,5 +1,6 @@
 import { ArrowRight, Check, ChevronDown, Quote, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { faqs, owner, plans } from './content';
 import { Reveal } from './motion';
@@ -11,6 +12,8 @@ import { Container, SectionHeading } from './sections';
  * owner can see where verified proof will appear.
  */
 export function Testimonials() {
+    const { t } = useTranslation();
+
     const { testimonials, clients } = owner;
     const showPlaceholders = import.meta.env.DEV && testimonials.length === 0;
 
@@ -30,8 +33,8 @@ export function Testimonials() {
             <Container>
                 <SectionHeading
                     id="testimonials-title"
-                    eyebrow="Trusted by schools"
-                    title="What school leaders say."
+                    eyebrow={t('Trusted by schools')}
+                    title={t('What school leaders say.')}
                 />
 
                 {clients.length > 0 && (
@@ -81,7 +84,9 @@ export function Testimonials() {
                                 className="rounded-3xl border-2 border-dashed border-gold-300 bg-gold-50/50 p-7 text-sm text-gold-900 dark:border-gold-500/40 dark:bg-gold-500/5 dark:text-gold-200"
                             >
                                 <p className="font-semibold">
-                                    Placeholder: testimonial {slot}
+                                    {t('Placeholder: testimonial {slot}', {
+                                        slot,
+                                    })}
                                 </p>
                                 <p className="mt-2">
                                     Add a verified quote, with permission, to{' '}
@@ -98,6 +103,8 @@ export function Testimonials() {
 }
 
 export function Plans() {
+    const { t } = useTranslation();
+
     return (
         <section
             id="plans"
@@ -107,11 +114,12 @@ export function Plans() {
             <Container>
                 <SectionHeading
                     id="plans-title"
-                    eyebrow="Plans"
-                    title="Every module included. Choose how you run it."
+                    eyebrow={t('Plans')}
+                    title={t('Every module included. Choose how you run it.')}
                 >
-                    Pricing depends on your school’s size and setup. Tell us
-                    about your school and we’ll prepare a quote.
+                    {t(
+                        'Pricing depends on your school’s size and setup. Tell us about your school and we’ll prepare a quote.',
+                    )}
                 </SectionHeading>
                 <div className="mt-14 grid gap-6 lg:grid-cols-3">
                     {plans.map((plan, index) => (
@@ -128,11 +136,11 @@ export function Plans() {
                             {plan.featured && (
                                 <span className="absolute -top-3 left-8 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-gold-300 to-gold-500 px-3 py-1 text-xs font-semibold text-navy-950 shadow">
                                     <Sparkles className="size-3" aria-hidden />
-                                    Most complete
+                                    {t('Most complete')}
                                 </span>
                             )}
                             <h3 className="text-xl font-semibold">
-                                {plan.name}
+                                {t(plan.name)}
                             </h3>
                             <p
                                 className={cn(
@@ -142,10 +150,10 @@ export function Plans() {
                                         : 'text-muted-foreground',
                                 )}
                             >
-                                {plan.summary}
+                                {t(plan.summary)}
                             </p>
                             <p className="mt-6 text-3xl font-bold tracking-tight">
-                                {plan.price ?? 'Custom quote'}
+                                {plan.price ?? t('Custom quote')}
                             </p>
                             <ul className="mt-6 flex-1 space-y-3 text-sm">
                                 {plan.includes.map((item) => (
@@ -159,7 +167,7 @@ export function Plans() {
                                             )}
                                             aria-hidden
                                         />
-                                        {item}
+                                        {t(item)}
                                     </li>
                                 ))}
                             </ul>
@@ -174,7 +182,7 @@ export function Plans() {
                                 )}
                                 variant={plan.featured ? 'default' : 'outline'}
                             >
-                                <a href="#contact">Request a quote</a>
+                                <a href="#contact">{t('Request a quote')}</a>
                             </Button>
                         </Reveal>
                     ))}
@@ -185,6 +193,8 @@ export function Plans() {
 }
 
 export function Faq() {
+    const { t } = useTranslation();
+
     return (
         <section
             id="faq"
@@ -194,8 +204,8 @@ export function Faq() {
             <Container className="max-w-4xl">
                 <SectionHeading
                     id="faq-title"
-                    eyebrow="FAQ"
-                    title="Common questions, straight answers."
+                    eyebrow={t('FAQ')}
+                    title={t('Common questions, straight answers.')}
                 />
                 <Reveal className="mt-12 divide-y rounded-3xl border bg-card shadow-sm">
                     {faqs.map((faq) => (
@@ -204,7 +214,7 @@ export function Faq() {
                             className="group px-6 py-1 [&_summary::-webkit-details-marker]:hidden"
                         >
                             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                                {faq.question}
+                                {t(faq.question)}
                                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted transition group-open:rotate-180 group-open:bg-navy-700 group-open:text-white">
                                     <ChevronDown
                                         className="size-4"
@@ -213,7 +223,7 @@ export function Faq() {
                                 </span>
                             </summary>
                             <p className="pb-6 leading-relaxed text-muted-foreground">
-                                {faq.answer}
+                                {t(faq.answer)}
                             </p>
                         </details>
                     ))}
@@ -224,8 +234,10 @@ export function Faq() {
 }
 
 export function CtaBand({ title, text }: { title: string; text: string }) {
+    const { t } = useTranslation();
+
     return (
-        <section aria-label="Get started" className="py-10">
+        <section aria-label={t('Get started')} className="py-10">
             <Container>
                 <Reveal className="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-gold-300 via-gold-400 to-orange-400 p-8 shadow-xl shadow-gold-900/15 md:flex md:items-center md:justify-between md:p-12">
                     <div
@@ -244,7 +256,7 @@ export function CtaBand({ title, text }: { title: string; text: string }) {
                         className="relative mt-6 h-12 shrink-0 rounded-full bg-navy-950 px-7 text-white shadow-xl hover:bg-navy-800 md:mt-0"
                     >
                         <a href="#contact">
-                            Book a demo
+                            {t('Book a demo')}
                             <ArrowRight aria-hidden />
                         </a>
                     </Button>

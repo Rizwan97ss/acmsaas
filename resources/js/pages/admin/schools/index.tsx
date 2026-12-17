@@ -11,6 +11,8 @@ import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { create, destroy, edit, index } from '@/routes/admin/schools';
 import type { Paginated, School } from '@/types';
 
@@ -21,6 +23,8 @@ type Props = {
 };
 
 export default function SchoolsIndex({ schools, filters, can }: Props) {
+    const { t } = useTranslation();
+
     const { values, update } = useTableFilters(index.url(), {
         search: filters.search ?? '',
         status: filters.status ?? '',
@@ -29,7 +33,7 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
     const columns: Column<School>[] = [
         {
             key: 'name',
-            header: 'School',
+            header: t('School'),
             cell: (school) => (
                 <div className="flex min-w-56 items-center gap-3">
                     {school.logo_url ? (
@@ -50,7 +54,9 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
                         <p className="font-medium">{school.name}</p>
                         <p className="text-xs text-muted-foreground">
                             {school.parent
-                                ? `Branch of ${school.parent.name}`
+                                ? t('Branch of {parent}', {
+                                      parent: school.parent.name,
+                                  })
                                 : school.code}
                         </p>
                     </div>
@@ -59,7 +65,7 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
         },
         {
             key: 'contact',
-            header: 'Contact',
+            header: t('Contact'),
             cell: (school) => (
                 <span className="text-muted-foreground">
                     {school.email ?? school.phone ?? '—'}
@@ -68,21 +74,21 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
         },
         {
             key: 'users',
-            header: 'Users',
+            header: t('Users'),
             cell: (school) => (
                 <span className="tabular-nums">{school.users_count}</span>
             ),
         },
         {
             key: 'branches',
-            header: 'Branches',
+            header: t('Branches'),
             cell: (school) => (
                 <span className="tabular-nums">{school.branches_count}</span>
             ),
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (school) => <StatusBadge active={school.is_active} />,
         },
         {
@@ -103,7 +109,7 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
                         >
                             <ArrowRightLeft aria-hidden />
                             <span className="sr-only sm:not-sr-only">
-                                Work here
+                                {t('Work here')}
                             </span>
                         </Button>
                     )}
@@ -111,7 +117,9 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
                         <Button variant="ghost" size="sm" asChild>
                             <Link
                                 href={edit(school.id)}
-                                aria-label={`Edit ${school.name}`}
+                                aria-label={t('Edit {school}', {
+                                    school: school.name,
+                                })}
                             >
                                 <Pencil aria-hidden />
                             </Link>
@@ -120,8 +128,12 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
                     {school.can.delete && (
                         <ConfirmDelete
                             action={destroy(school.id)}
-                            title={`Delete ${school.name}?`}
-                            description="Only schools without users or branches can be deleted. Deactivate it otherwise."
+                            title={t('Delete {school}?', {
+                                school: school.name,
+                            })}
+                            description={t(
+                                'Only schools without users or branches can be deleted. Deactivate it otherwise.',
+                            )}
                         />
                     )}
                 </div>
@@ -132,13 +144,15 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Schools & branches"
-                description="Every school keeps its own users, roles, settings and records."
+                title={t('Schools & branches')}
+                description={t(
+                    'Every school keeps its own users, roles, settings and records.',
+                )}
                 actions={
                     can.create && (
                         <Button asChild>
                             <Link href={create()}>
-                                <Plus aria-hidden /> New school
+                                <Plus aria-hidden /> {t('New school')}
                             </Link>
                         </Button>
                     )
@@ -150,25 +164,25 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
                     onChange={(search) =>
                         update({ search }, { debounce: true })
                     }
-                    placeholder="Name or code"
+                    placeholder={t('Name or code')}
                 />
                 <NativeSelect
-                    aria-label="Filter by status"
+                    aria-label={t('Filter by status')}
                     value={values.status}
                     onChange={(event) => update({ status: event.target.value })}
                     className="sm:w-40"
                 >
-                    <option value="">Any status</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
+                    <option value="">{t('Any status')}</option>
+                    <option value="active">{t('Active')}</option>
+                    <option value="inactive">{t('Inactive')}</option>
                 </NativeSelect>
             </div>
             <DataTable
-                caption="Schools"
+                caption={t('Schools')}
                 rows={schools.data}
                 columns={columns}
                 rowKey={(school) => school.id}
-                empty="No schools found."
+                empty={t('No schools found.')}
             />
             <Pagination meta={schools.meta} />
         </div>
@@ -176,5 +190,5 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
 }
 
 SchoolsIndex.layout = {
-    breadcrumbs: [{ title: 'Schools', href: index() }],
+    breadcrumbs: [{ title: msg('Schools'), href: index() }],
 };

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 export type LineSeries = {
@@ -40,6 +41,8 @@ export default function LineChart({
     labelEvery = 1,
     height = 200,
 }: LineChartProps) {
+    const { t } = useTranslation();
+
     const id = useId();
     const [active, setActive] = useState<number | null>(null);
 
@@ -289,7 +292,7 @@ export default function LineChart({
                 <caption>{title}</caption>
                 <thead>
                     <tr>
-                        <th scope="col">Period</th>
+                        <th scope="col">{t('Period')}</th>
                         {series.map((s) => (
                             <th key={s.name} scope="col">
                                 {s.name}

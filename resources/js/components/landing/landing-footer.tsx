@@ -1,10 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { useTranslation } from '@/hooks/use-translation';
 import { dashboard, help, login } from '@/routes';
 import { navLinks, owner, productMenu } from './content';
 import { Container } from './sections';
 
 export default function LandingFooter({ brand }: { brand: string }) {
+    const { t } = useTranslation();
+
     const { auth } = usePage().props;
     const year = new Date().getFullYear();
 
@@ -13,34 +16,41 @@ export default function LandingFooter({ brand }: { brand: string }) {
         links: { label: string; href: string; internal?: boolean }[];
     }[] = [
         {
-            title: 'Product',
+            title: t('Product'),
             links: productMenu.map((item) => ({
-                label: item.label,
+                label: t(item.label),
                 href: item.href,
             })),
         },
         {
-            title: 'Explore',
-            links: [...navLinks, { label: 'Contact', href: '#contact' }],
+            title: t('Explore'),
+            links: [
+                ...navLinks.map((item) => ({ ...item, label: t(item.label) })),
+                { label: t('Contact'), href: '#contact' },
+            ],
         },
         {
-            title: 'Account',
+            title: t('Account'),
             links: auth.user
                 ? [
                       {
-                          label: 'Dashboard',
+                          label: t('Dashboard'),
                           href: dashboard().url,
                           internal: true,
                       },
                       {
-                          label: 'Help & guide',
+                          label: t('Help & guide'),
                           href: help().url,
                           internal: true,
                       },
                   ]
                 : [
-                      { label: 'Sign in', href: login().url, internal: true },
-                      { label: 'Book a demo', href: '#contact' },
+                      {
+                          label: t('Sign in'),
+                          href: login().url,
+                          internal: true,
+                      },
+                      { label: t('Book a demo'), href: '#contact' },
                   ],
         },
     ];
@@ -58,8 +68,9 @@ export default function LandingFooter({ brand }: { brand: string }) {
                         </span>
                     </a>
                     <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
-                        The connected school management system for admissions,
-                        academics, finance and communication.
+                        {t(
+                            'The connected school management system for admissions, academics, finance and communication.',
+                        )}
                     </p>
                     {owner.social.length > 0 && (
                         <ul className="mt-6 flex flex-wrap gap-3 text-sm">
@@ -111,7 +122,10 @@ export default function LandingFooter({ brand }: { brand: string }) {
             <div className="border-t border-white/10">
                 <Container className="flex flex-col gap-3 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
                     <p>
-                        © {year} {brand}. All rights reserved.
+                        {t('© {year} {brand}. All rights reserved.', {
+                            year,
+                            brand,
+                        })}
                     </p>
                     {owner.legal.length > 0 && (
                         <ul className="flex flex-wrap gap-4">

@@ -1,4 +1,6 @@
 import { Checkbox } from '@/components/ui/checkbox';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { PermissionModule } from '@/types';
 
@@ -13,15 +15,15 @@ type PermissionMatrixProps = {
     disabled?: boolean;
 };
 
-const ACTIONS = [
-    'view',
-    'create',
-    'edit',
-    'delete',
-    'approve',
-    'publish',
-    'export',
-];
+const ACTIONS: Record<string, string> = {
+    view: msg('view|permission'),
+    create: msg('create|permission'),
+    edit: msg('edit|permission'),
+    delete: msg('delete|permission'),
+    approve: msg('approve|permission'),
+    publish: msg('publish|permission'),
+    export: msg('export|permission'),
+};
 
 /**
  * Module × action grid. Whole rows and columns toggle together; permissions the
@@ -35,6 +37,8 @@ export default function PermissionMatrix({
     onChange,
     disabled = false,
 }: PermissionMatrixProps) {
+    const { t } = useTranslation();
+
     const selectedSet = new Set(selected);
     const inheritedSet = new Set(inherited);
     const grantableSet = new Set(grantable);
@@ -66,7 +70,7 @@ export default function PermissionMatrix({
         <div className="overflow-x-auto rounded-xl border shadow-sm">
             <table className="w-full min-w-[640px] text-sm">
                 <caption className="sr-only">
-                    Permissions by module and action
+                    {t('Permissions by module and action')}
                 </caption>
                 <thead className="sticky top-0 bg-muted/60 text-xs text-muted-foreground uppercase backdrop-blur">
                     <tr>
@@ -74,9 +78,9 @@ export default function PermissionMatrix({
                             scope="col"
                             className="px-4 py-3 text-left font-medium"
                         >
-                            Module
+                            {t('Module')}
                         </th>
-                        {ACTIONS.map((action) => (
+                        {Object.keys(ACTIONS).map((action) => (
                             <th
                                 key={action}
                                 scope="col"
@@ -92,9 +96,12 @@ export default function PermissionMatrix({
                                         )
                                     }
                                     className="uppercase hover:text-foreground disabled:cursor-default"
-                                    aria-label={`Toggle ${action} for every module`}
+                                    aria-label={t(
+                                        'Toggle {action} for every module',
+                                        { action: t(ACTIONS[action]) },
+                                    )}
                                 >
-                                    {action}
+                                    {t(ACTIONS[action])}{' '}
                                 </button>
                             </th>
                         ))}
@@ -104,7 +111,7 @@ export default function PermissionMatrix({
                     <tbody key={group} className="divide-y border-t">
                         <tr className="bg-muted/20">
                             <th
-                                colSpan={ACTIONS.length + 1}
+                                colSpan={Object.keys(ACTIONS).length + 1}
                                 scope="colgroup"
                                 className="px-4 py-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                             >
@@ -134,12 +141,15 @@ export default function PermissionMatrix({
                                                 )
                                             }
                                             className="text-left hover:underline disabled:cursor-default disabled:no-underline"
-                                            aria-label={`Toggle every ${module.label} permission`}
+                                            aria-label={t(
+                                                'Toggle every {module} permission',
+                                                { module: module.label },
+                                            )}
                                         >
                                             {module.label}
                                         </button>
                                     </th>
-                                    {ACTIONS.map((action) => {
+                                    {Object.keys(ACTIONS).map((action) => {
                                         const name = `${module.key}.${action}`;
 
                                         if (!module.actions.includes(action)) {
@@ -176,7 +186,21 @@ export default function PermissionMatrix({
                                                             checked === true,
                                                         )
                                                     }
-                                                    aria-label={`${module.label}: ${action}${isInherited ? ' (inherited)' : ''}`}
+                                                    aria-label={
+                                                        isInherited
+                                                            ? t(
+                                                                  '{module}: {action} (inherited)',
+                                                                  {
+                                                                      module: module.label,
+                                                                      action: t(
+                                                                          ACTIONS[
+                                                                              action
+                                                                          ],
+                                                                      ),
+                                                                  },
+                                                              )
+                                                            : `${module.label}: ${t(ACTIONS[action])}`
+                                                    }
                                                     className={cn(
                                                         isInherited &&
                                                             'data-[state=checked]:opacity-60',

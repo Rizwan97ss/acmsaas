@@ -4,6 +4,7 @@ import AppLogoIcon from '@/components/app-logo-icon';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
 import type { ExamResultRow, ResultPaper } from '@/types';
 
 type Props = {
@@ -48,18 +49,22 @@ export default function ReportCard({
     attendance,
     bands,
 }: Props) {
+    const { t } = useTranslation();
+
     const { branding, tenant } = usePage().props;
     const format = useFormat();
 
     return (
         <div className="flex flex-1 flex-col items-center gap-4 p-4 md:p-6 print:p-0">
-            <Head title={`Report card · ${student.name}`} />
+            <Head
+                title={t('Report card · {student}', { student: student.name })}
+            />
             <div className="flex w-full max-w-3xl justify-end print:hidden">
                 <Button
                     onClick={() => window.print()}
                     className="bg-gradient-to-r from-navy-600 to-royal-600 text-white"
                 >
-                    <Printer aria-hidden /> Print
+                    <Printer aria-hidden /> {t('Print')}
                 </Button>
             </div>
 
@@ -81,8 +86,19 @@ export default function ReportCard({
                             {tenant?.current?.name ?? branding?.name}
                         </p>
                         <p className="text-sm text-white/85 print:text-black">
-                            Report card · {exam.name} · {exam.academic_year}
-                            {exam.term ? ` · ${exam.term}` : ''}
+                            {exam.term
+                                ? t(
+                                      'Report card · {exam} · {academicYear} · {term}',
+                                      {
+                                          exam: exam.name,
+                                          academicYear: exam.academic_year,
+                                          term: exam.term,
+                                      },
+                                  )
+                                : t('Report card · {exam} · {academicYear}', {
+                                      exam: exam.name,
+                                      academicYear: exam.academic_year,
+                                  })}
                         </p>
                     </div>
                 </header>
@@ -90,21 +106,22 @@ export default function ReportCard({
                 <div className="space-y-6 p-6">
                     {!exam.published && (
                         <p className="rounded-xl bg-amber-100 px-4 py-2 text-sm text-amber-900 dark:bg-amber-500/15 dark:text-amber-200 print:hidden">
-                            Draft — results are not yet published to students
-                            and parents.
+                            {t(
+                                'Draft — results are not yet published to students and parents.',
+                            )}
                         </p>
                     )}
 
                     <dl className="grid gap-4 text-sm sm:grid-cols-4">
                         <div>
                             <dt className="text-xs text-muted-foreground">
-                                Student
+                                {t('Student')}
                             </dt>
                             <dd className="font-semibold">{student.name}</dd>
                         </div>
                         <div>
                             <dt className="text-xs text-muted-foreground">
-                                Admission no.
+                                {t('Admission no.')}
                             </dt>
                             <dd className="font-mono">
                                 {student.admission_no}
@@ -112,13 +129,13 @@ export default function ReportCard({
                         </div>
                         <div>
                             <dt className="text-xs text-muted-foreground">
-                                Class
+                                {t('Class')}
                             </dt>
                             <dd>{result?.section ?? '—'}</dd>
                         </div>
                         <div>
                             <dt className="text-xs text-muted-foreground">
-                                Date of birth
+                                {t('Date of birth')}
                             </dt>
                             <dd>
                                 {format.date(
@@ -130,13 +147,15 @@ export default function ReportCard({
 
                     {result === null ? (
                         <p className="text-sm text-muted-foreground">
-                            The student was not enrolled in this academic year.
+                            {t(
+                                'The student was not enrolled in this academic year.',
+                            )}
                         </p>
                     ) : (
                         <>
                             <table className="w-full text-sm">
                                 <caption className="sr-only">
-                                    Subject results
+                                    {t('Subject results')}
                                 </caption>
                                 <thead className="border-b text-left text-xs text-muted-foreground uppercase">
                                     <tr>
@@ -144,31 +163,31 @@ export default function ReportCard({
                                             scope="col"
                                             className="py-2 font-medium"
                                         >
-                                            Subject
+                                            {t('Subject')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="py-2 text-right font-medium"
                                         >
-                                            Marks
+                                            {t('Marks')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="py-2 text-right font-medium"
                                         >
-                                            Out of
+                                            {t('Out of')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="py-2 text-center font-medium"
                                         >
-                                            Grade
+                                            {t('Grade')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="py-2 font-medium"
                                         >
-                                            Result
+                                            {t('Result')}
                                         </th>
                                     </tr>
                                 </thead>
@@ -184,7 +203,7 @@ export default function ReportCard({
                                                 </td>
                                                 <td className="py-2 text-right tabular-nums">
                                                     {subject?.is_absent
-                                                        ? 'Absent'
+                                                        ? t('Absent')
                                                         : (subject?.marks ??
                                                           '—')}
                                                 </td>
@@ -198,11 +217,11 @@ export default function ReportCard({
                                                     {subject ? (
                                                         subject.passed ? (
                                                             <TonePill tone="success">
-                                                                Pass
+                                                                {t('Pass')}
                                                             </TonePill>
                                                         ) : (
                                                             <TonePill tone="danger">
-                                                                Fail
+                                                                {t('Fail')}
                                                             </TonePill>
                                                         )
                                                     ) : (
@@ -218,12 +237,12 @@ export default function ReportCard({
                             <div className="grid gap-3 sm:grid-cols-4">
                                 {[
                                     {
-                                        label: 'Total',
+                                        label: t('Total'),
                                         value: `${result.total} / ${result.max_total}`,
                                         tone: 'from-navy-500 to-royal-600',
                                     },
                                     {
-                                        label: 'Percentage',
+                                        label: t('Percentage'),
                                         value:
                                             result.percentage !== null
                                                 ? `${result.percentage}%`
@@ -231,12 +250,12 @@ export default function ReportCard({
                                         tone: 'from-sky-500 to-cyan-600',
                                     },
                                     {
-                                        label: 'Grade',
+                                        label: t('Grade'),
                                         value: result.grade ?? '—',
                                         tone: 'from-emerald-500 to-teal-600',
                                     },
                                     {
-                                        label: 'Rank',
+                                        label: t('Rank'),
                                         value:
                                             result.rank !== null
                                                 ? `${result.rank} of ${result.class_size}`
@@ -259,39 +278,67 @@ export default function ReportCard({
                             </div>
 
                             <p className="text-sm">
-                                <span className="font-semibold">Overall: </span>
+                                <span className="font-semibold">
+                                    {t('Overall:')}{' '}
+                                </span>
                                 {result.passed === null
-                                    ? 'Incomplete'
+                                    ? result.remark
+                                        ? t('Incomplete · {remark}', {
+                                              remark: result.remark,
+                                          })
+                                        : t('Incomplete')
                                     : result.passed
-                                      ? 'Passed'
-                                      : 'Not passed'}
-                                {result.remark ? ` · ${result.remark}` : ''}
+                                      ? result.remark
+                                          ? t('Passed · {remark}', {
+                                                remark: result.remark,
+                                            })
+                                          : t('Passed')
+                                      : result.remark
+                                        ? t('Not passed · {remark}', {
+                                              remark: result.remark,
+                                          })
+                                        : t('Not passed')}
                             </p>
                         </>
                     )}
 
                     <section className="rounded-2xl bg-muted/60 p-4 text-sm">
                         <h2 className="mb-2 font-semibold">
-                            Attendance this year
+                            {t('Attendance this year')}
                         </h2>
                         <p>
                             {attendance.percentage !== null
-                                ? `${attendance.percentage}%`
-                                : 'No records'}{' '}
-                            · present {attendance.present}, late{' '}
-                            {attendance.late}, absent {attendance.absent},
-                            excused {attendance.excused}
+                                ? t(
+                                      '{percentage}% · present {present}, late {late}, absent {absent}, excused {excused}',
+                                      {
+                                          percentage: attendance.percentage,
+                                          present: attendance.present,
+                                          late: attendance.late,
+                                          absent: attendance.absent,
+                                          excused: attendance.excused,
+                                      },
+                                  )
+                                : t(
+                                      'No records · present {present}, late {late}, absent {absent}, excused {excused}',
+                                      {
+                                          present: attendance.present,
+                                          late: attendance.late,
+                                          absent: attendance.absent,
+                                          excused: attendance.excused,
+                                      },
+                                  )}
                         </p>
                     </section>
 
                     <footer className="text-xs text-muted-foreground">
-                        Grading:{' '}
-                        {bands
-                            .map(
-                                (band) =>
-                                    `${band.grade} ≥ ${band.min_percentage}%`,
-                            )
-                            .join(' · ')}
+                        {t('Grading: {scale}', {
+                            scale: bands
+                                .map(
+                                    (band) =>
+                                        `${band.grade} ≥ ${band.min_percentage}%`,
+                                )
+                                .join(' · '),
+                        })}
                     </footer>
                 </div>
             </article>

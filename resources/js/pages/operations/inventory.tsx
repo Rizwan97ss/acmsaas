@@ -21,6 +21,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
     destroy,
@@ -73,6 +75,8 @@ function ItemDialog({
     item: Item | null;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         name: item?.name ?? '',
         sku: item?.sku ?? '',
@@ -117,19 +121,21 @@ function ItemDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
-                <DialogTitle>{item ? 'Edit item' : 'New item'}</DialogTitle>
+                <DialogTitle>
+                    {item ? t('Edit item') : t('New item')}
+                </DialogTitle>
                 <DialogDescription>
-                    Stock levels change only through recorded movements.
+                    {t('Stock levels change only through recorded movements.')}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-                    {text('name', 'Name', true)}
-                    {text('sku', 'SKU / code')}
-                    {text('category', 'Category')}
-                    {text('unit', 'Unit', true)}
-                    {text('location', 'Location')}
+                    {text('name', t('Name'), true)}
+                    {text('sku', t('SKU / code'))}
+                    {text('category', t('Category'))}
+                    {text('unit', t('Unit'), true)}
+                    {text('location', t('Location'))}
                     <FormField
                         id="item-reorder"
-                        label="Reorder at"
+                        label={t('Reorder at')}
                         error={form.errors.reorder_level}
                         required
                     >
@@ -150,7 +156,7 @@ function ItemDialog({
                     {!item && (
                         <FormField
                             id="item-opening"
-                            label="Opening stock"
+                            label={t('Opening stock')}
                             error={form.errors.opening_quantity}
                         >
                             <Input
@@ -169,7 +175,7 @@ function ItemDialog({
                     )}
                     <div className="flex justify-end sm:col-span-2">
                         <Button type="submit" disabled={form.processing}>
-                            Save item
+                            {t('Save item')}
                         </Button>
                     </div>
                 </form>
@@ -187,6 +193,8 @@ function MoveDialog({
     types: EnumOption[];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({ type: 'out', quantity: 1, note: '' });
 
     const submit = (e: FormEvent): void => {
@@ -200,15 +208,19 @@ function MoveDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
-                <DialogTitle>Update stock: {item.name}</DialogTitle>
+                <DialogTitle>
+                    {t('Update stock: {name}', { name: item.name })}
+                </DialogTitle>
                 <DialogDescription>
-                    {item.quantity} {item.unit} in stock now. A stock count sets
-                    the quantity you counted.
+                    {t(
+                        '{quantity} {unit} in stock now. A stock count sets the quantity you counted.',
+                        { quantity: item.quantity, unit: item.unit },
+                    )}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     <FormField
                         id="move-type"
-                        label="Movement"
+                        label={t('Movement')}
                         error={form.errors.type}
                         required
                     >
@@ -230,8 +242,8 @@ function MoveDialog({
                         id="move-quantity"
                         label={
                             form.data.type === 'adjust'
-                                ? 'Counted quantity'
-                                : 'Quantity'
+                                ? t('Counted quantity')
+                                : t('Quantity')
                         }
                         error={form.errors.quantity}
                         required
@@ -249,7 +261,7 @@ function MoveDialog({
                     </FormField>
                     <FormField
                         id="move-note"
-                        label="Note"
+                        label={t('Note')}
                         error={form.errors.note}
                         className="sm:col-span-2"
                     >
@@ -259,12 +271,12 @@ function MoveDialog({
                             onChange={(e) =>
                                 form.setData('note', e.target.value)
                             }
-                            placeholder="e.g. Issued to Science lab"
+                            placeholder={t('e.g. Issued to Science lab')}
                         />
                     </FormField>
                     <div className="flex justify-end sm:col-span-2">
                         <Button type="submit" disabled={form.processing}>
-                            Record
+                            {t('Record|verb')}
                         </Button>
                     </div>
                 </form>
@@ -281,6 +293,8 @@ export default function Inventory({
     movementTypes,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const [search, setSearch] = useState(filters.search ?? '');
     const [editing, setEditing] = useState<Item | null | 'new'>(null);
@@ -310,12 +324,12 @@ export default function Inventory({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Inventory"
-                description="Stationery, equipment and supplies."
+                title={t('Inventory')}
+                description={t('Stationery, equipment and supplies.')}
                 actions={
                     can.create ? (
                         <Button onClick={() => setEditing('new')}>
-                            <Plus aria-hidden /> New item
+                            <Plus aria-hidden /> {t('New item')}
                         </Button>
                     ) : null
                 }
@@ -324,7 +338,7 @@ export default function Inventory({
                 <SearchInput
                     value={search}
                     onChange={setSearch}
-                    placeholder="Name, code or category…"
+                    placeholder={t('Name, code or category…')}
                 />
                 <div className="flex items-center gap-2">
                     <Checkbox
@@ -341,9 +355,11 @@ export default function Inventory({
                             )
                         }
                     />
-                    <Label htmlFor="low-only">Low stock only</Label>
+                    <Label htmlFor="low-only">{t('Low stock only')}</Label>
                     {lowCount > 0 && (
-                        <TonePill tone="warning">{lowCount} low</TonePill>
+                        <TonePill tone="warning">
+                            {t('{lowCount} low', { lowCount })}
+                        </TonePill>
                     )}
                 </div>
             </div>
@@ -356,12 +372,12 @@ export default function Inventory({
                                     className="size-8 text-primary"
                                     aria-hidden
                                 />
-                                No items.
+                                {t('No items.')}
                             </div>
                         ) : (
                             <table className="w-full text-sm">
                                 <caption className="sr-only">
-                                    Inventory items
+                                    {t('Inventory items')}
                                 </caption>
                                 <thead className="border-b text-left text-xs text-muted-foreground uppercase">
                                     <tr>
@@ -369,19 +385,19 @@ export default function Inventory({
                                             scope="col"
                                             className="px-4 py-3 font-medium"
                                         >
-                                            Item
+                                            {t('Item')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="px-4 py-3 font-medium"
                                         >
-                                            Location
+                                            {t('Location')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="px-4 py-3 text-right font-medium"
                                         >
-                                            In stock
+                                            {t('In stock')}
                                         </th>
                                         {(can.edit || can.delete) && (
                                             <th
@@ -389,7 +405,7 @@ export default function Inventory({
                                                 className="px-4 py-3"
                                             >
                                                 <span className="sr-only">
-                                                    Actions
+                                                    {t('Actions')}
                                                 </span>
                                             </th>
                                         )}
@@ -440,14 +456,19 @@ export default function Inventory({
                                                                 <ArrowDownUp
                                                                     aria-hidden
                                                                 />{' '}
-                                                                Stock
+                                                                {t('Stock')}
                                                             </Button>
                                                         )}
                                                         {can.edit && (
                                                             <Button
                                                                 size="icon"
                                                                 variant="ghost"
-                                                                aria-label={`Edit ${item.name}`}
+                                                                aria-label={t(
+                                                                    'Edit {name}',
+                                                                    {
+                                                                        name: item.name,
+                                                                    },
+                                                                )}
                                                                 onClick={() =>
                                                                     setEditing(
                                                                         item,
@@ -466,8 +487,15 @@ export default function Inventory({
                                                                     action={destroy(
                                                                         item.id,
                                                                     )}
-                                                                    title="Delete item?"
-                                                                    description={`“${item.name}” and its history will be removed.`}
+                                                                    title={t(
+                                                                        'Delete item?',
+                                                                    )}
+                                                                    description={t(
+                                                                        '“{name}” and its history will be removed.',
+                                                                        {
+                                                                            name: item.name,
+                                                                        },
+                                                                    )}
                                                                 />
                                                             )}
                                                     </div>
@@ -483,12 +511,12 @@ export default function Inventory({
                 </div>
                 <Card>
                     <CardHeader>
-                        <CardTitle>Recent movements</CardTitle>
+                        <CardTitle>{t('Recent movements')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         {movements.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                Nothing recorded yet.
+                                {t('Nothing recorded yet.')}
                             </p>
                         ) : (
                             <ul className="space-y-3 text-sm">
@@ -550,5 +578,5 @@ export default function Inventory({
 }
 
 Inventory.layout = {
-    breadcrumbs: [{ title: 'Inventory', href: index() }],
+    breadcrumbs: [{ title: msg('Inventory'), href: index() }],
 };

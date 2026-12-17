@@ -11,6 +11,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/people/students';
 import type { EnumOption, SectionOption, Student, YearOption } from '@/types';
 import type { RouteFormDefinition } from '@/wayfinder';
@@ -39,6 +40,8 @@ export default function StudentForm({
     action,
     submitLabel,
 }: Props) {
+    const { t } = useTranslation();
+
     const currentYear = years.find((year) => year.is_current) ?? years[0];
     const today = new Date().toISOString().slice(0, 10);
 
@@ -52,12 +55,12 @@ export default function StudentForm({
                 <>
                     <Card>
                         <CardHeader>
-                            <CardTitle>Student</CardTitle>
+                            <CardTitle>{t('Student')}</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                             <FormField
                                 id="first_name"
-                                label="First name"
+                                label={t('First name')}
                                 error={errors.first_name}
                                 required
                             >
@@ -71,7 +74,7 @@ export default function StudentForm({
                             </FormField>
                             <FormField
                                 id="last_name"
-                                label="Last name"
+                                label={t('Last name')}
                                 error={errors.last_name}
                                 required
                             >
@@ -85,12 +88,12 @@ export default function StudentForm({
                             </FormField>
                             <FormField
                                 id="admission_no"
-                                label="Admission number"
+                                label={t('Admission number')}
                                 error={errors.admission_no}
                                 description={
                                     student
                                         ? undefined
-                                        : 'Leave empty to generate one.'
+                                        : t('Leave empty to generate one.')
                                 }
                             >
                                 <Input
@@ -103,7 +106,7 @@ export default function StudentForm({
                             </FormField>
                             <FormField
                                 id="gender"
-                                label="Gender"
+                                label={t('Gender')}
                                 error={errors.gender}
                                 required
                             >
@@ -114,7 +117,7 @@ export default function StudentForm({
                                     required
                                 >
                                     <option value="" disabled>
-                                        Select…
+                                        {t('Select…')}
                                     </option>
                                     {genders.map((gender) => (
                                         <option
@@ -128,7 +131,7 @@ export default function StudentForm({
                             </FormField>
                             <FormField
                                 id="date_of_birth"
-                                label="Date of birth"
+                                label={t('Date of birth')}
                                 error={errors.date_of_birth}
                                 required
                             >
@@ -143,7 +146,7 @@ export default function StudentForm({
                             </FormField>
                             <FormField
                                 id="admission_date"
-                                label="Admission date"
+                                label={t('Admission date')}
                                 error={errors.admission_date}
                                 required
                             >
@@ -159,9 +162,9 @@ export default function StudentForm({
                             </FormField>
                             <FormField
                                 id="email"
-                                label="Email"
+                                label={t('Email')}
                                 error={errors.email}
-                                description="Needed for a portal account."
+                                description={t('Needed for a portal account.')}
                             >
                                 <Input
                                     id="email"
@@ -172,7 +175,7 @@ export default function StudentForm({
                             </FormField>
                             <FormField
                                 id="blood_group"
-                                label="Blood group"
+                                label={t('Blood group')}
                                 error={errors.blood_group}
                             >
                                 <NativeSelect
@@ -180,7 +183,7 @@ export default function StudentForm({
                                     name="blood_group"
                                     defaultValue={student?.blood_group ?? ''}
                                 >
-                                    <option value="">Unknown</option>
+                                    <option value="">{t('Unknown')}</option>
                                     {bloodGroups.map((group) => (
                                         <option key={group} value={group}>
                                             {group}
@@ -191,7 +194,7 @@ export default function StudentForm({
                             {student && (
                                 <FormField
                                     id="status"
-                                    label="Status"
+                                    label={t('Status')}
                                     error={errors.status}
                                     required
                                 >
@@ -216,16 +219,17 @@ export default function StudentForm({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Confidential details</CardTitle>
+                            <CardTitle>{t('Confidential details')}</CardTitle>
                             <CardDescription>
-                                Encrypted at rest and only shown to staff who
-                                can edit students.
+                                {t(
+                                    'Encrypted at rest and only shown to staff who can edit students.',
+                                )}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-5 sm:grid-cols-2">
                             <FormField
                                 id="national_id"
-                                label="National ID"
+                                label={t('National ID')}
                                 error={errors.national_id}
                             >
                                 <Input
@@ -238,7 +242,7 @@ export default function StudentForm({
                             </FormField>
                             <FormField
                                 id="address"
-                                label="Address"
+                                label={t('Address')}
                                 error={errors.address}
                             >
                                 <Input
@@ -250,10 +254,12 @@ export default function StudentForm({
                             </FormField>
                             <FormField
                                 id="medical_notes"
-                                label="Medical notes"
+                                label={t('Medical notes')}
                                 error={errors.medical_notes}
                                 className="sm:col-span-2"
-                                description="Allergies, conditions and medication."
+                                description={t(
+                                    'Allergies, conditions and medication.',
+                                )}
                             >
                                 <Textarea
                                     id="medical_notes"
@@ -269,16 +275,17 @@ export default function StudentForm({
                     {!student && currentYear && (
                         <Card>
                             <CardHeader>
-                                <CardTitle>Enrollment</CardTitle>
+                                <CardTitle>{t('Enrollment')}</CardTitle>
                                 <CardDescription>
-                                    Optionally place the student in a section
-                                    now.
+                                    {t(
+                                        'Optionally place the student in a section now.',
+                                    )}
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="grid gap-5 sm:grid-cols-2">
                                 <FormField
                                     id="enrollment_year"
-                                    label="Academic year"
+                                    label={t('Academic year')}
                                     error={
                                         errors['enrollment.academic_year_id']
                                     }
@@ -293,17 +300,18 @@ export default function StudentForm({
                                                 key={year.id}
                                                 value={year.id}
                                             >
-                                                {year.name}
                                                 {year.is_current
-                                                    ? ' (current)'
-                                                    : ''}
+                                                    ? t('{year} (current)', {
+                                                          year: year.name,
+                                                      })
+                                                    : `${year.name}`}
                                             </option>
                                         ))}
                                     </NativeSelect>
                                 </FormField>
                                 <FormField
                                     id="enrollment_section"
-                                    label="Section"
+                                    label={t('Section')}
                                     error={errors['enrollment.section_id']}
                                 >
                                     <NativeSelect
@@ -312,7 +320,7 @@ export default function StudentForm({
                                         defaultValue=""
                                     >
                                         <option value="">
-                                            Do not enroll yet
+                                            {t('Do not enroll yet')}
                                         </option>
                                         {sections.map((section) => (
                                             <option
@@ -333,7 +341,7 @@ export default function StudentForm({
                             {submitLabel}
                         </Button>
                         <Button variant="ghost" asChild>
-                            <Link href={index()}>Cancel</Link>
+                            <Link href={index()}>{t('Cancel')}</Link>
                         </Button>
                     </div>
                 </>

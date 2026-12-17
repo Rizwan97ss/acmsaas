@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { show as importPage } from '@/routes/imports';
 import { create, index, show } from '@/routes/people/students';
 import type { EnumOption, Paginated, SectionOption, Student } from '@/types';
@@ -28,6 +30,8 @@ export default function StudentsIndex({
     statuses,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const { values, update } = useTableFilters(index.url(), {
         search: filters.search ?? '',
         section_id: filters.section_id ?? '',
@@ -37,7 +41,7 @@ export default function StudentsIndex({
     const columns: Column<Student>[] = [
         {
             key: 'name',
-            header: 'Student',
+            header: t('Student'),
             cell: (student) => (
                 <Link
                     href={show(student.id)}
@@ -54,7 +58,7 @@ export default function StudentsIndex({
         },
         {
             key: 'section',
-            header: 'Class',
+            header: t('Class'),
             cell: (student) =>
                 student.current_enrollment?.section ? (
                     <span>
@@ -67,17 +71,19 @@ export default function StudentsIndex({
                         )}
                     </span>
                 ) : (
-                    <span className="text-muted-foreground">Not enrolled</span>
+                    <span className="text-muted-foreground">
+                        {t('Not enrolled')}
+                    </span>
                 ),
         },
         {
             key: 'gender',
-            header: 'Gender',
+            header: t('Gender'),
             cell: (student) => student.gender_label,
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (student) => (
                 <Badge
                     variant={
@@ -90,17 +96,17 @@ export default function StudentsIndex({
         },
         {
             key: 'portal',
-            header: 'Portal',
+            header: t('Portal'),
             cell: (student) =>
                 student.has_portal_account ? (
                     <KeyRound
                         className="size-4 text-emerald-600"
-                        aria-label="Has a portal account"
+                        aria-label={t('Has a portal account')}
                     />
                 ) : (
                     <span
                         className="text-muted-foreground"
-                        aria-label="No portal account"
+                        aria-label={t('No portal account')}
                     >
                         —
                     </span>
@@ -111,19 +117,21 @@ export default function StudentsIndex({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Students"
-                description="Student records, their current class and portal access."
+                title={t('Students')}
+                description={t(
+                    'Student records, their current class and portal access.',
+                )}
                 actions={
                     can.create && (
                         <>
                             <Button variant="outline" asChild>
                                 <Link href={importPage('students')}>
-                                    <FileUp aria-hidden /> Import
+                                    <FileUp aria-hidden /> {t('Import')}
                                 </Link>
                             </Button>
                             <Button asChild>
                                 <Link href={create()}>
-                                    <Plus aria-hidden /> New student
+                                    <Plus aria-hidden /> {t('New student')}
                                 </Link>
                             </Button>
                         </>
@@ -136,15 +144,15 @@ export default function StudentsIndex({
                     onChange={(search) =>
                         update({ search }, { debounce: true })
                     }
-                    placeholder="Name, admission no. or exact national ID"
+                    placeholder={t('Name, admission no. or exact national ID')}
                 />
                 <NativeSelect
-                    aria-label="Filter by section"
+                    aria-label={t('Filter by section')}
                     value={values.section_id}
                     onChange={(e) => update({ section_id: e.target.value })}
                     className="md:w-56"
                 >
-                    <option value="">All sections</option>
+                    <option value="">{t('All sections')}</option>
                     {sections.map((section) => (
                         <option key={section.id} value={section.id}>
                             {section.name}
@@ -152,12 +160,12 @@ export default function StudentsIndex({
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Filter by status"
+                    aria-label={t('Filter by status')}
                     value={values.status}
                     onChange={(e) => update({ status: e.target.value })}
                     className="md:w-44"
                 >
-                    <option value="">Any status</option>
+                    <option value="">{t('Any status')}</option>
                     {statuses.map((status) => (
                         <option key={status.value} value={status.value}>
                             {status.label}
@@ -166,11 +174,11 @@ export default function StudentsIndex({
                 </NativeSelect>
             </div>
             <DataTable
-                caption="Students"
+                caption={t('Students')}
                 rows={students.data}
                 columns={columns}
                 rowKey={(student) => student.id}
-                empty="No students match these filters."
+                empty={t('No students match these filters.')}
             />
             <Pagination meta={students.meta} />
         </div>
@@ -178,5 +186,5 @@ export default function StudentsIndex({
 }
 
 StudentsIndex.layout = {
-    breadcrumbs: [{ title: 'Students', href: index() }],
+    breadcrumbs: [{ title: msg('Students'), href: index() }],
 };

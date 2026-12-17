@@ -6,12 +6,15 @@ import QuestionEditor from '@/components/assessment/question-editor';
 import Pagination from '@/components/data/pagination';
 import SearchInput from '@/components/data/search-input';
 import FormField from '@/components/form-field';
+import RichText from '@/components/locale/rich-text';
 import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index as exams } from '@/routes/academics/online-exams';
 import {
     destroy,
@@ -78,6 +81,8 @@ export default function QuestionBank({
     difficulties,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const [editing, setEditing] = useState<number | 'new' | null>(null);
     const { values, update: filter } = useTableFilters(index.url(), {
         search: filters.search ?? '',
@@ -95,7 +100,7 @@ export default function QuestionBank({
         <>
             <FormField
                 id="bank-subject"
-                label="Subject"
+                label={t('Subject')}
                 required
                 error={errors.subject_id}
             >
@@ -104,7 +109,7 @@ export default function QuestionBank({
                     value={meta.subject_id}
                     onChange={(event) => set('subject_id', event.target.value)}
                 >
-                    <option value="">Choose…</option>
+                    <option value="">{t('Choose…')}</option>
                     {subjects.map((subject) => (
                         <option key={subject.id} value={subject.id}>
                             {subject.name}
@@ -114,9 +119,11 @@ export default function QuestionBank({
             </FormField>
             <FormField
                 id="bank-class"
-                label="Class"
+                label={t('Class')}
                 error={errors.school_class_id}
-                description="Leave on “Any class” to reuse it across classes."
+                description={t(
+                    'Leave on “Any class” to reuse it across classes.',
+                )}
             >
                 <NativeSelect
                     id="bank-class"
@@ -125,7 +132,7 @@ export default function QuestionBank({
                         set('school_class_id', event.target.value)
                     }
                 >
-                    <option value="">Any class</option>
+                    <option value="">{t('Any class')}</option>
                     {classes.map((option) => (
                         <option key={option.id} value={option.id}>
                             {option.name}
@@ -135,7 +142,7 @@ export default function QuestionBank({
             </FormField>
             <FormField
                 id="bank-difficulty"
-                label="Difficulty"
+                label={t('Difficulty')}
                 error={errors.difficulty}
             >
                 <NativeSelect
@@ -150,12 +157,12 @@ export default function QuestionBank({
                     ))}
                 </NativeSelect>
             </FormField>
-            <FormField id="bank-topic" label="Topic" error={errors.topic}>
+            <FormField id="bank-topic" label={t('Topic')} error={errors.topic}>
                 <Input
                     id="bank-topic"
                     value={meta.topic}
                     onChange={(event) => set('topic', event.target.value)}
-                    placeholder="e.g. Fractions"
+                    placeholder={t('e.g. Fractions')}
                 />
             </FormField>
         </>
@@ -178,13 +185,15 @@ export default function QuestionBank({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Question bank"
-                description="Reusable questions for your subjects. Add them to any exam; each exam keeps its own copy."
+                title={t('Question bank')}
+                description={t(
+                    'Reusable questions for your subjects. Add them to any exam; each exam keeps its own copy.',
+                )}
                 actions={
                     can.create &&
                     editing === null && (
                         <Button onClick={() => setEditing('new')}>
-                            <Plus aria-hidden /> New question
+                            <Plus aria-hidden /> {t('New question')}
                         </Button>
                     )
                 }
@@ -196,17 +205,17 @@ export default function QuestionBank({
                     onChange={(search) =>
                         filter({ search }, { debounce: true })
                     }
-                    placeholder="Question text or topic"
+                    placeholder={t('Question text or topic')}
                 />
                 <NativeSelect
-                    aria-label="Subject"
+                    aria-label={t('Subject')}
                     value={values.subject_id}
                     onChange={(event) =>
                         filter({ subject_id: event.target.value })
                     }
                     className="lg:w-44"
                 >
-                    <option value="">All subjects</option>
+                    <option value="">{t('All subjects')}</option>
                     {subjects.map((subject) => (
                         <option key={subject.id} value={subject.id}>
                             {subject.name}
@@ -214,14 +223,14 @@ export default function QuestionBank({
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Class"
+                    aria-label={t('Class')}
                     value={values.class_id}
                     onChange={(event) =>
                         filter({ class_id: event.target.value })
                     }
                     className="lg:w-40"
                 >
-                    <option value="">All classes</option>
+                    <option value="">{t('All classes')}</option>
                     {classes.map((option) => (
                         <option key={option.id} value={option.id}>
                             {option.name}
@@ -229,12 +238,12 @@ export default function QuestionBank({
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Question type"
+                    aria-label={t('Question type')}
                     value={values.type}
                     onChange={(event) => filter({ type: event.target.value })}
                     className="lg:w-44"
                 >
-                    <option value="">All types</option>
+                    <option value="">{t('All types')}</option>
                     {questionTypes.map((type) => (
                         <option key={type.value} value={type.value}>
                             {type.label}
@@ -242,14 +251,14 @@ export default function QuestionBank({
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Difficulty"
+                    aria-label={t('Difficulty')}
                     value={values.difficulty}
                     onChange={(event) =>
                         filter({ difficulty: event.target.value })
                     }
                     className="lg:w-36"
                 >
-                    <option value="">Any difficulty</option>
+                    <option value="">{t('Any difficulty')}</option>
                     {difficulties.map((difficulty) => (
                         <option key={difficulty.value} value={difficulty.value}>
                             {difficulty.label}
@@ -276,17 +285,25 @@ export default function QuestionBank({
                         className="mx-auto size-8 text-muted-foreground"
                         aria-hidden
                     />
-                    <p className="mt-3 font-medium">No questions in the bank</p>
+                    <p className="mt-3 font-medium">
+                        {t('No questions in the bank')}
+                    </p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Add questions here, or use the bookmark button on any
-                        question in an{' '}
-                        <a
-                            href={exams.url()}
-                            className="underline hover:text-primary"
-                        >
-                            online exam
-                        </a>{' '}
-                        to save it for reuse.
+                        <RichText
+                            text={t(
+                                'Add questions here, or use the bookmark button on any question in an <link>online exam</link> to save it for reuse.',
+                            )}
+                            tags={{
+                                link: (words) => (
+                                    <a
+                                        href={exams.url()}
+                                        className="underline hover:text-primary"
+                                    >
+                                        {words}
+                                    </a>
+                                ),
+                            }}
+                        />
                     </p>
                 </div>
             ) : (
@@ -316,29 +333,25 @@ export default function QuestionBank({
                                 negativeMarks={question.negative_marks}
                                 options={question.options}
                                 answerKey={question.answer_key}
-                                meta={
-                                    <>
-                                        {' '}
-                                        · {question.subject}
-                                        {question.class
-                                            ? ` · ${question.class}`
-                                            : ''}
-                                        {question.topic
-                                            ? ` · ${question.topic}`
-                                            : ''}
-                                        {question.author
-                                            ? ` · by ${question.author}`
-                                            : ''}{' '}
-                                        <TonePill
-                                            tone={
-                                                difficultyTone[
-                                                    question.difficulty
-                                                ]
-                                            }
-                                        >
-                                            {question.difficulty_label}
-                                        </TonePill>
-                                    </>
+                                meta={[
+                                    question.subject,
+                                    question.class,
+                                    question.topic,
+                                    question.author &&
+                                        t('by {name}', {
+                                            name: question.author,
+                                        }),
+                                ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                badge={
+                                    <TonePill
+                                        tone={
+                                            difficultyTone[question.difficulty]
+                                        }
+                                    >
+                                        {question.difficulty_label}
+                                    </TonePill>
                                 }
                                 actions={
                                     question.can_edit && (
@@ -347,7 +360,7 @@ export default function QuestionBank({
                                                 size="icon"
                                                 variant="ghost"
                                                 className="size-8"
-                                                aria-label="Edit question"
+                                                aria-label={t('Edit question')}
                                                 onClick={() =>
                                                     setEditing(question.id)
                                                 }
@@ -358,7 +371,9 @@ export default function QuestionBank({
                                                 size="icon"
                                                 variant="ghost"
                                                 className="size-8 text-destructive"
-                                                aria-label="Delete question"
+                                                aria-label={t(
+                                                    'Delete question',
+                                                )}
                                                 onClick={() =>
                                                     router.delete(
                                                         destroy.url(
@@ -387,7 +402,7 @@ export default function QuestionBank({
 
 QuestionBank.layout = {
     breadcrumbs: [
-        { title: 'Online exams', href: exams() },
-        { title: 'Question bank', href: index() },
+        { title: msg('Online exams'), href: exams() },
+        { title: msg('Question bank'), href: index() },
     ],
 };

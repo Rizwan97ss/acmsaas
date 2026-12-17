@@ -3,6 +3,7 @@ import { Bell } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { useTranslation } from '@/hooks/use-translation';
 import { index as notifications } from '@/routes/notifications';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
@@ -11,6 +12,8 @@ export function AppSidebarHeader({
 }: {
     breadcrumbs?: BreadcrumbItemType[];
 }) {
+    const { t } = useTranslation();
+
     const unread = usePage().props.auth.unreadNotifications ?? 0;
 
     return (
@@ -24,8 +27,8 @@ export function AppSidebarHeader({
                     href={notifications()}
                     aria-label={
                         unread > 0
-                            ? `Notifications, ${unread} unread`
-                            : 'Notifications'
+                            ? t('Notifications, {unread} unread', { unread })
+                            : t('Notifications')
                     }
                 >
                     <Bell aria-hidden />

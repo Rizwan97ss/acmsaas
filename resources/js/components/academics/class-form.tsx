@@ -15,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/academics/classes';
 import type { Option, SectionData, SubjectOption } from '@/types';
 
@@ -49,6 +50,8 @@ export default function ClassForm({
     method,
     submitLabel,
 }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm<ClassFormData>(
         initial ?? {
             name: '',
@@ -113,12 +116,12 @@ export default function ClassForm({
         <form onSubmit={submit} className="space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Class</CardTitle>
+                    <CardTitle>{t('Class')}</CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-5 sm:grid-cols-[2fr_1fr]">
                     <FormField
                         id="name"
-                        label="Name"
+                        label={t('Name')}
                         error={errors.name}
                         required
                     >
@@ -128,16 +131,16 @@ export default function ClassForm({
                             onChange={(e) =>
                                 form.setData('name', e.target.value)
                             }
-                            placeholder="Grade 5"
+                            placeholder={t('Grade 5')}
                             required
                         />
                     </FormField>
                     <FormField
                         id="level"
-                        label="Level"
+                        label={t('Level')}
                         error={errors.level}
                         required
-                        description="Sort order, e.g. 5."
+                        description={t('Sort order, e.g. 5.')}
                     >
                         <Input
                             id="level"
@@ -153,7 +156,7 @@ export default function ClassForm({
                     </FormField>
                     <FormField
                         id="description"
-                        label="Description"
+                        label={t('Description')}
                         error={errors.description}
                         className="sm:col-span-2"
                     >
@@ -171,9 +174,9 @@ export default function ClassForm({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Sections</CardTitle>
+                    <CardTitle>{t('Sections')}</CardTitle>
                     <CardDescription>
-                        Sections used in a timetable cannot be removed.
+                        {t('Sections used in a timetable cannot be removed.')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -183,11 +186,13 @@ export default function ClassForm({
                             className="grid items-start gap-3 rounded-lg border p-3 sm:grid-cols-[6rem_6rem_7rem_1fr_auto]"
                         >
                             <legend className="sr-only">
-                                Section {section.name}
+                                {t('Section {section}', {
+                                    section: section.name,
+                                })}
                             </legend>
                             <FormField
                                 id={`section-${i}-name`}
-                                label="Name"
+                                label={t('Name')}
                                 error={errors[`sections.${i}.name`]}
                             >
                                 <Input
@@ -203,7 +208,7 @@ export default function ClassForm({
                             </FormField>
                             <FormField
                                 id={`section-${i}-capacity`}
-                                label="Capacity"
+                                label={t('Capacity')}
                                 error={errors[`sections.${i}.capacity`]}
                             >
                                 <Input
@@ -223,7 +228,7 @@ export default function ClassForm({
                             </FormField>
                             <FormField
                                 id={`section-${i}-room`}
-                                label="Room"
+                                label={t('Room')}
                                 error={errors[`sections.${i}.room`]}
                             >
                                 <Input
@@ -238,7 +243,7 @@ export default function ClassForm({
                             </FormField>
                             <FormField
                                 id={`section-${i}-teacher`}
-                                label="Class teacher"
+                                label={t('Class teacher')}
                                 error={errors[`sections.${i}.class_teacher_id`]}
                             >
                                 <NativeSelect
@@ -253,7 +258,9 @@ export default function ClassForm({
                                         })
                                     }
                                 >
-                                    <option value="">Not assigned</option>
+                                    <option value="">
+                                        {t('Not assigned')}
+                                    </option>
                                     {teachers.map((teacher) => (
                                         <option
                                             key={teacher.id}
@@ -269,7 +276,9 @@ export default function ClassForm({
                                 variant="ghost"
                                 size="icon"
                                 className="sm:mt-6"
-                                aria-label={`Remove section ${section.name}`}
+                                aria-label={t('Remove section {section}', {
+                                    section: section.name,
+                                })}
                                 onClick={() =>
                                     form.setData(
                                         'sections',
@@ -301,23 +310,25 @@ export default function ClassForm({
                             ])
                         }
                     >
-                        <Plus aria-hidden /> Add section
+                        <Plus aria-hidden /> {t('Add section')}
                     </Button>
                 </CardContent>
             </Card>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Subjects</CardTitle>
+                    <CardTitle>{t('Subjects')}</CardTitle>
                     <CardDescription>
-                        Choose the subjects taught in this class and their
-                        weekly periods ({totalPeriods} in total).
+                        {t(
+                            'Choose the subjects taught in this class and their weekly periods ({totalPeriods} in total).',
+                            { totalPeriods },
+                        )}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-2">
                     {subjects.length === 0 && (
                         <p className="text-sm text-muted-foreground">
-                            Create subjects first.
+                            {t('Create subjects first.')}
                         </p>
                     )}
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -361,7 +372,10 @@ export default function ClassForm({
                                             type="number"
                                             min={0}
                                             max={40}
-                                            aria-label={`${subject.name} periods per week`}
+                                            aria-label={t(
+                                                '{subject} periods per week',
+                                                { subject: subject.name },
+                                            )}
                                             value={allocation.get(subject.id)}
                                             onChange={(e) =>
                                                 setPeriods(
@@ -385,7 +399,7 @@ export default function ClassForm({
                     {submitLabel}
                 </Button>
                 <Button variant="ghost" asChild>
-                    <Link href={index()}>Cancel</Link>
+                    <Link href={index()}>{t('Cancel')}</Link>
                 </Button>
             </div>
         </form>

@@ -18,6 +18,8 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { store as storeCategory } from '@/routes/finance/expense-categories';
 import { index, review, store, update } from '@/routes/finance/expenses';
 import type { EnumOption, Option, Paginated } from '@/types';
@@ -70,6 +72,8 @@ function ExpenseDialog({
     methods: EnumOption[];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const money = useMoney(expense?.currency);
     const form = useForm({
         expense_category_id:
@@ -98,15 +102,17 @@ function ExpenseDialog({
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-lg">
                 <DialogTitle>
-                    {expense ? 'Edit expense' : 'Submit expense'}
+                    {expense ? t('Edit expense') : t('Submit expense')}
                 </DialogTitle>
                 <DialogDescription>
-                    Expenses reach the books once someone else approves them.
+                    {t(
+                        'Expenses reach the books once someone else approves them.',
+                    )}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     <FormField
                         id="exp-payee"
-                        label="Paid to"
+                        label={t('Paid to')}
                         error={form.errors.payee}
                         required
                     >
@@ -121,7 +127,7 @@ function ExpenseDialog({
                     </FormField>
                     <FormField
                         id="exp-category"
-                        label="Category"
+                        label={t('Category')}
                         error={form.errors.expense_category_id}
                         required
                     >
@@ -144,7 +150,7 @@ function ExpenseDialog({
                     </FormField>
                     <FormField
                         id="exp-description"
-                        label="Description"
+                        label={t('Description')}
                         error={form.errors.description}
                         required
                         className="sm:col-span-2"
@@ -160,7 +166,9 @@ function ExpenseDialog({
                     </FormField>
                     <FormField
                         id="exp-amount"
-                        label={`Amount (${money.currency})`}
+                        label={t('Amount ({currency})', {
+                            currency: money.currency,
+                        })}
                         error={form.errors.amount}
                         required
                     >
@@ -178,7 +186,7 @@ function ExpenseDialog({
                     </FormField>
                     <FormField
                         id="exp-date"
-                        label="Date"
+                        label={t('Date')}
                         error={form.errors.spent_on}
                         required
                     >
@@ -194,7 +202,7 @@ function ExpenseDialog({
                     </FormField>
                     <FormField
                         id="exp-method"
-                        label="Paid by"
+                        label={t('Paid by')}
                         error={form.errors.method}
                         required
                     >
@@ -214,7 +222,7 @@ function ExpenseDialog({
                     </FormField>
                     <FormField
                         id="exp-reference"
-                        label="Reference"
+                        label={t('Reference')}
                         error={form.errors.reference}
                     >
                         <Input
@@ -223,13 +231,13 @@ function ExpenseDialog({
                             onChange={(e) =>
                                 form.setData('reference', e.target.value)
                             }
-                            placeholder="Bill or cheque no."
+                            placeholder={t('Bill or cheque no.')}
                         />
                     </FormField>
                     <div className="flex items-end gap-2 sm:col-span-2">
                         <Input
-                            aria-label="New category"
-                            placeholder="New category…"
+                            aria-label={t('New category')}
+                            placeholder={t('New category…')}
                             value={newCategory}
                             onChange={(e) => setNewCategory(e.target.value)}
                         />
@@ -249,12 +257,12 @@ function ExpenseDialog({
                                 )
                             }
                         >
-                            Add category
+                            {t('Add category')}
                         </Button>
                     </div>
                     <div className="flex justify-end sm:col-span-2">
                         <Button type="submit" disabled={form.processing}>
-                            {expense ? 'Save changes' : 'Submit expense'}
+                            {expense ? t('Save changes') : t('Submit expense')}
                         </Button>
                     </div>
                 </form>
@@ -272,6 +280,8 @@ export default function ExpensesIndex({
     filters,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const money = useMoney();
     const format = useFormat();
     const [editing, setEditing] = useState<Expense | 'new' | null>(null);
@@ -292,7 +302,7 @@ export default function ExpensesIndex({
     ): void => {
         const note =
             decision === 'rejected'
-                ? window.prompt('Reason for rejecting (optional)')
+                ? window.prompt(t('Reason for rejecting (optional)'))
                 : null;
         router.post(
             review.url(expense.id),
@@ -304,36 +314,41 @@ export default function ExpensesIndex({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Expenses"
-                description="Spending submitted for approval, and what has been approved."
+                title={t('Expenses')}
+                description={t(
+                    'Spending submitted for approval, and what has been approved.',
+                )}
                 actions={
                     can.create && (
                         <Button onClick={() => setEditing('new')}>
-                            <Plus aria-hidden /> Submit expense
+                            <Plus aria-hidden /> {t('Submit expense')}
                         </Button>
                     )
                 }
             />
-            <section aria-label="Totals" className="grid gap-4 sm:grid-cols-2">
+            <section
+                aria-label={t('Totals')}
+                className="grid gap-4 sm:grid-cols-2"
+            >
                 <StatCard
-                    label="Approved"
+                    label={t('Approved')}
                     value={money.format(totals.approved)}
                     tone="pink"
                 />
                 <StatCard
-                    label="Awaiting approval"
+                    label={t('Awaiting approval')}
                     value={money.format(totals.pending)}
                     tone="orange"
                 />
             </section>
             <div className="flex flex-col gap-2 sm:flex-row">
                 <NativeSelect
-                    aria-label="Status"
+                    aria-label={t('Status')}
                     value={filters.status ?? ''}
                     onChange={(e) => visit({ status: e.target.value })}
                     className="sm:w-44"
                 >
-                    <option value="">Any status</option>
+                    <option value="">{t('Any status')}</option>
                     {statuses.map((status) => (
                         <option key={status.value} value={status.value}>
                             {status.label}
@@ -341,7 +356,7 @@ export default function ExpensesIndex({
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Category"
+                    aria-label={t('Category')}
                     value={filters.category_id ?? ''}
                     onChange={(e) =>
                         visit({
@@ -353,7 +368,7 @@ export default function ExpensesIndex({
                     }
                     className="sm:w-52"
                 >
-                    <option value="">All categories</option>
+                    <option value="">{t('All categories')}</option>
                     {categories.map((category) => (
                         <option key={category.id} value={category.id}>
                             {category.name}
@@ -362,7 +377,7 @@ export default function ExpensesIndex({
                 </NativeSelect>
                 <Input
                     type="month"
-                    aria-label="Month"
+                    aria-label={t('Month')}
                     value={filters.month ?? ''}
                     onChange={(e) => visit({ month: e.target.value })}
                     className="sm:w-44"
@@ -385,15 +400,21 @@ export default function ExpensesIndex({
                                 {expense.description}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                                {expense.number} ·{' '}
-                                {format.date(`${expense.spent_on}T12:00:00Z`)} ·{' '}
-                                {expense.method_label}
-                                {expense.submitted_by
-                                    ? ` · by ${expense.submitted_by}`
-                                    : ''}
-                                {expense.review_note
-                                    ? ` · “${expense.review_note}”`
-                                    : ''}
+                                {[
+                                    expense.number,
+                                    format.date(
+                                        `${expense.spent_on}T12:00:00Z`,
+                                    ),
+                                    expense.method_label,
+                                    expense.submitted_by &&
+                                        t('by {name}', {
+                                            name: expense.submitted_by,
+                                        }),
+                                    expense.review_note &&
+                                        `“${expense.review_note}”`,
+                                ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
                             </p>
                         </div>
                         <p className="text-lg font-bold tabular-nums">
@@ -413,7 +434,7 @@ export default function ExpensesIndex({
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    aria-label="Edit"
+                                    aria-label={t('Edit')}
                                     onClick={() => setEditing(expense)}
                                 >
                                     <Pencil aria-hidden />
@@ -428,7 +449,7 @@ export default function ExpensesIndex({
                                             decide(expense, 'approved')
                                         }
                                     >
-                                        <Check aria-hidden /> Approve
+                                        <Check aria-hidden /> {t('Approve')}
                                     </Button>
                                     <Button
                                         size="sm"
@@ -437,7 +458,7 @@ export default function ExpensesIndex({
                                             decide(expense, 'rejected')
                                         }
                                     >
-                                        <X aria-hidden /> Reject
+                                        <X aria-hidden /> {t('Reject')}
                                     </Button>
                                 </>
                             )}
@@ -446,7 +467,7 @@ export default function ExpensesIndex({
                 ))}
                 {expenses.data.length === 0 && (
                     <li className="p-8 text-center text-sm text-muted-foreground">
-                        No expenses found.
+                        {t('No expenses found.')}
                     </li>
                 )}
             </ul>
@@ -465,5 +486,5 @@ export default function ExpensesIndex({
 }
 
 ExpensesIndex.layout = {
-    breadcrumbs: [{ title: 'Expenses', href: index() }],
+    breadcrumbs: [{ title: msg('Expenses'), href: index() }],
 };

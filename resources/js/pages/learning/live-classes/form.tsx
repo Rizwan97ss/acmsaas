@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index, store, update } from '@/routes/learning/live-classes';
 import type { TeachingOption } from '@/types/learning';
 
@@ -43,6 +45,8 @@ export default function LiveClassForm({
     providers,
     courses,
 }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm<
         AudienceValue & {
             title: string;
@@ -91,8 +95,14 @@ export default function LiveClassForm({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={liveClass ? 'Edit live class' : 'Schedule a live class'}
-                description="Students in the class are notified now and reminded shortly before it starts. The meeting link only appears to them when it is time to join."
+                title={
+                    liveClass
+                        ? t('Edit live class')
+                        : t('Schedule a live class')
+                }
+                description={t(
+                    'Students in the class are notified now and reminded shortly before it starts. The meeting link only appears to them when it is time to join.',
+                )}
             />
             <form
                 onSubmit={submit}
@@ -108,7 +118,7 @@ export default function LiveClassForm({
                 />
                 <FormField
                     id="course"
-                    label="Course (optional)"
+                    label={t('Course (optional)')}
                     error={form.errors.course_id}
                 >
                     <NativeSelect
@@ -123,7 +133,7 @@ export default function LiveClassForm({
                             )
                         }
                     >
-                        <option value="">None</option>
+                        <option value="">{t('None')}</option>
                         {matchingCourses.map((course) => (
                             <option key={course.id} value={course.id}>
                                 {course.title}
@@ -133,7 +143,7 @@ export default function LiveClassForm({
                 </FormField>
                 <FormField
                     id="title"
-                    label="Title"
+                    label={t('Title')}
                     required
                     error={form.errors.title}
                     className="sm:col-span-2"
@@ -144,12 +154,12 @@ export default function LiveClassForm({
                         onChange={(event) =>
                             form.setData('title', event.target.value)
                         }
-                        placeholder="e.g. Revision: photosynthesis"
+                        placeholder={t('e.g. Revision: photosynthesis')}
                     />
                 </FormField>
                 <FormField
                     id="provider"
-                    label="Meeting tool"
+                    label={t('Meeting tool')}
                     required
                     error={form.errors.provider}
                 >
@@ -169,10 +179,10 @@ export default function LiveClassForm({
                 </FormField>
                 <FormField
                     id="meeting_url"
-                    label="Meeting link"
+                    label={t('Meeting link')}
                     required
                     error={form.errors.meeting_url}
-                    description="Stored encrypted."
+                    description={t('Stored encrypted.')}
                 >
                     <Input
                         id="meeting_url"
@@ -186,7 +196,7 @@ export default function LiveClassForm({
                 </FormField>
                 <FormField
                     id="starts_at"
-                    label="Starts"
+                    label={t('Starts')}
                     required
                     error={form.errors.starts_at}
                 >
@@ -201,7 +211,7 @@ export default function LiveClassForm({
                 </FormField>
                 <FormField
                     id="duration"
-                    label="Duration (minutes)"
+                    label={t('Duration (minutes)')}
                     required
                     error={form.errors.duration_minutes}
                 >
@@ -221,7 +231,7 @@ export default function LiveClassForm({
                 </FormField>
                 <FormField
                     id="description"
-                    label="What to prepare"
+                    label={t('What to prepare')}
                     error={form.errors.description}
                     className="sm:col-span-2"
                 >
@@ -237,14 +247,16 @@ export default function LiveClassForm({
                 <div className="flex gap-2 sm:col-span-2">
                     <Button type="submit" disabled={form.processing}>
                         {form.processing && <Spinner />}
-                        {liveClass ? 'Save changes' : 'Schedule and notify'}
+                        {liveClass
+                            ? t('Save changes')
+                            : t('Schedule and notify')}
                     </Button>
                     <Button
                         type="button"
                         variant="ghost"
                         onClick={() => history.back()}
                     >
-                        Cancel
+                        {t('Cancel')}
                     </Button>
                 </div>
             </form>
@@ -253,5 +265,5 @@ export default function LiveClassForm({
 }
 
 LiveClassForm.layout = {
-    breadcrumbs: [{ title: 'Live classes', href: index() }],
+    breadcrumbs: [{ title: msg('Live classes'), href: index() }],
 };

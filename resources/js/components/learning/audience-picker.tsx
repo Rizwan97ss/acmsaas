@@ -1,5 +1,6 @@
 import FormField from '@/components/form-field';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useTranslation } from '@/hooks/use-translation';
 import type { TeachingOption } from '@/types/learning';
 import StudentChooser from './student-chooser';
 
@@ -29,15 +30,17 @@ export default function AudiencePicker({
     allowStudents?: boolean;
     rosterUrl?: (query: Record<string, string>) => string;
 }) {
+    const { t } = useTranslation();
+
     const selectedClass = options.find(
         (option) => option.id === value.school_class_id,
     );
     if (options.length === 0) {
         return (
             <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground sm:col-span-2">
-                You are not timetabled to teach any class yet. Ask an
-                administrator to add you to the timetable or make you a class
-                teacher.
+                {t(
+                    'You are not timetabled to teach any class yet. Ask an administrator to add you to the timetable or make you a class teacher.',
+                )}
             </p>
         );
     }
@@ -46,7 +49,7 @@ export default function AudiencePicker({
         <>
             <FormField
                 id="audience-class"
-                label="Class"
+                label={t('Class')}
                 required
                 error={errors.school_class_id}
             >
@@ -66,7 +69,7 @@ export default function AudiencePicker({
                         })
                     }
                 >
-                    <option value="">Choose…</option>
+                    <option value="">{t('Choose…')}</option>
                     {options.map((option) => (
                         <option key={option.id} value={option.id}>
                             {option.name}
@@ -76,9 +79,11 @@ export default function AudiencePicker({
             </FormField>
             <FormField
                 id="audience-section"
-                label="Section"
+                label={t('Section')}
                 error={errors.section_id}
-                description="Leave on “All sections” to share with the whole class."
+                description={t(
+                    'Leave on “All sections” to share with the whole class.',
+                )}
             >
                 <NativeSelect
                     id="audience-section"
@@ -95,7 +100,7 @@ export default function AudiencePicker({
                         })
                     }
                 >
-                    <option value="">All sections</option>
+                    <option value="">{t('All sections')}</option>
                     {selectedClass?.sections.map((section) => (
                         <option key={section.id} value={section.id}>
                             {section.name}
@@ -105,7 +110,7 @@ export default function AudiencePicker({
             </FormField>
             <FormField
                 id="audience-subject"
-                label="Subject"
+                label={t('Subject')}
                 required
                 error={errors.subject_id}
             >
@@ -123,7 +128,7 @@ export default function AudiencePicker({
                         })
                     }
                 >
-                    <option value="">Choose…</option>
+                    <option value="">{t('Choose…')}</option>
                     {selectedClass?.subjects.map((subject) => (
                         <option key={subject.id} value={subject.id}>
                             {subject.name}

@@ -2,6 +2,8 @@ import { Link, router, useForm } from '@inertiajs/react';
 import { Paperclip } from 'lucide-react';
 import { fileSize } from '@/components/learning/format';
 import StudentChooser from '@/components/learning/student-chooser';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { destroy as destroyFile } from '@/routes/academics/assignments/files';
 import type { FormEvent } from 'react';
 import FormField from '@/components/form-field';
@@ -42,6 +44,8 @@ export default function AssignmentForm({
     types,
     hasCurrentYear,
 }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm({
         section_id: assignment?.section_id ?? sections[0]?.id ?? '',
         subject_id: assignment?.subject_id ?? ('' as number | ''),
@@ -84,13 +88,14 @@ export default function AssignmentForm({
     if (!hasCurrentYear || sections.length === 0) {
         return (
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <PageHeader title="Set work" />
+                <PageHeader title={t('Set work')} />
                 <Card>
                     <CardHeader>
-                        <CardTitle>No sections available</CardTitle>
+                        <CardTitle>{t('No sections available')}</CardTitle>
                         <CardDescription>
-                            You can set work for sections you teach in the
-                            current academic year.
+                            {t(
+                                'You can set work for sections you teach in the current academic year.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -101,14 +106,20 @@ export default function AssignmentForm({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={assignment ? `Edit ${assignment.title}` : 'Set work'}
+                title={
+                    assignment
+                        ? t('Edit {assignment}', {
+                              assignment: assignment.title,
+                          })
+                        : t('Set work')
+                }
             />
             <form onSubmit={submit} className="max-w-3xl space-y-6">
                 <Card>
                     <CardContent className="grid gap-5 sm:grid-cols-2">
                         <FormField
                             id="section_id"
-                            label="Section"
+                            label={t('Section')}
                             error={form.errors.section_id}
                             required
                         >
@@ -132,7 +143,7 @@ export default function AssignmentForm({
                         </FormField>
                         <FormField
                             id="subject_id"
-                            label="Subject"
+                            label={t('Subject')}
                             error={form.errors.subject_id}
                             required
                         >
@@ -148,7 +159,7 @@ export default function AssignmentForm({
                                 required
                             >
                                 <option value="" disabled>
-                                    Select…
+                                    {t('Select…')}
                                 </option>
                                 {subjects.map((subject) => (
                                     <option key={subject.id} value={subject.id}>
@@ -159,7 +170,7 @@ export default function AssignmentForm({
                         </FormField>
                         <FormField
                             id="type"
-                            label="Type"
+                            label={t('Type')}
                             error={form.errors.type}
                             required
                         >
@@ -179,7 +190,7 @@ export default function AssignmentForm({
                         </FormField>
                         <FormField
                             id="due_on"
-                            label="Due on"
+                            label={t('Due on')}
                             error={form.errors.due_on}
                             required
                         >
@@ -195,7 +206,7 @@ export default function AssignmentForm({
                         </FormField>
                         <FormField
                             id="title"
-                            label="Title"
+                            label={t('Title')}
                             error={form.errors.title}
                             required
                             className="sm:col-span-2"
@@ -212,7 +223,7 @@ export default function AssignmentForm({
                         </FormField>
                         <FormField
                             id="description"
-                            label="Instructions"
+                            label={t('Instructions')}
                             error={form.errors.description}
                             required
                             className="sm:col-span-2"
@@ -229,9 +240,9 @@ export default function AssignmentForm({
                         </FormField>
                         <FormField
                             id="max_marks"
-                            label="Marked out of"
+                            label={t('Marked out of')}
                             error={form.errors.max_marks}
-                            description="Leave empty for feedback only."
+                            description={t('Leave empty for feedback only.')}
                         >
                             <Input
                                 id="max_marks"
@@ -249,9 +260,11 @@ export default function AssignmentForm({
                     <CardContent className="grid gap-5 pt-6">
                         <FormField
                             id="attachments"
-                            label="Attach files"
+                            label={t('Attach files')}
                             error={form.errors.attachments}
-                            description="Worksheets, slides, audio or video for students to open with the task."
+                            description={t(
+                                'Worksheets, slides, audio or video for students to open with the task.',
+                            )}
                         >
                             <Input
                                 id="attachments"
@@ -304,7 +317,7 @@ export default function AssignmentForm({
                                                     )
                                                 }
                                             >
-                                                Remove
+                                                {t('Remove')}
                                             </Button>
                                         </li>
                                     ))}
@@ -321,11 +334,11 @@ export default function AssignmentForm({
                 </Card>
                 <div className="flex gap-2">
                     <Button type="submit" disabled={form.processing}>
-                        {assignment ? 'Save changes' : 'Set work'}
+                        {assignment ? t('Save changes') : t('Set work')}
                     </Button>
                     <Button variant="ghost" asChild>
                         <Link href={assignment ? show(assignment.id) : index()}>
-                            Cancel
+                            {t('Cancel')}
                         </Link>
                     </Button>
                 </div>
@@ -335,5 +348,5 @@ export default function AssignmentForm({
 }
 
 AssignmentForm.layout = {
-    breadcrumbs: [{ title: 'Assignments', href: index() }],
+    breadcrumbs: [{ title: msg('Assignments'), href: index() }],
 };

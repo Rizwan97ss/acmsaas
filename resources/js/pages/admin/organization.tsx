@@ -20,6 +20,8 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { destroy, index, store, update } from '@/routes/admin/organization';
 
@@ -65,6 +67,8 @@ function MemberCard({
     canEdit: boolean;
     canDelete: boolean;
 }) {
+    const { t } = useTranslation();
+
     const { date } = useFormat();
     const initials = member.name
         .split(/\s+/)
@@ -112,12 +116,14 @@ function MemberCard({
             >
                 {member.name}
             </h3>
-            {!member.is_active && <TonePill tone="neutral">Former</TonePill>}
+            {!member.is_active && (
+                <TonePill tone="neutral">{t('Former')}</TonePill>
+            )}
             {(member.term_starts_on || member.term_ends_on) && (
                 <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
                     <CalendarRange className="size-3.5" aria-hidden />
                     {date(member.term_starts_on, '…')} –{' '}
-                    {date(member.term_ends_on, 'present')}
+                    {date(member.term_ends_on, t('present|until now'))}
                 </p>
             )}
             {member.bio && (
@@ -131,7 +137,7 @@ function MemberCard({
                         href={`mailto:${member.email}`}
                         className="inline-flex items-center gap-1 hover:text-foreground"
                     >
-                        <Mail className="size-3.5" aria-hidden /> Email
+                        <Mail className="size-3.5" aria-hidden /> {t('Email')}
                     </a>
                 )}
                 {member.phone && (
@@ -151,7 +157,9 @@ function MemberCard({
                             size="icon"
                             variant="ghost"
                             className="size-8"
-                            aria-label={`Edit ${member.name}`}
+                            aria-label={t('Edit {member}', {
+                                member: member.name,
+                            })}
                             onClick={onEdit}
                         >
                             <Pencil aria-hidden />
@@ -162,9 +170,15 @@ function MemberCard({
                             size="icon"
                             variant="ghost"
                             className="size-8 text-destructive"
-                            aria-label={`Remove ${member.name}`}
+                            aria-label={t('Remove {member}', {
+                                member: member.name,
+                            })}
                             onClick={() =>
-                                window.confirm(`Remove ${member.name}?`) &&
+                                window.confirm(
+                                    t('Remove {member}?', {
+                                        member: member.name,
+                                    }),
+                                ) &&
                                 router.delete(destroy.url(member.id), {
                                     preserveScroll: true,
                                 })
@@ -192,6 +206,8 @@ function MemberDialog({
     defaultBody: string;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         name: member?.name ?? '',
         position: member?.position ?? '',
@@ -225,11 +241,14 @@ function MemberDialog({
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
                 <DialogTitle>
-                    {member ? `Edit ${member.name}` : 'Add a member'}
+                    {member
+                        ? t('Edit {member}', { member: member.name })
+                        : t('Add a member')}
                 </DialogTitle>
                 <DialogDescription>
-                    Members appear in order within their body; the lowest order
-                    number is shown first and largest.
+                    {t(
+                        'Members appear in order within their body; the lowest order number is shown first and largest.',
+                    )}
                 </DialogDescription>
                 {member && (
                     <PhotoUploader
@@ -243,7 +262,7 @@ function MemberDialog({
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     <FormField
                         id="m-name"
-                        label="Full name"
+                        label={t('Full name')}
                         required
                         error={form.errors.name}
                     >
@@ -257,7 +276,7 @@ function MemberDialog({
                     </FormField>
                     <FormField
                         id="m-position"
-                        label="Position"
+                        label={t('Position')}
                         required
                         error={form.errors.position}
                     >
@@ -268,7 +287,7 @@ function MemberDialog({
                             onChange={(event) =>
                                 form.setData('position', event.target.value)
                             }
-                            placeholder="e.g. President"
+                            placeholder={t('e.g. President')}
                         />
                         <datalist id="position-suggestions">
                             {positions.map((position) => (
@@ -278,7 +297,7 @@ function MemberDialog({
                     </FormField>
                     <FormField
                         id="m-body"
-                        label="Body"
+                        label={t('Body|governing')}
                         required
                         error={form.errors.body}
                     >
@@ -298,9 +317,9 @@ function MemberDialog({
                     </FormField>
                     <FormField
                         id="m-order"
-                        label="Display order"
+                        label={t('Display order')}
                         error={form.errors.sort_order}
-                        description="0 = first (e.g. Chairperson)."
+                        description={t('0 = first (e.g. Chairperson).')}
                     >
                         <Input
                             id="m-order"
@@ -318,7 +337,7 @@ function MemberDialog({
                     </FormField>
                     <FormField
                         id="m-email"
-                        label="Email"
+                        label={t('Email')}
                         error={form.errors.email}
                     >
                         <Input
@@ -332,9 +351,9 @@ function MemberDialog({
                     </FormField>
                     <FormField
                         id="m-phone"
-                        label="Phone"
+                        label={t('Phone')}
                         error={form.errors.phone}
-                        description="Stored encrypted."
+                        description={t('Stored encrypted.')}
                     >
                         <Input
                             id="m-phone"
@@ -347,7 +366,7 @@ function MemberDialog({
                     </FormField>
                     <FormField
                         id="m-start"
-                        label="Term starts"
+                        label={t('Term starts')}
                         error={form.errors.term_starts_on}
                     >
                         <Input
@@ -364,7 +383,7 @@ function MemberDialog({
                     </FormField>
                     <FormField
                         id="m-end"
-                        label="Term ends"
+                        label={t('Term ends')}
                         error={form.errors.term_ends_on}
                     >
                         <Input
@@ -378,7 +397,7 @@ function MemberDialog({
                     </FormField>
                     <FormField
                         id="m-bio"
-                        label="Short profile"
+                        label={t('Short profile')}
                         error={form.errors.bio}
                         className="sm:col-span-2"
                     >
@@ -400,21 +419,21 @@ function MemberDialog({
                             }
                         />
                         <Label htmlFor="m-active" className="font-normal">
-                            Currently serving
+                            {t('Currently serving')}
                         </Label>
                     </div>
                     <div className="flex gap-2 sm:col-span-2">
                         <Button type="submit" disabled={form.processing}>
                             {form.processing && <Spinner />}
-                            {member ? 'Save' : 'Add member'}
+                            {member ? t('Save') : t('Add member')}
                         </Button>
                         <Button type="button" variant="ghost" onClick={onClose}>
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                     </div>
                     {!member && (
                         <p className="text-xs text-muted-foreground sm:col-span-2">
-                            Add the photo after saving.
+                            {t('Add the photo after saving.')}
                         </p>
                     )}
                 </form>
@@ -428,6 +447,8 @@ function MemberDialog({
  * committee, then advisers.
  */
 export default function Organization({ bodies, positions, can }: Props) {
+    const { t } = useTranslation();
+
     const [editing, setEditing] = useState<{
         member: Member | null;
         body: string;
@@ -437,8 +458,10 @@ export default function Organization({ bodies, positions, can }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Management body"
-                description="The trustees, office bearers and advisers who govern the school."
+                title={t('Management body')}
+                description={t(
+                    'The trustees, office bearers and advisers who govern the school.',
+                )}
                 actions={
                     can.create && (
                         <Button
@@ -449,7 +472,7 @@ export default function Organization({ bodies, positions, can }: Props) {
                                 })
                             }
                         >
-                            <Plus aria-hidden /> Add member
+                            <Plus aria-hidden /> {t('Add member')}
                         </Button>
                     )
                 }
@@ -457,8 +480,9 @@ export default function Organization({ bodies, positions, can }: Props) {
 
             {total === 0 && (
                 <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                    Add your chairperson, president, secretary, treasurer and
-                    trustees to build the management chart.
+                    {t(
+                        'Add your chairperson, president, secretary, treasurer and trustees to build the management chart.',
+                    )}
                 </p>
             )}
 
@@ -561,5 +585,5 @@ export default function Organization({ bodies, positions, can }: Props) {
 }
 
 Organization.layout = {
-    breadcrumbs: [{ title: 'Management body', href: index() }],
+    breadcrumbs: [{ title: msg('Management body'), href: index() }],
 };

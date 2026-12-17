@@ -16,6 +16,8 @@ import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { show as showAssignment } from '@/routes/academics/assignments';
 import { index } from '@/routes/learn';
@@ -116,6 +118,8 @@ export default function LearnIndex({
     quizzes = [],
     dueWork = [],
 }: Props) {
+    const { t } = useTranslation();
+
     const { date, dateTime } = useFormat();
     const now = useNow();
     const query =
@@ -125,12 +129,15 @@ export default function LearnIndex({
         return (
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <PageHeader
-                    title="My learning"
-                    description="Courses, lessons, live classes and quizzes from your teachers."
+                    title={t('My learning')}
+                    description={t(
+                        'Courses, lessons, live classes and quizzes from your teachers.',
+                    )}
                 />
                 <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                    Your learning page appears once you are enrolled in a class
-                    for the current year.
+                    {t(
+                        'Your learning page appears once you are enrolled in a class for the current year.',
+                    )}
                 </p>
             </div>
         );
@@ -146,21 +153,29 @@ export default function LearnIndex({
                 <div className="relative flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <p className="text-sm text-white/75">
-                            {learner.is_self ? 'Welcome back' : 'Learning for'}
+                            {learner.is_self
+                                ? t('Welcome back')
+                                : t('Learning for')}
                         </p>
                         <h1 className="font-display text-4xl">
                             {learner.name}
                         </h1>
                         <p className="mt-1 text-sm text-white/80">
-                            {courses.length} courses · {liveClasses.length} live
-                            classes coming up ·{' '}
-                            {quizzes.filter((quiz) => quiz.is_open).length}{' '}
-                            quizzes open
+                            {t(
+                                '{courses, plural, one {# course} other {# courses}} · {liveClasses, plural, one {# live class coming up} other {# live classes coming up}} · {quizzes, plural, one {# quiz open} other {# quizzes open}}',
+                                {
+                                    courses: courses.length,
+                                    liveClasses: liveClasses.length,
+                                    quizzes: quizzes.filter(
+                                        (quiz) => quiz.is_open,
+                                    ).length,
+                                },
+                            )}
                         </p>
                     </div>
                     {children.length > 1 && (
                         <NativeSelect
-                            aria-label="Choose child"
+                            aria-label={t('Choose child')}
                             value={learner.id}
                             onChange={(event) =>
                                 router.get(index.url(), {
@@ -187,7 +202,7 @@ export default function LearnIndex({
                         className="relative mt-5 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-navy-900 shadow-[4px_4px_0_var(--color-gold-400)] transition hover:translate-x-px hover:translate-y-px hover:shadow-[3px_3px_0_var(--color-gold-400)]"
                     >
                         <PlayCircle className="size-4" aria-hidden />
-                        Continue: {recent[0].title}
+                        {t('Continue: {title}', { title: recent[0].title })}
                     </Link>
                 )}
             </section>
@@ -195,7 +210,7 @@ export default function LearnIndex({
             <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
                 <div className="grid content-start gap-6">
                     {liveClasses.length > 0 && (
-                        <SectionCard title="Live classes" icon={Video}>
+                        <SectionCard title={t('Live classes')} icon={Video}>
                             <ul className="grid gap-3">
                                 {liveClasses.map((liveClass) => {
                                     const joinable =
@@ -238,7 +253,7 @@ export default function LearnIndex({
                                                     {live && (
                                                         <span className="ml-2 align-middle">
                                                             <TonePill tone="danger">
-                                                                Live now
+                                                                {t('Live now')}
                                                             </TonePill>
                                                         </span>
                                                     )}
@@ -270,7 +285,7 @@ export default function LearnIndex({
                                                             <Video
                                                                 aria-hidden
                                                             />{' '}
-                                                            Join
+                                                            {t('Join')}
                                                         </a>
                                                     </Button>
                                                 ) : (
@@ -279,10 +294,15 @@ export default function LearnIndex({
                                                         variant="outline"
                                                         disabled
                                                     >
-                                                        Opens{' '}
-                                                        {relativeTime(
-                                                            liveClass.joinable_from,
-                                                            now,
+                                                        {t(
+                                                            'Opens {joinableFrom}',
+                                                            {
+                                                                joinableFrom:
+                                                                    relativeTime(
+                                                                        liveClass.joinable_from,
+                                                                        now,
+                                                                    ),
+                                                            },
                                                         )}
                                                     </Button>
                                                 ))}
@@ -293,11 +313,12 @@ export default function LearnIndex({
                         </SectionCard>
                     )}
 
-                    <SectionCard title="My courses" icon={BookOpenText}>
+                    <SectionCard title={t('My courses')} icon={BookOpenText}>
                         {courses.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                Your teachers have not published any courses
-                                yet.
+                                {t(
+                                    'Your teachers have not published any courses yet.',
+                                )}
                             </p>
                         ) : (
                             <ul className="grid gap-4 sm:grid-cols-2">
@@ -335,7 +356,16 @@ export default function LearnIndex({
                                                     percent={
                                                         course.progress.percent
                                                     }
-                                                    label={`${course.progress.completed} of ${course.progress.total} lessons`}
+                                                    label={t(
+                                                        '{total, plural, one {{completed} of # lesson} other {{completed} of # lessons}}',
+                                                        {
+                                                            completed:
+                                                                course.progress
+                                                                    .completed,
+                                                            total: course
+                                                                .progress.total,
+                                                        },
+                                                    )}
                                                 />
                                             </div>
                                         </Link>
@@ -346,7 +376,10 @@ export default function LearnIndex({
                     </SectionCard>
 
                     {recent.length > 1 && (
-                        <SectionCard title="Recently viewed" icon={Sparkles}>
+                        <SectionCard
+                            title={t('Recently viewed')}
+                            icon={Sparkles}
+                        >
                             <ul className="divide-y">
                                 {recent.map((item) => (
                                     <li
@@ -375,7 +408,7 @@ export default function LearnIndex({
                                         </Link>
                                         {item.completed && (
                                             <TonePill tone="success">
-                                                Done
+                                                {t('Done')}
                                             </TonePill>
                                         )}
                                     </li>
@@ -386,10 +419,13 @@ export default function LearnIndex({
                 </div>
 
                 <div className="grid content-start gap-6">
-                    <SectionCard title="Quizzes & tests" icon={ClipboardList}>
+                    <SectionCard
+                        title={t('Quizzes & tests')}
+                        icon={ClipboardList}
+                    >
                         {quizzes.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                No quizzes right now.
+                                {t('No quizzes right now.')}
                             </p>
                         ) : (
                             <ul className="divide-y">
@@ -410,24 +446,50 @@ export default function LearnIndex({
                                             )}
                                             {quiz.best_score !== null ? (
                                                 <TonePill tone="success">
-                                                    {quiz.best_score} pts
+                                                    {t('{bestScore} pts', {
+                                                        bestScore:
+                                                            quiz.best_score,
+                                                    })}
                                                 </TonePill>
                                             ) : quiz.is_open ? (
                                                 <TonePill tone="info">
-                                                    Open
+                                                    {t('Open|not closed')}
                                                 </TonePill>
                                             ) : (
                                                 <TonePill tone="neutral">
-                                                    Closed
+                                                    {t('Closed')}
                                                 </TonePill>
                                             )}
                                         </div>
                                         <p className="text-xs text-muted-foreground">
-                                            {quiz.type} · {quiz.subject.name}
-                                            {quiz.closes_at &&
-                                                ` · closes ${dateTime(quiz.closes_at)}`}{' '}
-                                            · {quiz.attempts_used}/
-                                            {quiz.max_attempts} attempts
+                                            {quiz.closes_at
+                                                ? t(
+                                                      '{type} · {subject} · closes {date} · attempts: {attemptsUsed}/{maxAttempts}',
+                                                      {
+                                                          type: quiz.type,
+                                                          subject:
+                                                              quiz.subject.name,
+                                                          date: dateTime(
+                                                              quiz.closes_at,
+                                                          ),
+                                                          attemptsUsed:
+                                                              quiz.attempts_used,
+                                                          maxAttempts:
+                                                              quiz.max_attempts,
+                                                      },
+                                                  )
+                                                : t(
+                                                      '{type} · {subject} · attempts: {attemptsUsed}/{maxAttempts}',
+                                                      {
+                                                          type: quiz.type,
+                                                          subject:
+                                                              quiz.subject.name,
+                                                          attemptsUsed:
+                                                              quiz.attempts_used,
+                                                          maxAttempts:
+                                                              quiz.max_attempts,
+                                                      },
+                                                  )}
                                         </p>
                                     </li>
                                 ))}
@@ -435,10 +497,10 @@ export default function LearnIndex({
                         )}
                     </SectionCard>
 
-                    <SectionCard title="Homework due" icon={CalendarClock}>
+                    <SectionCard title={t('Homework due')} icon={CalendarClock}>
                         {dueWork.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                Nothing due. Well done!
+                                {t('Nothing due. Well done!')}
                             </p>
                         ) : (
                             <ul className="divide-y">
@@ -466,7 +528,7 @@ export default function LearnIndex({
                     </SectionCard>
 
                     {bookmarks.length > 0 && (
-                        <SectionCard title="Bookmarks" icon={Bookmark}>
+                        <SectionCard title={t('Bookmarks')} icon={Bookmark}>
                             <ul className="divide-y">
                                 {bookmarks.map((bookmark) => (
                                     <li
@@ -497,5 +559,5 @@ export default function LearnIndex({
 }
 
 LearnIndex.layout = {
-    breadcrumbs: [{ title: 'My learning', href: index() }],
+    breadcrumbs: [{ title: msg('My learning'), href: index() }],
 };

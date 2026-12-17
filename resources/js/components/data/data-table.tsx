@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 export type Column<T> = {
@@ -40,6 +41,8 @@ export function DataTable<T>({
     sort,
     onSort,
 }: DataTableProps<T>) {
+    const { t } = useTranslation();
+
     const toggle = (column: string): void => {
         const nextDirection =
             sort?.column === column && sort.direction === 'asc'
@@ -118,7 +121,7 @@ export function DataTable<T>({
                                     colSpan={columns.length}
                                     className="px-4 py-12 text-center text-muted-foreground"
                                 >
-                                    {empty ?? 'Nothing to show yet.'}
+                                    {empty ?? t('Nothing to show yet.')}
                                 </td>
                             </tr>
                         ) : (

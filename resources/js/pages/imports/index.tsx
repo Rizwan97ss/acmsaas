@@ -9,6 +9,8 @@ import {
     GraduationCap,
 } from 'lucide-react';
 import PageHeader from '@/components/page-header';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, show } from '@/routes/imports';
 
@@ -47,16 +49,20 @@ const fallback = {
 };
 
 export default function ImportsIndex({ importers }: Props) {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Bulk import"
-                description="Add many records at once from an Excel (.xlsx) or CSV file. Every row is checked before anything is saved."
+                title={t('Bulk import')}
+                description={t(
+                    'Add many records at once from an Excel (.xlsx) or CSV file. Every row is checked before anything is saved.',
+                )}
             />
 
             {importers.length === 0 ? (
                 <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                    You don’t have permission to import any records.
+                    {t('You don’t have permission to import any records.')}
                 </p>
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -85,7 +91,7 @@ export default function ImportsIndex({ importers }: Props) {
                                     {importer.description}
                                 </p>
                                 <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-                                    Start import
+                                    {t('Start import')}
                                     <ArrowRight
                                         className="size-4 transition group-hover:translate-x-0.5"
                                         aria-hidden
@@ -101,5 +107,5 @@ export default function ImportsIndex({ importers }: Props) {
 }
 
 ImportsIndex.layout = {
-    breadcrumbs: [{ title: 'Bulk import', href: index() }],
+    breadcrumbs: [{ title: msg('Bulk import'), href: index() }],
 };

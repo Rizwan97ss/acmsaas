@@ -24,6 +24,8 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { insights, report } from '@/routes/analytics';
 import type {
     AtRisk,
@@ -68,13 +70,16 @@ function SectionSkeleton() {
 }
 
 function Offline() {
+    const { t } = useTranslation();
+
     return (
         <Alert>
             <WifiOff aria-hidden />
-            <AlertTitle>Analytics service unavailable</AlertTitle>
+            <AlertTitle>{t('Analytics service unavailable')}</AlertTitle>
             <AlertDescription>
-                This section could not be calculated right now. The rest of the
-                system is unaffected; refresh in a minute.
+                {t(
+                    'This section could not be calculated right now. The rest of the system is unaffected; refresh in a minute.',
+                )}
             </AlertDescription>
         </Alert>
     );
@@ -115,6 +120,8 @@ function AttendanceSection({
     attendance?: Insight<AttendanceTrends> | null;
     atRisk?: Insight<AtRisk> | null;
 }) {
+    const { t } = useTranslation();
+
     if (!attendance?.available) {
         return <Offline />;
     }
@@ -123,7 +130,9 @@ function AttendanceSection({
 
     if (!trends?.summary) {
         return (
-            <Empty>No attendance has been recorded in the last 120 days.</Empty>
+            <Empty>
+                {t('No attendance has been recorded in the last 120 days.')}
+            </Empty>
         );
     }
 
@@ -134,40 +143,47 @@ function AttendanceSection({
         <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
-                    label="Attendance rate"
+                    label={t('Attendance rate')}
                     value={
                         summary.overall_rate === null
                             ? '—'
                             : percent(summary.overall_rate)
                     }
-                    hint={`${summary.school_days} school days`}
+                    hint={t(
+                        '{schoolDays, plural, one {# school day} other {# school days}}',
+                        {
+                            schoolDays: summary.school_days,
+                        },
+                    )}
                     icon={CalendarCheck}
                     tone="emerald"
                 />
                 <StatCard
-                    label="Weekly trend"
+                    label={t('Weekly trend')}
                     value={
                         summary.weekly_trend === null
                             ? '—'
                             : `${summary.weekly_trend > 0 ? '+' : ''}${summary.weekly_trend.toFixed(2)} pts`
                     }
-                    hint={direction ?? 'Not enough weeks yet'}
+                    hint={direction ?? t('Not enough weeks yet')}
                     icon={direction === 'declining' ? TrendingDown : TrendingUp}
                     tone={direction === 'declining' ? 'orange' : 'sky'}
                 />
                 <StatCard
-                    label="Students at risk"
+                    label={t('Students at risk')}
                     value={atRisk?.data?.summary.at_risk ?? '—'}
                     hint={
                         atRisk?.data
-                            ? `of ${atRisk.data.summary.total} with records`
+                            ? t('of {total} with records', {
+                                  total: atRisk.data.summary.total,
+                              })
                             : null
                     }
                     icon={AlertTriangle}
                     tone="pink"
                 />
                 <StatCard
-                    label="Lowest day"
+                    label={t('Lowest day')}
                     value={
                         summary.worst_day
                             ? percent(summary.worst_day.rate)
@@ -184,25 +200,26 @@ function AttendanceSection({
             <div className="grid gap-4 lg:grid-cols-3">
                 <Card className="lg:col-span-2">
                     <CardHeader>
-                        <CardTitle>Daily attendance</CardTitle>
+                        <CardTitle>{t('Daily attendance')}</CardTitle>
                         <CardDescription>
-                            Present and late count as attended; excused days are
-                            left out.
+                            {t(
+                                'Present and late count as attended; excused days are left out.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <LineChart
-                            title="Daily attendance rate and 7-day average"
+                            title={t('Daily attendance rate and 7-day average')}
                             labels={trends.daily.map((d) => shortDate(d.date))}
                             series={[
                                 {
-                                    name: 'Daily rate',
+                                    name: t('Daily rate'),
                                     values: trends.daily.map((d) => d.rate),
                                     colorClass: 'text-muted-foreground',
                                     variant: 'dots',
                                 },
                                 {
-                                    name: '7-day average',
+                                    name: t('7-day average'),
                                     values: trends.daily.map(
                                         (d) => d.moving_average,
                                     ),
@@ -217,14 +234,14 @@ function AttendanceSection({
                 </Card>
                 <Card>
                     <CardHeader>
-                        <CardTitle>By weekday</CardTitle>
+                        <CardTitle>{t('By weekday')}</CardTitle>
                         <CardDescription>
-                            Attendance rate per day of the week
+                            {t('Attendance rate per day of the week')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <BarChart
-                            title="Attendance rate by weekday"
+                            title={t('Attendance rate by weekday')}
                             valueLabel="%"
                             data={trends.weekdays.map((d) => ({
                                 label: d.weekday,
@@ -240,50 +257,57 @@ function AttendanceSection({
 }
 
 function AtRiskTable({ atRisk }: { atRisk?: Insight<AtRisk> | null }) {
+    const { t } = useTranslation();
+
     if (!atRisk?.available) {
         return <Offline />;
     }
 
     if (!atRisk.data) {
         return (
-            <Empty>Set a current academic year to see students at risk.</Empty>
+            <Empty>
+                {t('Set a current academic year to see students at risk.')}
+            </Empty>
         );
     }
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Early warning</CardTitle>
+                <CardTitle>{t('Early warning')}</CardTitle>
                 <CardDescription>
-                    Students with low attendance, a run of recent absences or
-                    frequent lateness this academic year, highest risk first.
+                    {t(
+                        'Students with low attendance, a run of recent absences or frequent lateness this academic year, highest risk first.',
+                    )}
                 </CardDescription>
             </CardHeader>
             <CardContent className="overflow-x-auto">
                 {atRisk.data.students.length === 0 ? (
-                    <Empty>No students are flagged. 🎉</Empty>
+                    <Empty>{t('No students are flagged. 🎉')}</Empty>
                 ) : (
                     <table className="w-full text-sm">
-                        <caption className="sr-only">Students at risk</caption>
+                        <caption className="sr-only">
+                            {t('Students at risk')}
+                        </caption>
                         <thead className="text-left text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th scope="col" className="py-2 font-medium">
-                                    Student
+                                    {t('Student')}
                                 </th>
                                 <th scope="col" className="py-2 font-medium">
-                                    Class
+                                    {t('Class')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="py-2 text-right font-medium"
                                 >
-                                    Rate
+                                    {t('Rate')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="py-2 pl-4 font-medium"
                                 >
-                                    Why
+                                    {t('Why')}
                                 </th>
                             </tr>
                         </thead>
@@ -343,11 +367,13 @@ function MoverList({
     movers: Mover[];
     tone: 'success' | 'danger';
 }) {
+    const { t } = useTranslation();
+
     return (
         <div>
             <h3 className="mb-2 text-sm font-medium">{title}</h3>
             {movers.length === 0 ? (
-                <p className="text-sm text-muted-foreground">None</p>
+                <p className="text-sm text-muted-foreground">{t('None')}</p>
             ) : (
                 <ul className="space-y-1.5 text-sm">
                     {movers.map((mover) => (
@@ -357,8 +383,13 @@ function MoverList({
                         >
                             <span className="truncate">{mover.name}</span>
                             <TonePill tone={tone}>
-                                {mover.change > 0 ? '+' : ''}
-                                {mover.change.toFixed(1)} pts
+                                {mover.change > 0
+                                    ? t('+{change} pts', {
+                                          change: mover.change.toFixed(1),
+                                      })
+                                    : t('{change} pts', {
+                                          change: mover.change.toFixed(1),
+                                      })}
                             </TonePill>
                         </li>
                     ))}
@@ -373,6 +404,8 @@ function PerformanceSection({
 }: {
     performance?: Insight<Performance> | null;
 }) {
+    const { t } = useTranslation();
+
     if (!performance?.available) {
         return <Offline />;
     }
@@ -382,7 +415,7 @@ function PerformanceSection({
     if (!data || data.subjects.length === 0) {
         return (
             <Empty>
-                Publish an exam with marks to see performance analytics.
+                {t('Publish an exam with marks to see performance analytics.')}
             </Empty>
         );
     }
@@ -393,43 +426,50 @@ function PerformanceSection({
         <div className="grid gap-4 lg:grid-cols-3">
             <Card className="lg:col-span-2">
                 <CardHeader>
-                    <CardTitle>Subjects — {latest?.exam}</CardTitle>
+                    <CardTitle>
+                        {t('Subjects — {exam}', { exam: latest?.exam })}
+                    </CardTitle>
                     <CardDescription>
-                        Average, middle score, spread and pass rate per subject.
-                        {data.correlation !== null &&
-                            ` Attendance–score correlation: ${data.correlation.toFixed(2)}.`}
+                        {data.correlation !== null
+                            ? t(
+                                  'Average, middle score, spread and pass rate per subject. Attendance–score correlation: {correlation}.',
+                                  { correlation: data.correlation.toFixed(2) },
+                              )
+                            : t(
+                                  'Average, middle score, spread and pass rate per subject.',
+                              )}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <caption className="sr-only">
-                            Subject statistics
+                            {t('Subject statistics')}
                         </caption>
                         <thead className="text-left text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th scope="col" className="py-2 font-medium">
-                                    Subject
+                                    {t('Subject')}
                                 </th>
                                 <th scope="col" className="py-2 font-medium">
-                                    Average
+                                    {t('Average')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="py-2 text-right font-medium"
                                 >
-                                    Median
+                                    {t('Median')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="py-2 text-right font-medium"
                                 >
-                                    Std dev
+                                    {t('Std dev')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="py-2 text-right font-medium"
                                 >
-                                    Pass rate
+                                    {t('Pass rate')}
                                 </th>
                             </tr>
                         </thead>
@@ -484,15 +524,15 @@ function PerformanceSection({
             </Card>
             <Card>
                 <CardHeader>
-                    <CardTitle>Score distribution</CardTitle>
+                    <CardTitle>{t('Score distribution')}</CardTitle>
                     <CardDescription>
-                        Students by average score (%)
+                        {t('Students by average score (%)')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <BarChart
-                        title="Students by average score band"
-                        valueLabel="students"
+                        title={t('Students by average score band')}
+                        valueLabel={t('Students')}
                         data={data.distribution.map((band) => ({
                             label: band.band,
                             value: band.students,
@@ -504,17 +544,19 @@ function PerformanceSection({
                 <Card className="lg:col-span-3">
                     <CardHeader>
                         <CardTitle>
-                            Biggest changes since {data.exams[0].exam}
+                            {t('Biggest changes since {exam}', {
+                                exam: data.exams[0].exam,
+                            })}
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-6 sm:grid-cols-2">
                         <MoverList
-                            title="Improved"
+                            title={t('Improved')}
                             movers={data.movers.improved}
                             tone="success"
                         />
                         <MoverList
-                            title="Declined"
+                            title={t('Declined')}
                             movers={data.movers.declined}
                             tone="danger"
                         />
@@ -530,6 +572,8 @@ function FinanceSection({
 }: {
     finance?: Insight<FinanceInsight> | null;
 }) {
+    const { t } = useTranslation();
+
     const money = useMoney();
 
     if (!finance?.available) {
@@ -539,7 +583,7 @@ function FinanceSection({
     const data = finance.data;
 
     if (!data) {
-        return <Empty>No finance data yet.</Empty>;
+        return <Empty>{t('No finance data yet.')}</Empty>;
     }
 
     const projected = data.forecast.collected;
@@ -585,46 +629,59 @@ function FinanceSection({
         <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
                 <StatCard
-                    label="Collection rate (3 months)"
+                    label={t('Collection rate (3 months)')}
                     value={recentRate === null ? '—' : percent(recentRate)}
                     tone="emerald"
                 />
                 <StatCard
-                    label="Next month (forecast)"
+                    label={t('Next month (forecast)')}
                     value={
                         projected[0] ? money.format(projected[0].value) : '—'
                     }
                     hint={
                         projected[0]
-                            ? `80% range ${money.format(projected[0].low)} – ${money.format(projected[0].high)}`
-                            : 'Needs 3 months of history'
+                            ? t('80% range {low} – {high}', {
+                                  low: money.format(projected[0].low),
+                                  high: money.format(projected[0].high),
+                              })
+                            : t('Needs 3 months of history')
                     }
                     tone="sky"
                 />
                 <StatCard
-                    label="Outstanding fees"
+                    label={t('Outstanding fees')}
                     value={money.format(totalOutstanding)}
-                    hint={`${data.aging.reduce((sum, b) => sum + b.invoices, 0)} open invoices`}
+                    hint={t(
+                        '{count, plural, one {# open invoice} other {# open invoices}}',
+                        {
+                            count: data.aging.reduce(
+                                (sum, b) => sum + b.invoices,
+                                0,
+                            ),
+                        },
+                    )}
                     tone="pink"
                 />
             </div>
             <div className="grid gap-4 lg:grid-cols-3">
                 <Card className="lg:col-span-2">
                     <CardHeader>
-                        <CardTitle>Fee collections and forecast</CardTitle>
+                        <CardTitle>
+                            {t('Fee collections and forecast')}
+                        </CardTitle>
                         <CardDescription>
-                            The forecast uses exponential smoothing on past
-                            collections; the shaded band is an 80% range, a
-                            planning aid rather than a promise.
+                            {t(
+                                'The forecast uses exponential smoothing on past collections; the shaded band is an 80% range, a planning aid rather than a promise.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <LineChart
-                            title="Monthly fee collections with forecast"
+                            title={t('Monthly fee collections with forecast')}
                             labels={labels.map(shortMonth)}
                             series={[
                                 {
-                                    name: 'Collected',
+                                    name: t('Collected'),
                                     values: pad(
                                         data.history.map((m) => m.collected),
                                         0,
@@ -636,7 +693,7 @@ function FinanceSection({
                                 ...(projected.length
                                     ? [
                                           {
-                                              name: 'Forecast',
+                                              name: t('Forecast'),
                                               values: forecastValues,
                                               colorClass: 'text-primary',
                                               variant: 'dashed' as const,
@@ -667,9 +724,9 @@ function FinanceSection({
                 </Card>
                 <Card>
                     <CardHeader>
-                        <CardTitle>Receivables ageing</CardTitle>
+                        <CardTitle>{t('Receivables ageing')}</CardTitle>
                         <CardDescription>
-                            Unpaid balances by days past due
+                            {t('Unpaid balances by days past due')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -721,16 +778,21 @@ export default function Insights({
     performance,
     finance,
 }: Props) {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-1 flex-col gap-8 p-4 md:p-6">
             <PageHeader
-                title="Insights"
-                description="Trends, early warnings and forecasts, refreshed every few minutes."
+                title={t('Insights')}
+                description={t(
+                    'Trends, early warnings and forecasts, refreshed every few minutes.',
+                )}
                 actions={
                     can.export && configured ? (
                         <Button variant="outline" asChild>
                             <a href={report.url()}>
-                                <Download aria-hidden /> Interactive report
+                                <Download aria-hidden />{' '}
+                                {t('Interactive report')}
                             </a>
                         </Button>
                     ) : null
@@ -739,18 +801,20 @@ export default function Insights({
             {!configured && (
                 <Alert>
                     <WifiOff aria-hidden />
-                    <AlertTitle>Analytics isn't set up yet</AlertTitle>
+                    <AlertTitle>{t("Analytics isn't set up yet")}</AlertTitle>
                     <AlertDescription>
-                        Set ANALYTICS_URL and ANALYTICS_SHARED_SECRET in .env
-                        and start the analytics service (see
-                        docs/ARCHITECTURE.md).
+                        {t(
+                            'Set ANALYTICS_URL and ANALYTICS_SHARED_SECRET in .env and start the analytics service (see docs/ARCHITECTURE.md).',
+                        )}
                     </AlertDescription>
                 </Alert>
             )}
             {sections.attendance && (
                 <Section
-                    title="Attendance"
-                    description="The last 120 days across the whole school."
+                    title={t('Attendance')}
+                    description={t(
+                        'The last 120 days across the whole school.',
+                    )}
                 >
                     <Deferred
                         data={['attendance', 'atRisk']}
@@ -765,8 +829,10 @@ export default function Insights({
             )}
             {sections.performance && (
                 <Section
-                    title="Exam performance"
-                    description="The latest published exam, compared with the one before it."
+                    title={t('Exam performance')}
+                    description={t(
+                        'The latest published exam, compared with the one before it.',
+                    )}
                 >
                     <Deferred data="performance" fallback={<SectionSkeleton />}>
                         <PerformanceSection performance={performance} />
@@ -775,8 +841,10 @@ export default function Insights({
             )}
             {sections.finance && (
                 <Section
-                    title="Finance"
-                    description="Twelve months of collections with a three-month outlook."
+                    title={t('Finance')}
+                    description={t(
+                        'Twelve months of collections with a three-month outlook.',
+                    )}
                 >
                     <Deferred data="finance" fallback={<SectionSkeleton />}>
                         <FinanceSection finance={finance} />
@@ -788,5 +856,5 @@ export default function Insights({
 }
 
 Insights.layout = {
-    breadcrumbs: [{ title: 'Insights', href: insights() }],
+    breadcrumbs: [{ title: msg('Insights'), href: insights() }],
 };

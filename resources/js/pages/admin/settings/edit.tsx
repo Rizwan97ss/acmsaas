@@ -9,6 +9,8 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { edit, index, update } from '@/routes/admin/settings';
 import type { SettingField } from '@/types';
@@ -30,16 +32,18 @@ export default function SettingsEdit({
     fields,
     canEdit,
 }: Props) {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Settings"
-                description={`Configuring ${scopeLabel}.`}
+                title={t('Settings')}
+                description={t('Configuring {scopeLabel}.', { scopeLabel })}
             />
 
             <div className="flex flex-col gap-6 lg:flex-row">
                 <nav
-                    aria-label="Settings sections"
+                    aria-label={t('Settings sections')}
                     className="flex gap-1 overflow-x-auto lg:w-52 lg:flex-col"
                 >
                     {groups.map((item) => (
@@ -73,9 +77,9 @@ export default function SettingsEdit({
                         {scope === 'school' && (
                             <p className="flex gap-2 rounded-md bg-muted/60 p-3 text-xs text-muted-foreground">
                                 <Info className="size-4 shrink-0" aria-hidden />
-                                Values marked “Use platform default” follow the
-                                platform-wide setting until you override them
-                                for this school.
+                                {t(
+                                    'Values marked “Use platform default” follow the platform-wide setting until you override them for this school.',
+                                )}
                             </p>
                         )}
                         <SettingsForm
@@ -83,7 +87,7 @@ export default function SettingsEdit({
                             fields={fields}
                             submitUrl={update.url(group.key)}
                             allowInherit={scope === 'school'}
-                            inheritLabel="Use platform default"
+                            inheritLabel={t('Use platform default')}
                             disabled={!canEdit}
                         />
                     </CardContent>
@@ -94,5 +98,5 @@ export default function SettingsEdit({
 }
 
 SettingsEdit.layout = {
-    breadcrumbs: [{ title: 'Settings', href: index() }],
+    breadcrumbs: [{ title: msg('Settings'), href: index() }],
 };

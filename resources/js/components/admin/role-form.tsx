@@ -14,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/admin/roles';
 import type { PermissionModule } from '@/types';
 
@@ -46,6 +47,8 @@ export default function RoleForm({
     method,
     submitLabel,
 }: RoleFormProps) {
+    const { t } = useTranslation();
+
     const form = useForm<RoleFormData>({
         name: '',
         description: '',
@@ -69,12 +72,12 @@ export default function RoleForm({
         <form onSubmit={submit} className="space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Role details</CardTitle>
+                    <CardTitle>{t('Role details')}</CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-5 md:grid-cols-2">
                     <FormField
                         id="name"
-                        label="Name"
+                        label={t('Name')}
                         error={form.errors.name}
                         required
                     >
@@ -90,9 +93,11 @@ export default function RoleForm({
                     </FormField>
                     <FormField
                         id="parent_id"
-                        label="Inherits from"
+                        label={t('Inherits from')}
                         error={form.errors.parent_id}
-                        description="The role receives every permission of the parent, now and in future."
+                        description={t(
+                            'The role receives every permission of the parent, now and in future.',
+                        )}
                     >
                         <NativeSelect
                             id="parent_id"
@@ -106,7 +111,7 @@ export default function RoleForm({
                                 )
                             }
                         >
-                            <option value="">No parent</option>
+                            <option value="">{t('No parent')}</option>
                             {parents.map((parent) => (
                                 <option key={parent.id} value={parent.id}>
                                     {parent.name}
@@ -116,7 +121,7 @@ export default function RoleForm({
                     </FormField>
                     <FormField
                         id="description"
-                        label="Description"
+                        label={t('Description')}
                         error={form.errors.description}
                         className="md:col-span-2"
                     >
@@ -135,13 +140,17 @@ export default function RoleForm({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Permissions</CardTitle>
+                    <CardTitle>{t('Permissions')}</CardTitle>
                     <CardDescription>
-                        {effectiveCount} effective permissions
-                        {inherited.length > 0 &&
-                            `, ${inherited.length} inherited`}
-                        . Click a module or action heading to toggle a whole row
-                        or column.
+                        {inherited.length > 0
+                            ? t(
+                                  '{effectiveCount, plural, one {# effective permission} other {# effective permissions}}, {count} inherited. Click a module or action heading to toggle a whole row or column.',
+                                  { effectiveCount, count: inherited.length },
+                              )
+                            : t(
+                                  '{effectiveCount, plural, one {# effective permission} other {# effective permissions}}. Click a module or action heading to toggle a whole row or column.',
+                                  { effectiveCount },
+                              )}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-2">
@@ -163,7 +172,7 @@ export default function RoleForm({
                     {submitLabel}
                 </Button>
                 <Button variant="ghost" asChild>
-                    <Link href={index()}>Cancel</Link>
+                    <Link href={index()}>{t('Cancel')}</Link>
                 </Button>
             </div>
         </form>

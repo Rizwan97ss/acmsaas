@@ -12,6 +12,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { useTranslation } from '@/hooks/use-translation';
 import type { RouteDefinition } from '@/wayfinder';
 
 type ConfirmDeleteProps = {
@@ -29,8 +30,10 @@ export default function ConfirmDelete({
     action,
     title,
     description,
-    label = 'Delete',
+    label,
 }: ConfirmDeleteProps) {
+    const { t } = useTranslation();
+
     const [open, setOpen] = useState(false);
     const [processing, setProcessing] = useState(false);
 
@@ -61,7 +64,9 @@ export default function ConfirmDelete({
                     className="text-destructive hover:text-destructive"
                 >
                     <Trash2 aria-hidden />
-                    <span className="sr-only sm:not-sr-only">{label}</span>
+                    <span className="sr-only sm:not-sr-only">
+                        {label ?? t('Delete')}
+                    </span>
                 </Button>
             </DialogTrigger>
             <DialogContent>
@@ -69,14 +74,15 @@ export default function ConfirmDelete({
                 <DialogDescription>{description}</DialogDescription>
                 <DialogFooter className="gap-2">
                     <DialogClose asChild>
-                        <Button variant="secondary">Cancel</Button>
+                        <Button variant="secondary">{t('Cancel')}</Button>
                     </DialogClose>
                     <Button
                         variant="destructive"
                         disabled={processing}
                         onClick={confirm}
                     >
-                        {label}
+                        {' '}
+                        {label ?? t('Delete')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

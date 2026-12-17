@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index as reports } from '@/routes/academics/online-exam-reports';
 import { create, index, show } from '@/routes/academics/online-exams';
 import { index as bank } from '@/routes/academics/question-bank';
@@ -45,6 +47,8 @@ export default function OnlineExamsIndex({
     states,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const { values, update } = useTableFilters(index.url(), {
         search: filters.search ?? '',
@@ -56,26 +60,28 @@ export default function OnlineExamsIndex({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Online exams"
-                description="Set timed MCQ, written or mixed exams for your classes. Objective answers are marked automatically; results reach students only when you publish them."
+                title={t('Online exams')}
+                description={t(
+                    'Set timed MCQ, written or mixed exams for your classes. Objective answers are marked automatically; results reach students only when you publish them.',
+                )}
                 actions={
                     <>
                         {can.bank && (
                             <Button asChild variant="outline">
                                 <Link href={bank()}>
-                                    <Library aria-hidden /> Question bank
+                                    <Library aria-hidden /> {t('Question bank')}
                                 </Link>
                             </Button>
                         )}
                         <Button asChild variant="outline">
                             <Link href={reports()}>
-                                <BarChart3 aria-hidden /> Reports
+                                <BarChart3 aria-hidden /> {t('Reports')}
                             </Link>
                         </Button>
                         {can.create && (
                             <Button asChild>
                                 <Link href={create()}>
-                                    <Plus aria-hidden /> New exam
+                                    <Plus aria-hidden /> {t('New exam')}
                                 </Link>
                             </Button>
                         )}
@@ -89,17 +95,17 @@ export default function OnlineExamsIndex({
                     onChange={(search) =>
                         update({ search }, { debounce: true })
                     }
-                    placeholder="Exam title"
+                    placeholder={t('Exam title')}
                 />
                 <NativeSelect
-                    aria-label="Filter by class"
+                    aria-label={t('Filter by class')}
                     value={values.class_id}
                     onChange={(event) =>
                         update({ class_id: event.target.value })
                     }
                     className="lg:w-44"
                 >
-                    <option value="">All classes</option>
+                    <option value="">{t('All classes')}</option>
                     {classes.map((option) => (
                         <option key={option.id} value={option.id}>
                             {option.name}
@@ -107,14 +113,14 @@ export default function OnlineExamsIndex({
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Filter by subject"
+                    aria-label={t('Filter by subject')}
                     value={values.subject_id}
                     onChange={(event) =>
                         update({ subject_id: event.target.value })
                     }
                     className="lg:w-44"
                 >
-                    <option value="">All subjects</option>
+                    <option value="">{t('All subjects')}</option>
                     {subjects.map((option) => (
                         <option key={option.id} value={option.id}>
                             {option.name}
@@ -122,12 +128,12 @@ export default function OnlineExamsIndex({
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Filter by stage"
+                    aria-label={t('Filter by stage')}
                     value={values.state}
                     onChange={(event) => update({ state: event.target.value })}
                     className="lg:w-48"
                 >
-                    <option value="">Every stage</option>
+                    <option value="">{t('Every stage')}</option>
                     {states.map((state) => (
                         <option key={state.value} value={state.value}>
                             {state.label}
@@ -142,43 +148,48 @@ export default function OnlineExamsIndex({
                         className="mx-auto size-8 text-muted-foreground"
                         aria-hidden
                     />
-                    <p className="mt-3 font-medium">No online exams here yet</p>
+                    <p className="mt-3 font-medium">
+                        {t('No online exams here yet')}
+                    </p>
                     {can.create && (
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Create one, add questions (or pull them from the
-                            question bank), then publish it.
+                            {t(
+                                'Create one, add questions (or pull them from the question bank), then publish it.',
+                            )}
                         </p>
                     )}
                 </div>
             ) : (
                 <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                     <table className="w-full text-sm">
-                        <caption className="sr-only">Online exams</caption>
+                        <caption className="sr-only">
+                            {t('Online exams')}
+                        </caption>
                         <thead className="bg-gradient-to-r from-navy-50 via-royal-50 to-gold-50 text-left text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:via-royal-500/10 dark:to-gold-500/10 dark:text-navy-100/80">
                             <tr>
                                 <th scope="col" className="px-4 py-3">
-                                    Exam
+                                    {t('Exam')}
                                 </th>
                                 <th scope="col" className="px-4 py-3">
-                                    For
+                                    {t('For|audience')}
                                 </th>
                                 <th scope="col" className="px-4 py-3">
-                                    Window
+                                    {t('Window|time')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 text-right"
                                 >
-                                    Questions
+                                    {t('Questions')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 text-right"
                                 >
-                                    Attempts
+                                    {t('Attempts')}
                                 </th>
                                 <th scope="col" className="px-4 py-3">
-                                    Stage
+                                    {t('Stage')}
                                 </th>
                             </tr>
                         </thead>
@@ -193,9 +204,17 @@ export default function OnlineExamsIndex({
                                             {exam.title}
                                         </Link>
                                         <p className="text-xs text-muted-foreground">
-                                            {exam.subject} ·{' '}
-                                            {mark(exam.total_marks)} marks ·{' '}
-                                            {exam.duration_minutes} min
+                                            {t(
+                                                '{subject} · {totalMarks, plural, one {# mark} other {# marks}} · {durationMinutes} min',
+                                                {
+                                                    subject: exam.subject,
+                                                    totalMarks: mark(
+                                                        exam.total_marks,
+                                                    ),
+                                                    durationMinutes:
+                                                        exam.duration_minutes,
+                                                },
+                                            )}
                                         </p>
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
@@ -204,7 +223,9 @@ export default function OnlineExamsIndex({
                                     <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                         {dateTime(exam.starts_at)}
                                         <span className="block text-xs">
-                                            to {dateTime(exam.ends_at)}
+                                            {t('to {date}', {
+                                                date: dateTime(exam.ends_at),
+                                            })}
                                         </span>
                                     </td>
                                     <td className="px-4 py-3 text-right tabular-nums">
@@ -215,7 +236,9 @@ export default function OnlineExamsIndex({
                                         {exam.to_mark_count > 0 && (
                                             <span className="ml-2">
                                                 <TonePill tone="warning">
-                                                    {exam.to_mark_count} to mark
+                                                    {t('{count} to mark', {
+                                                        count: exam.to_mark_count,
+                                                    })}
                                                 </TonePill>
                                             </span>
                                         )}
@@ -237,5 +260,5 @@ export default function OnlineExamsIndex({
 }
 
 OnlineExamsIndex.layout = {
-    breadcrumbs: [{ title: 'Online exams', href: index() }],
+    breadcrumbs: [{ title: msg('Online exams'), href: index() }],
 };

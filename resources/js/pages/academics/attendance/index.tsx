@@ -11,7 +11,9 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useTranslation } from '@/hooks/use-translation';
 import { statusStyles } from '@/lib/attendance';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, register, store } from '@/routes/academics/attendance';
 import type { EnumOption, SectionOption } from '@/types';
@@ -44,6 +46,8 @@ export default function AttendanceIndex({
     canRecord,
     isRecorded,
 }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm({
         entries: rows.map((row) => ({
             student_id: row.student_id,
@@ -87,11 +91,11 @@ export default function AttendanceIndex({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Attendance"
+                title={t('Attendance')}
                 description={
                     year
-                        ? `Daily roll call · ${year.name}`
-                        : 'Set a current academic year to take attendance.'
+                        ? t('Daily roll call · {year}', { year: year.name })
+                        : t('Set a current academic year to take attendance.')
                 }
                 actions={
                     <Button variant="outline" asChild>
@@ -103,7 +107,8 @@ export default function AttendanceIndex({
                                 },
                             })}
                         >
-                            <CalendarRange aria-hidden /> Monthly register
+                            <CalendarRange aria-hidden />{' '}
+                            {t('Monthly register')}
                         </Link>
                     </Button>
                 }
@@ -111,7 +116,7 @@ export default function AttendanceIndex({
 
             <div className="flex flex-col gap-2 sm:flex-row">
                 <NativeSelect
-                    aria-label="Section"
+                    aria-label={t('Section')}
                     value={selected.section_id ?? ''}
                     onChange={(e) =>
                         visit({ section_id: Number(e.target.value) })
@@ -119,7 +124,9 @@ export default function AttendanceIndex({
                     className="sm:w-64"
                 >
                     {sections.length === 0 && (
-                        <option value="">No sections assigned to you</option>
+                        <option value="">
+                            {t('No sections assigned to you')}
+                        </option>
                     )}
                     {sections.map((section) => (
                         <option key={section.id} value={section.id}>
@@ -129,7 +136,7 @@ export default function AttendanceIndex({
                 </NativeSelect>
                 <Input
                     type="date"
-                    aria-label="Date"
+                    aria-label={t('Date')}
                     value={selected.date}
                     onChange={(e) =>
                         e.target.value && visit({ date: e.target.value })
@@ -141,9 +148,9 @@ export default function AttendanceIndex({
             {rows.length === 0 ? (
                 <Card>
                     <CardHeader>
-                        <CardTitle>No students to mark</CardTitle>
+                        <CardTitle>{t('No students to mark')}</CardTitle>
                         <CardDescription>
-                            Enroll students in this section first.
+                            {t('Enroll students in this section first.')}
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -163,7 +170,9 @@ export default function AttendanceIndex({
                         ))}
                         {!isRecorded && (
                             <span className="text-xs text-muted-foreground">
-                                Not recorded yet — everyone starts as present.
+                                {t(
+                                    'Not recorded yet — everyone starts as present.',
+                                )}
                             </span>
                         )}
                         {canRecord && (
@@ -182,7 +191,8 @@ export default function AttendanceIndex({
                                     )
                                 }
                             >
-                                <CheckCheck aria-hidden /> Mark all present
+                                <CheckCheck aria-hidden />{' '}
+                                {t('Mark all present')}
                             </Button>
                         )}
                     </div>
@@ -212,7 +222,9 @@ export default function AttendanceIndex({
                                     <div
                                         className="flex gap-1.5"
                                         role="radiogroup"
-                                        aria-label={`Attendance for ${row.name}`}
+                                        aria-label={t('Attendance for {name}', {
+                                            name: row.name,
+                                        })}
                                     >
                                         {statuses.map((status) => {
                                             const active =
@@ -244,11 +256,11 @@ export default function AttendanceIndex({
                                                     title={status.label}
                                                 >
                                                     <span aria-hidden>
-                                                        {
+                                                        {t(
                                                             statusStyles[
                                                                 status.value
-                                                            ].short
-                                                        }
+                                                            ].short,
+                                                        )}
                                                     </span>
                                                     <span className="sr-only">
                                                         {status.label}
@@ -258,8 +270,10 @@ export default function AttendanceIndex({
                                         })}
                                     </div>
                                     <Input
-                                        aria-label={`Remarks for ${row.name}`}
-                                        placeholder="Remarks"
+                                        aria-label={t('Remarks for {name}', {
+                                            name: row.name,
+                                        })}
+                                        placeholder={t('Remarks')}
                                         value={entry.remarks}
                                         disabled={!canRecord}
                                         onChange={(e) =>
@@ -297,11 +311,11 @@ export default function AttendanceIndex({
                             disabled={form.processing}
                             className="bg-gradient-to-r from-navy-600 to-royal-600 text-white"
                         >
-                            Save attendance
+                            {t('Save attendance')}
                         </Button>
                     ) : (
                         <p className="text-sm text-muted-foreground">
-                            This date can no longer be edited by you.
+                            {t('This date can no longer be edited by you.')}
                         </p>
                     )}
                 </form>
@@ -311,5 +325,5 @@ export default function AttendanceIndex({
 }
 
 AttendanceIndex.layout = {
-    breadcrumbs: [{ title: 'Attendance', href: index() }],
+    breadcrumbs: [{ title: msg('Attendance'), href: index() }],
 };

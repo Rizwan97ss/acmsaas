@@ -1,3 +1,4 @@
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
@@ -49,16 +50,20 @@ export function TonePill({
 
 export default function StatusBadge({
     active,
-    activeLabel = 'Active',
-    inactiveLabel = 'Inactive',
+    activeLabel,
+    inactiveLabel,
 }: {
     active: boolean;
     activeLabel?: string;
     inactiveLabel?: string;
 }) {
+    const { t } = useTranslation();
+
     return (
         <TonePill tone={active ? 'success' : 'neutral'}>
-            {active ? activeLabel : inactiveLabel}
+            {active
+                ? (activeLabel ?? t('Active'))
+                : (inactiveLabel ?? t('Inactive'))}
         </TonePill>
     );
 }

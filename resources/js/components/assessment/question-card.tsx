@@ -1,5 +1,7 @@
 import { CheckCircle2 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import RichText from '@/components/locale/rich-text';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { QuestionType, QuizOption } from '@/types/learning';
 
@@ -17,6 +19,7 @@ export default function QuestionCard({
     options,
     answerKey,
     meta,
+    badge,
     actions,
 }: {
     number?: number;
@@ -27,9 +30,12 @@ export default function QuestionCard({
     negativeMarks?: number;
     options: QuizOption[];
     answerKey: string[];
-    meta?: ReactNode;
+    meta?: string | null;
+    badge?: ReactNode;
     actions?: ReactNode;
 }) {
+    const { t } = useTranslation();
+
     return (
         <article className="rounded-2xl border bg-card p-5 shadow-sm">
             <div className="flex items-start gap-3">
@@ -41,9 +47,20 @@ export default function QuestionCard({
                 <div className="min-w-0 flex-1">
                     <p className="break-words whitespace-pre-line">{prompt}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                        {typeLabel} · {marks} {marks === 1 ? 'mark' : 'marks'}
-                        {negativeMarks > 0 && ` · −${negativeMarks} if wrong`}
-                        {meta}
+                        {[
+                            typeLabel,
+                            t('{count, plural, one {# mark} other {# marks}}', {
+                                count: marks,
+                            }),
+                            negativeMarks > 0 &&
+                                t('−{negativeMarks} if wrong', {
+                                    negativeMarks,
+                                }),
+                            meta,
+                        ]
+                            .filter(Boolean)
+                            .join(' · ')}{' '}
+                        {badge}
                     </p>
                     {options.length > 0 && (
                         <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
@@ -62,7 +79,7 @@ export default function QuestionCard({
                                         {correct && (
                                             <CheckCircle2
                                                 className="size-4 shrink-0 text-emerald-600"
-                                                aria-label="Correct"
+                                                aria-label={t('Correct')}
                                             />
                                         )}
                                         {option.text}
@@ -73,17 +90,25 @@ export default function QuestionCard({
                     )}
                     {type === 'true_false' && answerKey.length > 0 && (
                         <p className="mt-2 text-sm">
-                            Answer:{' '}
-                            <strong>
-                                {answerKey[0] === 'true' ? 'True' : 'False'}
-                            </strong>
+                            <RichText
+                                text={
+                                    answerKey[0] === 'true'
+                                        ? t('Answer: <strong>True</strong>')
+                                        : t('Answer: <strong>False</strong>')
+                                }
+                                tags={{
+                                    strong: (words) => <strong>{words}</strong>,
+                                }}
+                            />
                         </p>
                     )}
                     {type === 'short_answer' && (
                         <p className="mt-2 text-sm text-muted-foreground">
                             {answerKey.length > 0
-                                ? `Accepted: ${answerKey.join(', ')}`
-                                : 'Marked by hand'}
+                                ? t('Accepted: {answers}', {
+                                      answers: answerKey.join(', '),
+                                  })
+                                : t('Marked by hand')}
                         </p>
                     )}
                 </div>

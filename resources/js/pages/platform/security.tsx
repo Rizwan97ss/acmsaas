@@ -3,10 +3,12 @@ import { CheckCircle2, ShieldAlert } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 import FormField from '@/components/form-field';
+import RichText from '@/components/locale/rich-text';
 import PlatformLayout from '@/components/platform/platform-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
 import {
     confirm,
     enable,
@@ -23,6 +25,8 @@ type Props = {
  * rest of the console can be used.
  */
 export default function PlatformSecurity({ enabled, setup }: Props) {
+    const { t } = useTranslation();
+
     const [codes, setCodes] = useState<string[] | null>(null);
     const start = useForm({ password: '' });
     const verify = useForm({ code: '' });
@@ -66,7 +70,7 @@ export default function PlatformSecurity({ enabled, setup }: Props) {
     };
 
     return (
-        <PlatformLayout title="Sign-in security">
+        <PlatformLayout title={t('Sign-in security')}>
             <section className="max-w-2xl space-y-5 rounded-2xl border bg-card p-6">
                 {enabled ? (
                     <div className="flex items-start gap-3">
@@ -76,11 +80,12 @@ export default function PlatformSecurity({ enabled, setup }: Props) {
                         />
                         <div>
                             <h2 className="font-semibold">
-                                Two-factor sign-in is on
+                                {t('Two-factor sign-in is on')}
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                Every sign-in to the platform console asks for a
-                                code from your authenticator app.
+                                {t(
+                                    'Every sign-in to the platform console asks for a code from your authenticator app.',
+                                )}
                             </p>
                         </div>
                     </div>
@@ -89,12 +94,12 @@ export default function PlatformSecurity({ enabled, setup }: Props) {
                         <ShieldAlert className="mt-0.5 size-5" aria-hidden />
                         <div>
                             <h2 className="font-semibold">
-                                Set up two-factor sign-in to continue
+                                {t('Set up two-factor sign-in to continue')}
                             </h2>
                             <p className="text-sm">
-                                Platform admins can create, suspend and delete
-                                every institute, so an authenticator app is
-                                required before the console can be used.
+                                {t(
+                                    'Platform admins can create, suspend and delete every institute, so an authenticator app is required before the console can be used.',
+                                )}
                             </p>
                         </div>
                     </div>
@@ -104,7 +109,7 @@ export default function PlatformSecurity({ enabled, setup }: Props) {
                     <form onSubmit={submitStart} className="space-y-4">
                         <FormField
                             id="password"
-                            label="Confirm your password to start"
+                            label={t('Confirm your password to start')}
                             required
                             error={start.errors.password}
                         >
@@ -122,8 +127,8 @@ export default function PlatformSecurity({ enabled, setup }: Props) {
                             />
                         </FormField>
                         <Button type="submit" disabled={start.processing}>
-                            {start.processing && <Spinner />} Set up
-                            authenticator app
+                            {start.processing && <Spinner />}{' '}
+                            {t('Set up authenticator app')}
                         </Button>
                     </form>
                 )}
@@ -131,22 +136,32 @@ export default function PlatformSecurity({ enabled, setup }: Props) {
                 {!enabled && setup !== null && (
                     <form onSubmit={submitVerify} className="space-y-4">
                         <p className="text-sm text-muted-foreground">
-                            Scan this code with your authenticator app, then
-                            enter the 6-digit code it shows.
+                            {t(
+                                'Scan this code with your authenticator app, then enter the 6-digit code it shows.',
+                            )}
                         </p>
                         <div
                             className="w-fit rounded-xl bg-white p-3"
                             dangerouslySetInnerHTML={{ __html: setup.qr }}
                         />
                         <p className="text-sm">
-                            Or enter this key:{' '}
-                            <code className="rounded bg-muted px-1.5 py-0.5 font-mono">
-                                {setup.secret}
-                            </code>
+                            <RichText
+                                text={t(
+                                    'Or enter this key: <code>{key}</code>',
+                                    { key: setup.secret },
+                                )}
+                                tags={{
+                                    code: (words) => (
+                                        <code className="rounded bg-muted px-1.5 py-0.5 font-mono">
+                                            {words}
+                                        </code>
+                                    ),
+                                }}
+                            />
                         </p>
                         <FormField
                             id="code"
-                            label="Authentication code"
+                            label={t('Authentication code')}
                             required
                             error={verify.errors.code}
                         >
@@ -162,18 +177,20 @@ export default function PlatformSecurity({ enabled, setup }: Props) {
                             />
                         </FormField>
                         <Button type="submit" disabled={verify.processing}>
-                            {verify.processing && <Spinner />} Turn on
+                            {verify.processing && <Spinner />} {t('Turn on')}
                         </Button>
                     </form>
                 )}
 
                 {codes !== null && (
                     <div className="space-y-2 rounded-xl border border-dashed p-4">
-                        <h3 className="font-semibold">Your recovery codes</h3>
+                        <h3 className="font-semibold">
+                            {t('Your recovery codes')}
+                        </h3>
                         <p className="text-sm text-muted-foreground">
-                            Store these somewhere safe. Each one signs you in
-                            once if you lose your phone. They are not shown
-                            again.
+                            {t(
+                                'Store these somewhere safe. Each one signs you in once if you lose your phone. They are not shown again.',
+                            )}
                         </p>
                         <ul className="grid grid-cols-2 gap-1 font-mono text-sm">
                             {codes.map((code) => (
@@ -190,7 +207,9 @@ export default function PlatformSecurity({ enabled, setup }: Props) {
                     >
                         <FormField
                             id="regenerate-password"
-                            label="New recovery codes (confirm your password)"
+                            label={t(
+                                'New recovery codes (confirm your password)',
+                            )}
                             error={regenerate.errors.password}
                         >
                             <Input
@@ -211,8 +230,8 @@ export default function PlatformSecurity({ enabled, setup }: Props) {
                             variant="secondary"
                             disabled={regenerate.processing}
                         >
-                            {regenerate.processing && <Spinner />} Replace
-                            recovery codes
+                            {regenerate.processing && <Spinner />}{' '}
+                            {t('Replace recovery codes')}
                         </Button>
                     </form>
                 )}

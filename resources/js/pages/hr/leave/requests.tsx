@@ -17,6 +17,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { leaveTones } from '@/lib/status-tones';
 import { cn } from '@/lib/utils';
 import { requests as requestsRoute, review } from '@/routes/hr/leave';
@@ -52,6 +54,8 @@ function TypeDialog({
     type: LeaveType | null;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         name: type?.name ?? '',
         days_per_year: type?.days_per_year ?? 10,
@@ -74,15 +78,15 @@ function TypeDialog({
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
                 <DialogTitle>
-                    {type ? 'Edit leave type' : 'Add leave type'}
+                    {type ? t('Edit leave type') : t('Add leave type')}
                 </DialogTitle>
                 <DialogDescription>
-                    Allowance per calendar year.
+                    {t('Allowance per calendar year.')}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     <FormField
                         id="lt-name"
-                        label="Name"
+                        label={t('Name')}
                         error={form.errors.name}
                         required
                     >
@@ -97,7 +101,7 @@ function TypeDialog({
                     </FormField>
                     <FormField
                         id="lt-days"
-                        label="Days per year"
+                        label={t('Days per year')}
                         error={form.errors.days_per_year}
                         required
                     >
@@ -124,7 +128,7 @@ function TypeDialog({
                                 form.setData('is_paid', checked === true)
                             }
                         />
-                        <Label htmlFor="lt-paid">Paid leave</Label>
+                        <Label htmlFor="lt-paid">{t('Paid leave')}</Label>
                     </div>
                     <div className="flex items-center gap-2">
                         <Checkbox
@@ -134,11 +138,11 @@ function TypeDialog({
                                 form.setData('is_active', checked === true)
                             }
                         />
-                        <Label htmlFor="lt-active">Active</Label>
+                        <Label htmlFor="lt-active">{t('Active')}</Label>
                     </div>
                     <div className="flex justify-end sm:col-span-2">
                         <Button type="submit" disabled={form.processing}>
-                            Save
+                            {t('Save')}
                         </Button>
                     </div>
                 </form>
@@ -153,6 +157,8 @@ export default function LeaveRequests({
     statuses,
     types,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const day = (value: string): string => format.date(`${value}T12:00:00Z`);
     const [editing, setEditing] = useState<LeaveType | 'new' | null>(null);
@@ -160,7 +166,7 @@ export default function LeaveRequests({
     const decide = (id: number, decision: 'approved' | 'rejected'): void => {
         const note =
             decision === 'rejected'
-                ? window.prompt('Reason for rejecting (optional)')
+                ? window.prompt(t('Reason for rejecting (optional)'))
                 : null;
         router.post(
             review.url(id),
@@ -172,10 +178,15 @@ export default function LeaveRequests({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Leave requests"
-                description="Review staff leave. Unpaid leave is deducted automatically in payroll."
+                title={t('Leave requests')}
+                description={t(
+                    'Review staff leave. Unpaid leave is deducted automatically in payroll.',
+                )}
             />
-            <nav aria-label="Status" className="flex gap-1 overflow-x-auto">
+            <nav
+                aria-label={t('Status')}
+                className="flex gap-1 overflow-x-auto"
+            >
                 {statuses.map((option) => (
                     <button
                         key={option.value}
@@ -224,8 +235,11 @@ export default function LeaveRequests({
                                     {leave.type}
                                 </span>{' '}
                                 · {day(leave.starts_on)} – {day(leave.ends_on)}{' '}
-                                · {leave.days}{' '}
-                                {leave.days === 1 ? 'day' : 'days'}
+                                ·{' '}
+                                {t(
+                                    '{count, plural, one {# day} other {# days}}',
+                                    { count: leave.days },
+                                )}
                             </p>
                             <p className="mt-1 text-sm text-muted-foreground">
                                 {leave.reason}
@@ -239,7 +253,7 @@ export default function LeaveRequests({
                                             decide(leave.id, 'approved')
                                         }
                                     >
-                                        <Check aria-hidden /> Approve
+                                        <Check aria-hidden /> {t('Approve')}
                                     </Button>
                                     <Button
                                         size="sm"
@@ -248,33 +262,34 @@ export default function LeaveRequests({
                                             decide(leave.id, 'rejected')
                                         }
                                     >
-                                        <X aria-hidden /> Reject
+                                        <X aria-hidden /> {t('Reject')}
                                     </Button>
                                 </div>
                             )}
                             {leave.own && leave.status === 'pending' && (
                                 <p className="mt-2 text-xs text-muted-foreground">
-                                    Your own request — someone else must review
-                                    it.
+                                    {t(
+                                        'Your own request — someone else must review it.',
+                                    )}
                                 </p>
                             )}
                         </li>
                     ))}
                     {requests.length === 0 && (
                         <li className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-                            Nothing here.
+                            {t('Nothing here.')}
                         </li>
                     )}
                 </ul>
                 <Card className="h-fit">
                     <CardHeader className="flex flex-row items-center justify-between">
-                        <CardTitle>Leave types</CardTitle>
+                        <CardTitle>{t('Leave types')}</CardTitle>
                         <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => setEditing('new')}
                         >
-                            <Plus aria-hidden /> Add
+                            <Plus aria-hidden /> {t('Add')}
                         </Button>
                     </CardHeader>
                     <CardContent>
@@ -295,8 +310,21 @@ export default function LeaveRequests({
                                             {type.name}
                                         </span>
                                         <span className="text-xs text-muted-foreground">
-                                            {type.days_per_year} days ·{' '}
-                                            {type.is_paid ? 'paid' : 'unpaid'}
+                                            {type.is_paid
+                                                ? t(
+                                                      '{daysPerYear, plural, one {# day · paid} other {# days · paid}}',
+                                                      {
+                                                          daysPerYear:
+                                                              type.days_per_year,
+                                                      },
+                                                  )
+                                                : t(
+                                                      '{daysPerYear, plural, one {# day · unpaid} other {# days · unpaid}}',
+                                                      {
+                                                          daysPerYear:
+                                                              type.days_per_year,
+                                                      },
+                                                  )}
                                         </span>
                                     </button>
                                 </li>
@@ -317,5 +345,5 @@ export default function LeaveRequests({
 }
 
 LeaveRequests.layout = {
-    breadcrumbs: [{ title: 'Leave requests', href: requestsRoute() }],
+    breadcrumbs: [{ title: msg('Leave requests'), href: requestsRoute() }],
 };

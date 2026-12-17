@@ -11,6 +11,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -29,6 +31,8 @@ export default function Login({
     canResetPassword,
     demoAccounts = [],
 }: Props) {
+    const { t } = useTranslation();
+
     const emailRef = useRef<HTMLInputElement>(null);
     const passwordRef = useRef<HTMLInputElement>(null);
     const [demoOpen, setDemoOpen] = useState(true);
@@ -45,7 +49,7 @@ export default function Login({
 
     return (
         <>
-            <Head title="Log in" />
+            <Head title={t('Log in')} />
 
             <AuthStatus>{status}</AuthStatus>
 
@@ -58,7 +62,9 @@ export default function Login({
                     <>
                         <div className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    {t('Email address')}
+                                </Label>
                                 <div className="relative">
                                     <Mail
                                         className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -83,14 +89,16 @@ export default function Login({
 
                             <div className="grid gap-2">
                                 <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
+                                    <Label htmlFor="password">
+                                        {t('Password')}
+                                    </Label>
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
                                             className="ml-auto text-sm"
                                             tabIndex={5}
                                         >
-                                            Forgot password?
+                                            {t('Forgot password?')}
                                         </TextLink>
                                     )}
                                 </div>
@@ -101,7 +109,7 @@ export default function Login({
                                     required
                                     tabIndex={2}
                                     autoComplete="current-password"
-                                    placeholder="Your password"
+                                    placeholder={t('Your password')}
                                     className="h-11"
                                     aria-invalid={!!errors.password}
                                 />
@@ -118,7 +126,7 @@ export default function Login({
                                     htmlFor="remember"
                                     className="font-normal"
                                 >
-                                    Keep me signed in on this device
+                                    {t('Keep me signed in on this device')}
                                 </Label>
                             </div>
 
@@ -131,7 +139,7 @@ export default function Login({
                                 data-test="login-button"
                             >
                                 {processing ? <Spinner /> : <LogIn />}
-                                Log in
+                                {t('Log in')}
                             </Button>
                         </div>
                     </>
@@ -141,7 +149,9 @@ export default function Login({
             <PasskeyVerify placement="after" />
 
             <p className="mt-8 text-center text-sm text-muted-foreground">
-                No account yet? Ask your school office to create one for you.
+                {t(
+                    'No account yet? Ask your school office to create one for you.',
+                )}
             </p>
 
             {demoAccounts.length > 0 && (
@@ -153,9 +163,12 @@ export default function Login({
                         aria-expanded={demoOpen}
                     >
                         <FlaskConical className="size-4" />
-                        Demo accounts
+                        {t('Demo accounts')}
                         <span className="font-normal text-amber-800/70 dark:text-amber-200/60">
-                            · local only, password “{DEMO_PASSWORD}”
+                            {'· '}
+                            {t('local only, password “{password}”', {
+                                password: DEMO_PASSWORD,
+                            })}
                         </span>
                         <ChevronDown
                             className={`ml-auto size-4 transition-transform ${demoOpen ? 'rotate-180' : ''}`}
@@ -188,6 +201,6 @@ export default function Login({
 }
 
 Login.layout = {
-    title: 'Welcome back',
-    description: 'Log in to your school account to continue.',
+    title: msg('Welcome back'),
+    description: msg('Log in to your school account to continue.'),
 };

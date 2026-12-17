@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index, show, store, update } from '@/routes/academics/exams';
 import type { ExamSummary, Option, YearOption } from '@/types';
 
@@ -24,6 +26,8 @@ export default function ExamForm({
     scales,
     currentYearId,
 }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm({
         name: exam?.name ?? '',
         academic_year_id:
@@ -49,13 +53,17 @@ export default function ExamForm({
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-            <PageHeader title={exam ? `Edit ${exam.name}` : 'New exam'} />
+            <PageHeader
+                title={
+                    exam ? t('Edit {exam}', { exam: exam.name }) : t('New exam')
+                }
+            />
             <form onSubmit={submit} className="max-w-3xl space-y-6">
                 <Card>
                     <CardContent className="grid gap-5 sm:grid-cols-2">
                         <FormField
                             id="name"
-                            label="Name"
+                            label={t('Name')}
                             error={form.errors.name}
                             required
                             className="sm:col-span-2"
@@ -66,13 +74,13 @@ export default function ExamForm({
                                 onChange={(e) =>
                                     form.setData('name', e.target.value)
                                 }
-                                placeholder="Mid-term examination"
+                                placeholder={t('Mid-term examination')}
                                 required
                             />
                         </FormField>
                         <FormField
                             id="academic_year_id"
-                            label="Academic year"
+                            label={t('Academic year')}
                             error={form.errors.academic_year_id}
                             required
                         >
@@ -98,7 +106,7 @@ export default function ExamForm({
                         </FormField>
                         <FormField
                             id="term_id"
-                            label="Term"
+                            label={t('Term')}
                             error={form.errors.term_id}
                         >
                             <NativeSelect
@@ -113,7 +121,7 @@ export default function ExamForm({
                                     )
                                 }
                             >
-                                <option value="">Whole year</option>
+                                <option value="">{t('Whole year')}</option>
                                 {yearTerms.map((term) => (
                                     <option key={term.id} value={term.id}>
                                         {term.name}
@@ -123,7 +131,7 @@ export default function ExamForm({
                         </FormField>
                         <FormField
                             id="starts_on"
-                            label="Starts"
+                            label={t('Starts')}
                             error={form.errors.starts_on}
                             required
                         >
@@ -139,7 +147,7 @@ export default function ExamForm({
                         </FormField>
                         <FormField
                             id="ends_on"
-                            label="Ends"
+                            label={t('Ends')}
                             error={form.errors.ends_on}
                             required
                         >
@@ -155,7 +163,7 @@ export default function ExamForm({
                         </FormField>
                         <FormField
                             id="grade_scale_id"
-                            label="Grading scale"
+                            label={t('Grading scale')}
                             error={form.errors.grade_scale_id}
                             required
                         >
@@ -185,11 +193,11 @@ export default function ExamForm({
                 )}
                 <div className="flex gap-2">
                     <Button type="submit" disabled={form.processing}>
-                        {exam ? 'Save changes' : 'Create exam'}
+                        {exam ? t('Save changes') : t('Create exam')}
                     </Button>
                     <Button variant="ghost" asChild>
                         <Link href={exam ? show(exam.id) : index()}>
-                            Cancel
+                            {t('Cancel')}
                         </Link>
                     </Button>
                 </div>
@@ -199,5 +207,5 @@ export default function ExamForm({
 }
 
 ExamForm.layout = {
-    breadcrumbs: [{ title: 'Exams & results', href: index() }],
+    breadcrumbs: [{ title: msg('Exams & results'), href: index() }],
 };

@@ -16,6 +16,8 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { decision, edit, enroll, index } from '@/routes/people/admissions';
 import { show as showStudent } from '@/routes/people/students';
 import type { AdmissionApplication } from '@/types';
@@ -43,6 +45,8 @@ function Detail({
 }
 
 function DecisionForm({ application }: { application: AdmissionApplication }) {
+    const { t } = useTranslation();
+
     const form = useForm({ decision: '', notes: '' });
 
     const decide =
@@ -57,9 +61,9 @@ function DecisionForm({ application }: { application: AdmissionApplication }) {
         <form className="space-y-3" onSubmit={decide('approved')}>
             <FormField
                 id="decision-notes"
-                label="Notes"
+                label={t('Notes')}
                 error={form.errors.notes}
-                description="Visible to staff; explain a rejection here."
+                description={t('Visible to staff; explain a rejection here.')}
             >
                 <Textarea
                     id="decision-notes"
@@ -70,7 +74,7 @@ function DecisionForm({ application }: { application: AdmissionApplication }) {
             </FormField>
             <div className="flex gap-2">
                 <Button type="submit" disabled={form.processing}>
-                    Approve
+                    {t('Approve')}
                 </Button>
                 <Button
                     type="button"
@@ -78,7 +82,7 @@ function DecisionForm({ application }: { application: AdmissionApplication }) {
                     disabled={form.processing}
                     onClick={decide('rejected')}
                 >
-                    Reject
+                    {t('Reject')}
                 </Button>
             </div>
         </form>
@@ -92,6 +96,8 @@ function EnrollForm({
     application: AdmissionApplication;
     sections: SectionChoice[];
 }) {
+    const { t } = useTranslation();
+
     const firstOpen = sections.find(
         (section) =>
             section.capacity === null || section.enrolled < section.capacity,
@@ -111,7 +117,7 @@ function EnrollForm({
     if (sections.length === 0) {
         return (
             <p className="text-sm text-muted-foreground">
-                This class has no sections yet.
+                {t('This class has no sections yet.')}
             </p>
         );
     }
@@ -120,7 +126,7 @@ function EnrollForm({
         <form className="space-y-3" onSubmit={submit}>
             <FormField
                 id="enroll-section"
-                label="Section"
+                label={t('Section')}
                 error={form.errors.section_id}
                 required
             >
@@ -142,11 +148,36 @@ function EnrollForm({
                                 value={section.id}
                                 disabled={full}
                             >
-                                {section.name} — {section.enrolled}
                                 {section.capacity !== null
-                                    ? `/${section.capacity}`
-                                    : ''}{' '}
-                                enrolled{full ? ' (full)' : ''}
+                                    ? full
+                                        ? t(
+                                              '{section} — {enrolled}/{capacity} enrolled (full)',
+                                              {
+                                                  section: section.name,
+                                                  enrolled: section.enrolled,
+                                                  capacity: section.capacity,
+                                              },
+                                          )
+                                        : t(
+                                              '{section} — {enrolled}/{capacity} enrolled',
+                                              {
+                                                  section: section.name,
+                                                  enrolled: section.enrolled,
+                                                  capacity: section.capacity,
+                                              },
+                                          )
+                                    : full
+                                      ? t(
+                                            '{section} — {enrolled} enrolled (full)',
+                                            {
+                                                section: section.name,
+                                                enrolled: section.enrolled,
+                                            },
+                                        )
+                                      : t('{section} — {enrolled} enrolled', {
+                                            section: section.name,
+                                            enrolled: section.enrolled,
+                                        })}
                             </option>
                         );
                     })}
@@ -154,9 +185,9 @@ function EnrollForm({
             </FormField>
             <FormField
                 id="enroll-admission-no"
-                label="Admission number"
+                label={t('Admission number')}
                 error={form.errors.admission_no}
-                description="Leave empty to generate one."
+                description={t('Leave empty to generate one.')}
             >
                 <Input
                     id="enroll-admission-no"
@@ -171,7 +202,7 @@ function EnrollForm({
                 <p className="text-sm text-destructive">{statusError}</p>
             )}
             <Button type="submit" disabled={form.processing}>
-                Enroll student
+                {t('Enroll student')}
             </Button>
         </form>
     );
@@ -184,6 +215,8 @@ export default function ShowAdmission({
     application: AdmissionApplication;
     sections: SectionChoice[];
 }) {
+    const { t } = useTranslation();
+
     const format = useFormat();
 
     return (
@@ -195,7 +228,7 @@ export default function ShowAdmission({
                     application.can.update && (
                         <Button variant="outline" asChild>
                             <Link href={edit(application.id)}>
-                                <Pencil aria-hidden /> Edit
+                                <Pencil aria-hidden /> {t('Edit')}
                             </Link>
                         </Button>
                     )
@@ -204,7 +237,7 @@ export default function ShowAdmission({
             <div className="grid gap-4 lg:grid-cols-3">
                 <Card className="lg:col-span-2">
                     <CardHeader className="flex flex-row items-center justify-between">
-                        <CardTitle>Application</CardTitle>
+                        <CardTitle>{t('Application')}</CardTitle>
                         <AdmissionStatusBadge
                             status={application.status}
                             label={application.status_label}
@@ -212,43 +245,43 @@ export default function ShowAdmission({
                     </CardHeader>
                     <CardContent>
                         <dl className="grid gap-4 sm:grid-cols-3">
-                            <Detail label="Gender">
+                            <Detail label={t('Gender')}>
                                 {application.gender_label}
                             </Detail>
-                            <Detail label="Date of birth">
+                            <Detail label={t('Date of birth')}>
                                 {format.date(
                                     `${application.date_of_birth}T12:00:00Z`,
                                 )}
                             </Detail>
-                            <Detail label="Previous school">
+                            <Detail label={t('Previous school')}>
                                 {application.previous_school}
                             </Detail>
-                            <Detail label="Guardian">
+                            <Detail label={t('Guardian')}>
                                 {application.guardian_name} (
                                 {application.guardian_relationship_label})
                             </Detail>
-                            <Detail label="Phone">
+                            <Detail label={t('Phone')}>
                                 {application.guardian_phone}
                             </Detail>
-                            <Detail label="Email">
+                            <Detail label={t('Email')}>
                                 {application.guardian_email}
                             </Detail>
                             <div className="sm:col-span-3">
-                                <Detail label="Notes">
+                                <Detail label={t('Notes')}>
                                     {application.notes}
                                 </Detail>
                             </div>
-                            <Detail label="Received">
+                            <Detail label={t('Received')}>
                                 {format.dateTime(application.created_at)}
                             </Detail>
                             {application.reviewer && (
-                                <Detail label="Reviewed">
+                                <Detail label={t('Reviewed')}>
                                     {application.reviewer.name},{' '}
                                     {format.dateTime(application.reviewed_at)}
                                 </Detail>
                             )}
                             {application.decision_notes && (
-                                <Detail label="Decision notes">
+                                <Detail label={t('Decision notes')}>
                                     {application.decision_notes}
                                 </Detail>
                             )}
@@ -258,16 +291,24 @@ export default function ShowAdmission({
 
                 <Card className="h-fit">
                     <CardHeader>
-                        <CardTitle>Next step</CardTitle>
+                        <CardTitle>{t('Next step')}</CardTitle>
                         <CardDescription>
-                            {application.status === 'pending' &&
-                                'Approve or reject the application.'}
-                            {application.status === 'approved' &&
-                                'Place the applicant in a section to create the student record.'}
-                            {application.status === 'rejected' &&
-                                'This application was rejected.'}
-                            {application.status === 'enrolled' &&
-                                'The applicant is now a student.'}
+                            {
+                                {
+                                    pending: t(
+                                        'Approve or reject the application.',
+                                    ),
+                                    approved: t(
+                                        'Place the applicant in a section to create the student record.',
+                                    ),
+                                    rejected: t(
+                                        'This application was rejected.',
+                                    ),
+                                    enrolled: t(
+                                        'The applicant is now a student.',
+                                    ),
+                                }[application.status]
+                            }
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -288,15 +329,16 @@ export default function ShowAdmission({
                                             application.student_id,
                                         )}
                                     >
-                                        Open student record
+                                        {t('Open student record')}
                                     </Link>
                                 </Button>
                             )}
                         {application.status === 'pending' &&
                             !application.can.decide && (
                                 <p className="text-sm text-muted-foreground">
-                                    Awaiting review by someone with approval
-                                    rights.
+                                    {t(
+                                        'Awaiting review by someone with approval rights.',
+                                    )}
                                 </p>
                             )}
                     </CardContent>
@@ -307,5 +349,5 @@ export default function ShowAdmission({
 }
 
 ShowAdmission.layout = {
-    breadcrumbs: [{ title: 'Admissions', href: index() }],
+    breadcrumbs: [{ title: msg('Admissions'), href: index() }],
 };

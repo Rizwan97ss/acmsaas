@@ -324,7 +324,7 @@ A worker keeps the application in memory between requests, so request state must
 
 ## 11. Localization
 
-Phase 0.6 is delivered in steps. Done: the foundation below and all PHP texts. Still to come: moving the React texts into translation calls, left/right styling and fonts per script, dates/numbers/money per language, PDFs, and the translation tools.
+Phase 0.6 is delivered in steps. Done: the foundation below, all PHP texts and all React texts. Still to come: left/right styling and fonts per script, dates/numbers/money per language, PDFs, and the translation tools.
 
 **One set of files.** PHP (`__()`) and React (`t()`) both read `lang/{locale}.json`. The English text is the key, so `lang/en.json` only lists which texts exist. PHP needs the `intl` extension.
 
@@ -367,6 +367,15 @@ Phase 0.6 is delivered in steps. Done: the foundation below and all PHP texts. S
 - **Cached data** is shared by people with different languages: cache codes, translate after reading (`AnalyticsTexts`). The Python service returns codes for the same reason.
 - **Built-in roles** are translated with `Role::displayName()`; a school's own roles are shown as written.
 - **Stay in English:** logs, audit entries, console commands, webhook payloads and exceptions meant for developers.
+
+### React texts
+
+- **In a component:** `const { t } = useTranslation()`. A helper function outside a component is given `t` as its first argument (type `Translate` from `@/lib/i18n`).
+- **Constants, breadcrumbs and layout titles** are defined outside a component: mark them with `msg('…')`. `Breadcrumbs` and `AuthLayout` translate what they are given; elsewhere pass the constant to `t()`.
+- **A link or bold word inside a sentence** stays in the sentence: `<RichText text={t('Read the <link>guide</link> first.')} tags={{ link: (words) => <Link …>{words}</Link> }} />`.
+- **Lists of facts** (`Exam · 3 papers · Term 1`) are separate texts joined with `' · '`, so only each fact needs translating.
+- **Codes** from the server (`present`, `pending`) are never shown. Send a label, or map the code to a marked text.
+- **A default text for a prop** goes where it is shown (`label ?? t('Delete')`), not in the parameter list.
 
 ### Right to left
 

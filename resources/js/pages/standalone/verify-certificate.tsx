@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import { CircleAlert, CircleCheck, CircleX } from 'lucide-react';
+import { useTranslation } from '@/hooks/use-translation';
 
 type Props = {
     result: {
@@ -17,22 +18,24 @@ type Props = {
  * Public page reached from the link printed on a certificate.
  */
 export default function VerifyCertificate({ result }: Props) {
+    const { t } = useTranslation();
+
     const state =
         result === null ? 'unknown' : result.valid ? 'valid' : 'revoked';
     const styles = {
         valid: {
             icon: CircleCheck,
-            title: 'This certificate is genuine',
+            title: t('This certificate is genuine'),
             className: 'from-emerald-500 to-teal-600',
         },
         revoked: {
             icon: CircleX,
-            title: 'This certificate has been revoked',
+            title: t('This certificate has been revoked'),
             className: 'from-rose-500 to-red-600',
         },
         unknown: {
             icon: CircleAlert,
-            title: 'Certificate not found',
+            title: t('Certificate not found'),
             className: 'from-slate-500 to-slate-700',
         },
     }[state];
@@ -40,7 +43,7 @@ export default function VerifyCertificate({ result }: Props) {
 
     return (
         <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-navy-50 via-white to-royal-50 p-4 dark:from-slate-950 dark:via-slate-900 dark:to-navy-950">
-            <Head title="Certificate verification" />
+            <Head title={t('Certificate verification')} />
             <div className="w-full max-w-md overflow-hidden rounded-2xl bg-card text-card-foreground shadow-xl">
                 <div
                     className={`flex items-center gap-3 bg-gradient-to-r p-5 text-white ${styles.className}`}
@@ -50,22 +53,30 @@ export default function VerifyCertificate({ result }: Props) {
                 </div>
                 {result ? (
                     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 p-5 text-sm">
-                        <dt className="text-muted-foreground">Certificate</dt>
+                        <dt className="text-muted-foreground">
+                            {t('Certificate')}
+                        </dt>
                         <dd className="font-medium">{result.title}</dd>
-                        <dt className="text-muted-foreground">Serial no.</dt>
+                        <dt className="text-muted-foreground">
+                            {t('Serial no.')}
+                        </dt>
                         <dd className="font-mono">{result.serial_no}</dd>
-                        <dt className="text-muted-foreground">Awarded to</dt>
+                        <dt className="text-muted-foreground">
+                            {t('Awarded to')}
+                        </dt>
                         <dd>{result.student}</dd>
-                        <dt className="text-muted-foreground">Issued by</dt>
+                        <dt className="text-muted-foreground">
+                            {t('Issued by')}
+                        </dt>
                         <dd>{result.school}</dd>
-                        <dt className="text-muted-foreground">Date</dt>
+                        <dt className="text-muted-foreground">{t('Date')}</dt>
                         <dd>{result.issued_on ?? '—'}</dd>
                     </dl>
                 ) : (
                     <p className="p-5 text-sm text-muted-foreground">
-                        Check that the link was typed exactly as printed. If it
-                        still does not match, contact the school that issued the
-                        certificate.
+                        {t(
+                            'Check that the link was typed exactly as printed. If it still does not match, contact the school that issued the certificate.',
+                        )}
                     </p>
                 )}
             </div>

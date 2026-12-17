@@ -1,3 +1,4 @@
+import type { Translate } from '@/lib/i18n';
 import type { QuestionType, QuizOption } from '@/types/learning';
 
 /**
@@ -5,17 +6,18 @@ import type { QuestionType, QuizOption } from '@/types/learning';
  * the written answer.
  */
 export function answerText(
+    t: Translate,
     type: QuestionType,
     options: QuizOption[],
     value: string | string[] | null | undefined,
-    empty = 'No answer',
+    empty = t('No answer'),
 ): string {
     if (value === null || value === undefined || value === '') {
         return empty;
     }
 
     if (type === 'true_false') {
-        return value === 'true' ? 'True' : 'False';
+        return value === 'true' ? t('True') : t('False');
     }
 
     if (options.length > 0) {
@@ -36,6 +38,7 @@ export function answerText(
  * The correct answer as readable text, or null when the teacher marks it by hand.
  */
 export function keyText(
+    t: Translate,
     type: QuestionType,
     options: QuizOption[],
     key: string[],
@@ -48,5 +51,10 @@ export function keyText(
         return key.join(' / ');
     }
 
-    return answerText(type, options, type === 'multiple_choice' ? key : key[0]);
+    return answerText(
+        t,
+        type,
+        options,
+        type === 'multiple_choice' ? key : key[0],
+    );
 }

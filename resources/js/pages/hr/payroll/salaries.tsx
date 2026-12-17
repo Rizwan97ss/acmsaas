@@ -3,6 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import FormField from '@/components/form-field';
+import RichText from '@/components/locale/rich-text';
 import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index, salaries } from '@/routes/hr/payroll';
 import { update } from '@/routes/hr/payroll/salaries';
 import type { MoneyLine } from '@/types';
@@ -41,15 +44,17 @@ function LinesEditor({
     lines: Line[];
     onChange: (lines: Line[]) => void;
 }) {
+    const { t } = useTranslation();
+
     return (
         <fieldset className="space-y-2">
             <legend className="text-sm font-medium">{label}</legend>
             {lines.map((line, i) => (
                 <div key={i} className="grid grid-cols-[1fr_8rem_auto] gap-2">
                     <Input
-                        aria-label={`${label} name`}
+                        aria-label={t('{label} name', { label })}
                         value={line.name}
-                        placeholder="Name"
+                        placeholder={t('Name')}
                         onChange={(e) =>
                             onChange(
                                 lines.map((item, index) =>
@@ -62,7 +67,7 @@ function LinesEditor({
                         required
                     />
                     <Input
-                        aria-label={`${label} amount`}
+                        aria-label={t('{label} amount', { label })}
                         type="number"
                         min={0}
                         step="0.01"
@@ -82,7 +87,7 @@ function LinesEditor({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label="Remove"
+                        aria-label={t('Remove')}
                         onClick={() =>
                             onChange(lines.filter((_, index) => index !== i))
                         }
@@ -97,7 +102,7 @@ function LinesEditor({
                 size="sm"
                 onClick={() => onChange([...lines, { name: '', amount: '' }])}
             >
-                <Plus aria-hidden /> Add
+                <Plus aria-hidden /> {t('Add')}
             </Button>
         </fieldset>
     );
@@ -110,6 +115,8 @@ function SalaryDialog({
     employee: EmployeeRow;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const money = useMoney();
     const toLines = (lines: MoneyLine[] | undefined): Line[] =>
         (lines ?? []).map((line) => ({
@@ -137,14 +144,18 @@ function SalaryDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-                <DialogTitle>Salary · {employee.name}</DialogTitle>
+                <DialogTitle>
+                    {t('Salary · {employee}', { employee: employee.name })}
+                </DialogTitle>
                 <DialogDescription>
-                    Monthly amounts in {money.currency}. Stored encrypted.
+                    {t('Monthly amounts in {currency}. Stored encrypted.', {
+                        currency: money.currency,
+                    })}
                 </DialogDescription>
                 <form onSubmit={submit} className="space-y-5">
                     <FormField
                         id="basic"
-                        label="Basic salary"
+                        label={t('Basic salary')}
                         error={form.errors.basic}
                         required
                     >
@@ -161,23 +172,37 @@ function SalaryDialog({
                         />
                     </FormField>
                     <LinesEditor
-                        label="Allowances"
+                        label={t('Allowances')}
                         lines={form.data.allowances}
                         onChange={(lines) => form.setData('allowances', lines)}
                     />
                     <LinesEditor
-                        label="Deductions"
+                        label={t('Deductions')}
                         lines={form.data.deductions}
                         onChange={(lines) => form.setData('deductions', lines)}
                     />
                     <p className="rounded-xl bg-muted px-4 py-3 text-sm">
-                        Gross {gross.toFixed(2)} · Net{' '}
-                        <span className="font-semibold">{net.toFixed(2)}</span>{' '}
-                        {money.currency}
+                        <RichText
+                            text={t(
+                                'Gross {gross} · Net <strong>{net}</strong> {currency}',
+                                {
+                                    gross: gross.toFixed(2),
+                                    net: net.toFixed(2),
+                                    currency: money.currency,
+                                },
+                            )}
+                            tags={{
+                                strong: (words) => (
+                                    <span className="font-semibold">
+                                        {words}
+                                    </span>
+                                ),
+                            }}
+                        />
                     </p>
                     <div className="flex justify-end">
                         <Button type="submit" disabled={form.processing}>
-                            Save salary
+                            {t('Save salary')}
                         </Button>
                     </div>
                 </form>
@@ -187,14 +212,18 @@ function SalaryDialog({
 }
 
 export default function Salaries({ employees }: { employees: EmployeeRow[] }) {
+    const { t } = useTranslation();
+
     const money = useMoney();
     const [editing, setEditing] = useState<EmployeeRow | null>(null);
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Salaries"
-                description="Monthly salary profiles used by payroll. Only active staff are listed."
+                title={t('Salaries')}
+                description={t(
+                    'Monthly salary profiles used by payroll. Only active staff are listed.',
+                )}
             />
             <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
                 {employees.map((employee) => {
@@ -219,7 +248,9 @@ export default function Salaries({ employees }: { employees: EmployeeRow[] }) {
                                 </p>
                             </div>
                             {gross === null ? (
-                                <TonePill tone="warning">Not set</TonePill>
+                                <TonePill tone="warning">
+                                    {t('Not set')}
+                                </TonePill>
                             ) : (
                                 <span className="font-semibold tabular-nums">
                                     {money.format(gross)}
@@ -228,7 +259,9 @@ export default function Salaries({ employees }: { employees: EmployeeRow[] }) {
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                aria-label={`Edit salary for ${employee.name}`}
+                                aria-label={t('Edit salary for {employee}', {
+                                    employee: employee.name,
+                                })}
                                 onClick={() => setEditing(employee)}
                             >
                                 <Pencil aria-hidden />
@@ -238,7 +271,7 @@ export default function Salaries({ employees }: { employees: EmployeeRow[] }) {
                 })}
                 {employees.length === 0 && (
                     <li className="p-8 text-center text-sm text-muted-foreground">
-                        No active staff.
+                        {t('No active staff.')}
                     </li>
                 )}
             </ul>
@@ -255,7 +288,7 @@ export default function Salaries({ employees }: { employees: EmployeeRow[] }) {
 
 Salaries.layout = {
     breadcrumbs: [
-        { title: 'Payroll', href: index() },
-        { title: 'Salaries', href: salaries() },
+        { title: msg('Payroll'), href: index() },
+        { title: msg('Salaries'), href: salaries() },
     ],
 };

@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/academics/subjects';
 import type { Subject } from '@/types';
 import type { RouteFormDefinition } from '@/wayfinder';
@@ -22,6 +23,8 @@ export default function SubjectForm({
     action,
     submitLabel,
 }: Props) {
+    const { t } = useTranslation();
+
     return (
         <Form
             {...action}
@@ -34,7 +37,7 @@ export default function SubjectForm({
                         <CardContent className="grid gap-5 sm:grid-cols-2">
                             <FormField
                                 id="name"
-                                label="Name"
+                                label={t('Name')}
                                 error={errors.name}
                                 required
                             >
@@ -48,10 +51,12 @@ export default function SubjectForm({
                             </FormField>
                             <FormField
                                 id="code"
-                                label="Code"
+                                label={t('Code')}
                                 error={errors.code}
                                 required
-                                description="Unique within the school, e.g. MATH."
+                                description={t(
+                                    'Unique within the school, e.g. MATH.',
+                                )}
                             >
                                 <Input
                                     id="code"
@@ -64,7 +69,7 @@ export default function SubjectForm({
                             </FormField>
                             <FormField
                                 id="type"
-                                label="Type"
+                                label={t('Type')}
                                 error={errors.type}
                                 required
                             >
@@ -85,7 +90,7 @@ export default function SubjectForm({
                             </FormField>
                             <FormField
                                 id="color"
-                                label="Timetable colour"
+                                label={t('Timetable colour')}
                                 error={errors.color}
                             >
                                 <input
@@ -98,7 +103,7 @@ export default function SubjectForm({
                             </FormField>
                             <FormField
                                 id="description"
-                                label="Description"
+                                label={t('Description')}
                                 error={errors.description}
                                 className="sm:col-span-2"
                             >
@@ -127,8 +132,9 @@ export default function SubjectForm({
                                     htmlFor="is_active"
                                     className="text-sm font-medium"
                                 >
-                                    Active (available for classes and
-                                    timetables)
+                                    {t(
+                                        'Active (available for classes and timetables)',
+                                    )}
                                 </label>
                             </div>
                         </CardContent>
@@ -138,7 +144,7 @@ export default function SubjectForm({
                             {submitLabel}
                         </Button>
                         <Button variant="ghost" asChild>
-                            <Link href={index()}>Cancel</Link>
+                            <Link href={index()}>{t('Cancel')}</Link>
                         </Button>
                     </div>
                 </>

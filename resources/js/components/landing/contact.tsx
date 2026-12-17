@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import { store } from '@/routes/contact';
 import { owner } from './content';
 import { Reveal } from './motion';
@@ -46,6 +47,8 @@ export default function Contact({
     interests: Option[];
     schoolSizes: Option[];
 }) {
+    const { t } = useTranslation();
+
     const form = useForm<InquiryForm>(empty);
     const [sent, setSent] = useState(false);
     const { contact } = owner;
@@ -53,20 +56,25 @@ export default function Contact({
     const details = [
         {
             icon: Mail,
-            label: 'Email',
+            label: t('Email'),
             value: contact.email,
             href: contact.email ? `mailto:${contact.email}` : null,
         },
         {
             icon: Phone,
-            label: 'Phone',
+            label: t('Phone'),
             value: contact.phone,
             href: contact.phone
                 ? `tel:${contact.phone.replace(/[^+\d]/g, '')}`
                 : null,
         },
-        { icon: MapPin, label: 'Address', value: contact.address, href: null },
-        { icon: Clock, label: 'Hours', value: contact.hours, href: null },
+        {
+            icon: MapPin,
+            label: t('Address'),
+            value: contact.address,
+            href: null,
+        },
+        { icon: Clock, label: t('Hours'), value: contact.hours, href: null },
     ].filter((detail) => detail.value !== '');
 
     const submit = (event: FormEvent): void => {
@@ -89,18 +97,18 @@ export default function Contact({
             <Container className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
                 <Reveal>
                     <p className="text-sm font-semibold tracking-wider text-royal-600 uppercase dark:text-royal-300">
-                        Contact
+                        {t('Contact')}
                     </p>
                     <h2
                         id="contact-title"
                         className="mt-3 text-3xl font-bold tracking-tight text-balance text-navy-950 sm:text-4xl dark:text-white"
                     >
-                        See it with your own school in mind.
+                        {t('See it with your own school in mind.')}
                     </h2>
                     <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-                        Tell us a little about your school and what you’d like
-                        to see. We’ll get back to you to arrange a walkthrough
-                        or a quote.
+                        {t(
+                            'Tell us a little about your school and what you’d like to see. We’ll get back to you to arrange a walkthrough or a quote.',
+                        )}
                     </p>
                     {details.length > 0 && (
                         <dl className="mt-8 space-y-4">
@@ -136,8 +144,10 @@ export default function Contact({
                     )}
                     <ul className="mt-8 space-y-2 text-sm text-muted-foreground">
                         {[
-                            'No obligation: this only starts a conversation.',
-                            'Your details are used only to reply to you.',
+                            t(
+                                'No obligation: this only starts a conversation.',
+                            ),
+                            t('Your details are used only to reply to you.'),
                         ].map((line) => (
                             <li key={line} className="flex gap-2">
                                 <CheckCircle2
@@ -163,18 +173,19 @@ export default function Contact({
                                 <CheckCircle2 className="size-7" aria-hidden />
                             </span>
                             <h3 className="mt-5 text-xl font-semibold">
-                                Thank you, your message is on its way.
+                                {t('Thank you, your message is on its way.')}
                             </h3>
                             <p className="mt-2 max-w-sm text-muted-foreground">
-                                We’ve received your enquiry and will reply to
-                                the email address you gave us.
+                                {t(
+                                    'We’ve received your enquiry and will reply to the email address you gave us.',
+                                )}
                             </p>
                             <Button
                                 variant="outline"
                                 className="mt-6 rounded-full"
                                 onClick={() => setSent(false)}
                             >
-                                Send another message
+                                {t('Send another message')}
                             </Button>
                         </div>
                     ) : (
@@ -185,7 +196,7 @@ export default function Contact({
                         >
                             <FormField
                                 id="contact-name"
-                                label="Your name"
+                                label={t('Your name')}
                                 required
                                 error={form.errors.name}
                             >
@@ -201,7 +212,7 @@ export default function Contact({
                             </FormField>
                             <FormField
                                 id="contact-email"
-                                label="Work email"
+                                label={t('Work email')}
                                 required
                                 error={form.errors.email}
                             >
@@ -218,7 +229,7 @@ export default function Contact({
                             </FormField>
                             <FormField
                                 id="contact-organization"
-                                label="School or organisation"
+                                label={t('School or organisation')}
                                 error={form.errors.organization}
                             >
                                 <Input
@@ -235,13 +246,13 @@ export default function Contact({
                             </FormField>
                             <FormField
                                 id="contact-role"
-                                label="Your role"
+                                label={t('Your role')}
                                 error={form.errors.role}
                             >
                                 <Input
                                     id="contact-role"
                                     autoComplete="organization-title"
-                                    placeholder="e.g. Principal"
+                                    placeholder={t('e.g. Principal')}
                                     value={form.data.role}
                                     onChange={(e) =>
                                         form.setData('role', e.target.value)
@@ -250,7 +261,7 @@ export default function Contact({
                             </FormField>
                             <FormField
                                 id="contact-phone"
-                                label="Phone"
+                                label={t('Phone')}
                                 error={form.errors.phone}
                             >
                                 <Input
@@ -265,7 +276,7 @@ export default function Contact({
                             </FormField>
                             <FormField
                                 id="contact-size"
-                                label="School size"
+                                label={t('School size')}
                                 error={form.errors.school_size}
                             >
                                 <NativeSelect
@@ -278,7 +289,7 @@ export default function Contact({
                                         )
                                     }
                                 >
-                                    <option value="">Choose…</option>
+                                    <option value="">{t('Choose…')}</option>
                                     {schoolSizes.map((option) => (
                                         <option
                                             key={option.value}
@@ -291,7 +302,7 @@ export default function Contact({
                             </FormField>
                             <FormField
                                 id="contact-interest"
-                                label="I’m interested in"
+                                label={t('I’m interested in')}
                                 required
                                 error={form.errors.interest}
                                 className="sm:col-span-2"
@@ -315,7 +326,7 @@ export default function Contact({
                             </FormField>
                             <FormField
                                 id="contact-message"
-                                label="How can we help?"
+                                label={t('How can we help?')}
                                 required
                                 error={form.errors.message}
                                 className="sm:col-span-2"
@@ -332,7 +343,7 @@ export default function Contact({
                             </FormField>
                             <div className="hidden" aria-hidden>
                                 <label htmlFor="contact-website">
-                                    Leave this field empty
+                                    {t('Leave this field empty')}
                                 </label>
                                 <input
                                     id="contact-website"
@@ -346,7 +357,7 @@ export default function Contact({
                             </div>
                             <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
                                 <p className="text-xs text-muted-foreground">
-                                    Fields marked * are required.
+                                    {t('Fields marked * are required.')}
                                 </p>
                                 <Button
                                     type="submit"
@@ -359,7 +370,7 @@ export default function Contact({
                                     ) : (
                                         <Send aria-hidden />
                                     )}
-                                    Send enquiry
+                                    {t('Send enquiry')}
                                 </Button>
                             </div>
                         </form>

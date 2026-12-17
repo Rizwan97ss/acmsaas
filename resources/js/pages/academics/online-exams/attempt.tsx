@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2, MinusCircle, XCircle } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { answerText, keyText } from '@/components/assessment/answer-text';
 import FormField from '@/components/form-field';
+import RichText from '@/components/locale/rich-text';
 import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, show } from '@/routes/academics/online-exams';
 import { grade } from '@/routes/academics/online-exams/attempts';
@@ -71,6 +74,8 @@ export default function OnlineExamAttempt({
     items,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const form = useForm<{ marks: Record<number, Entry>; feedback: string }>({
         marks: Object.fromEntries(
@@ -119,12 +124,20 @@ export default function OnlineExamAttempt({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={`${can.grade ? 'Marking' : 'Answers'}: ${attempt.student}`}
-                description={`${exam.title} · ${attempt.admission_no} · attempt ${attempt.attempt_no}`}
+                title={
+                    can.grade
+                        ? t('Marking: {student}', { student: attempt.student })
+                        : t('Answers: {student}', { student: attempt.student })
+                }
+                description={t('{exam} · {admissionNo} · attempt {attemptNo}', {
+                    exam: exam.title,
+                    admissionNo: attempt.admission_no,
+                    attemptNo: attempt.attempt_no,
+                })}
                 actions={
                     <Button asChild variant="outline">
                         <Link href={show(exam.id)}>
-                            <ArrowLeft aria-hidden /> Back to exam
+                            <ArrowLeft aria-hidden /> {t('Back to exam')}
                         </Link>
                     </Button>
                 }
@@ -134,21 +147,41 @@ export default function OnlineExamAttempt({
                     {attempt.status_label}
                 </TonePill>
                 <TonePill tone="neutral">
-                    Started {dateTime(attempt.started_at)}
+                    {t('Started {date}', {
+                        date: dateTime(attempt.started_at),
+                    })}
                 </TonePill>
                 <TonePill tone="neutral">
-                    Handed in {dateTime(attempt.submitted_at, 'not yet')}
-                    {attempt.submitted_by === 'timeout' && ' (time ran out)'}
+                    {attempt.submitted_by === 'timeout'
+                        ? t('Handed in {date} (time ran out)', {
+                              date: dateTime(
+                                  attempt.submitted_at,
+                                  t('not yet'),
+                              ),
+                          })
+                        : t('Handed in {date}', {
+                              date: dateTime(
+                                  attempt.submitted_at,
+                                  t('not yet'),
+                              ),
+                          })}
                 </TonePill>
                 {attempt.grade && (
                     <TonePill tone={attempt.passed ? 'success' : 'danger'}>
-                        {mark(attempt.percentage)}% · {attempt.grade} ·{' '}
-                        {attempt.passed ? 'Pass' : 'Fail'}
+                        {attempt.passed
+                            ? t('{percentage}% · {grade} · Pass', {
+                                  percentage: mark(attempt.percentage),
+                                  grade: attempt.grade,
+                              })
+                            : t('{percentage}% · {grade} · Fail', {
+                                  percentage: mark(attempt.percentage),
+                                  grade: attempt.grade,
+                              })}
                     </TonePill>
                 )}
                 {!can.grade && exam.results_status !== 'pending' && (
                     <TonePill tone="info">
-                        Results approved: marks locked
+                        {t('Results approved: marks locked')}
                     </TonePill>
                 )}
             </div>
@@ -162,6 +195,7 @@ export default function OnlineExamAttempt({
                         answer.value !== null &&
                         answer.marks_awarded === null;
                     const key = keyText(
+                        t,
                         item.question.type,
                         item.question.options,
                         item.question.answer_key,
@@ -185,16 +219,41 @@ export default function OnlineExamAttempt({
                                         {item.question.prompt}
                                     </p>
                                     <p className="text-xs text-muted-foreground">
-                                        {item.question.type_label} ·{' '}
-                                        {mark(item.question.marks)}{' '}
-                                        {item.question.marks === 1
-                                            ? 'mark'
-                                            : 'marks'}
-                                        {item.question.min_marks < 0 &&
-                                            ` · −${mark(-item.question.min_marks)} if wrong`}
+                                        {item.question.min_marks < 0
+                                            ? t(
+                                                  '{count, plural, one {{typeLabel} · {marks} mark · −{minMarks} if wrong} other {{typeLabel} · {marks} marks · −{minMarks} if wrong}}',
+                                                  {
+                                                      count: item.question
+                                                          .marks,
+                                                      typeLabel:
+                                                          item.question
+                                                              .type_label,
+                                                      marks: mark(
+                                                          item.question.marks,
+                                                      ),
+                                                      minMarks: mark(
+                                                          -item.question
+                                                              .min_marks,
+                                                      ),
+                                                  },
+                                              )
+                                            : t(
+                                                  '{count, plural, one {{typeLabel} · {marks} mark} other {{typeLabel} · {marks} marks}}',
+                                                  {
+                                                      count: item.question
+                                                          .marks,
+                                                      typeLabel:
+                                                          item.question
+                                                              .type_label,
+                                                      marks: mark(
+                                                          item.question.marks,
+                                                      ),
+                                                  },
+                                              )}
                                     </p>
                                     <div className="rounded-xl bg-muted/60 p-3 text-sm break-words whitespace-pre-line">
                                         {answerText(
+                                            t,
                                             item.question.type,
                                             item.question.options,
                                             answer?.value,
@@ -202,7 +261,9 @@ export default function OnlineExamAttempt({
                                     </div>
                                     {key && (
                                         <p className="text-sm text-emerald-700 dark:text-emerald-300">
-                                            Correct answer: {key}
+                                            {t('Correct answer: {key}', {
+                                                key,
+                                            })}
                                         </p>
                                     )}
                                     {answer?.is_correct === true && (
@@ -211,7 +272,7 @@ export default function OnlineExamAttempt({
                                                 className="size-4"
                                                 aria-hidden
                                             />
-                                            Correct
+                                            {t('Correct')}
                                         </p>
                                     )}
                                     {answer?.is_correct === false &&
@@ -221,7 +282,7 @@ export default function OnlineExamAttempt({
                                                     className="size-4"
                                                     aria-hidden
                                                 />
-                                                Incorrect
+                                                {t('Incorrect')}
                                             </p>
                                         )}
                                     {answer?.value === null && (
@@ -230,14 +291,26 @@ export default function OnlineExamAttempt({
                                                 className="size-4"
                                                 aria-hidden
                                             />
-                                            Not answered
+                                            {t('Not answered')}
                                         </p>
                                     )}
                                     {answer && entry && (
                                         <div className="grid gap-3 pt-1 sm:grid-cols-[9rem_1fr]">
                                             <FormField
                                                 id={`marks-${answer.id}`}
-                                                label={`Marks (${mark(item.question.min_marks)} to ${mark(item.question.max_marks)})`}
+                                                label={t(
+                                                    'Marks ({minMarks} to {maxMarks})',
+                                                    {
+                                                        minMarks: mark(
+                                                            item.question
+                                                                .min_marks,
+                                                        ),
+                                                        maxMarks: mark(
+                                                            item.question
+                                                                .max_marks,
+                                                        ),
+                                                    },
+                                                )}
                                             >
                                                 <Input
                                                     id={`marks-${answer.id}`}
@@ -269,7 +342,9 @@ export default function OnlineExamAttempt({
                                             </FormField>
                                             <FormField
                                                 id={`feedback-${answer.id}`}
-                                                label="Feedback for the student"
+                                                label={t(
+                                                    'Feedback for the student',
+                                                )}
                                             >
                                                 <Input
                                                     id={`feedback-${answer.id}`}
@@ -293,7 +368,7 @@ export default function OnlineExamAttempt({
                 })}
 
                 <div className="sticky bottom-4 grid gap-3 rounded-2xl border bg-card/95 p-5 shadow-lg backdrop-blur">
-                    <FormField id="overall" label="Overall feedback">
+                    <FormField id="overall" label={t('Overall feedback')}>
                         <Textarea
                             id="overall"
                             rows={2}
@@ -306,19 +381,35 @@ export default function OnlineExamAttempt({
                     </FormField>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="text-sm">
-                            Total{' '}
-                            <strong className="tabular-nums">
-                                {mark(total)} / {mark(attempt.max_score)}
-                            </strong>
+                            <RichText
+                                text={t(
+                                    'Total <strong>{score} / {maxScore}</strong>',
+                                    {
+                                        score: mark(total),
+                                        maxScore: mark(attempt.max_score),
+                                    },
+                                )}
+                                tags={{
+                                    strong: (words) => (
+                                        <strong className="tabular-nums">
+                                            {words}
+                                        </strong>
+                                    ),
+                                }}
+                            />
                             {unmarked > 0 && (
                                 <span className="ml-2 text-muted-foreground">
-                                    · {unmarked} still to mark
+                                    {'· '}
+                                    {t('{unmarked} still to mark', {
+                                        unmarked,
+                                    })}
                                 </span>
                             )}
                         </p>
                         {can.grade && (
                             <Button type="submit" disabled={form.processing}>
-                                {form.processing && <Spinner />} Save marks
+                                {form.processing && <Spinner />}{' '}
+                                {t('Save marks')}
                             </Button>
                         )}
                     </div>
@@ -338,5 +429,5 @@ export default function OnlineExamAttempt({
 }
 
 OnlineExamAttempt.layout = {
-    breadcrumbs: [{ title: 'Online exams', href: index() }],
+    breadcrumbs: [{ title: msg('Online exams'), href: index() }],
 };

@@ -16,6 +16,9 @@ import {
 import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/hooks/use-permissions';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
+import type { Translate } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { help } from '@/routes';
 
@@ -39,8 +42,9 @@ const toneAccents: Record<GuideTone, string> = {
     violet: 'bg-royal-500',
 };
 
-function topicMatches(topic: GuideTopic, query: string): boolean {
+function topicMatches(t: Translate, topic: GuideTopic, query: string): boolean {
     const haystack = [topic.title, topic.tip ?? '', ...topic.steps]
+        .map((text) => text && t(text))
         .join(' ')
         .toLowerCase();
 
@@ -52,6 +56,8 @@ function topicMatches(topic: GuideTopic, query: string): boolean {
 }
 
 function SetupChecklist({ setup }: { setup: Record<SetupKey, boolean> }) {
+    const { t } = useTranslation();
+
     const tracked = setupSteps.filter((step) => step.key !== null);
     const done = tracked.filter((step) => step.key && setup[step.key]).length;
     const percent = Math.round((done / tracked.length) * 100);
@@ -69,11 +75,12 @@ function SetupChecklist({ setup }: { setup: Record<SetupKey, boolean> }) {
                     </div>
                     <div className="min-w-0 flex-1">
                         <h2 id="setup-title" className="text-lg font-semibold">
-                            Set up your school
+                            {t('Set up your school')}
                         </h2>
                         <p className="text-sm text-white/85">
-                            Work through these steps in order. Each one is
-                            ticked off automatically once its data exists.
+                            {t(
+                                'Work through these steps in order. Each one is ticked off automatically once its data exists.',
+                            )}
                         </p>
                     </div>
                     <p className="text-2xl font-bold tabular-nums">
@@ -86,7 +93,7 @@ function SetupChecklist({ setup }: { setup: Record<SetupKey, boolean> }) {
                     aria-valuenow={percent}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-label="Setup progress"
+                    aria-label={t('Setup progress')}
                 >
                     <div
                         className="h-full rounded-full bg-white transition-all"
@@ -107,15 +114,15 @@ function SetupChecklist({ setup }: { setup: Record<SetupKey, boolean> }) {
                                 {complete ? (
                                     <CheckCircle2
                                         className="mt-0.5 size-5 shrink-0 text-emerald-600"
-                                        aria-label="Done"
+                                        aria-label={t('Done')}
                                     />
                                 ) : (
                                     <Circle
                                         className="mt-0.5 size-5 shrink-0 text-muted-foreground"
                                         aria-label={
                                             step.key === null
-                                                ? 'Check manually'
-                                                : 'Not done yet'
+                                                ? t('Check manually')
+                                                : t('Not done yet')
                                         }
                                     />
                                 )}
@@ -127,10 +134,10 @@ function SetupChecklist({ setup }: { setup: Record<SetupKey, boolean> }) {
                                                 'text-muted-foreground line-through decoration-emerald-600/40',
                                         )}
                                     >
-                                        {index + 1}. {step.title}
+                                        {index + 1}. {t(step.title)}
                                     </p>
                                     <p className="text-sm text-muted-foreground">
-                                        {step.description}
+                                        {t(step.description)}
                                     </p>
                                 </div>
                             </div>
@@ -141,7 +148,7 @@ function SetupChecklist({ setup }: { setup: Record<SetupKey, boolean> }) {
                                 className="self-start sm:self-center"
                             >
                                 <Link href={step.link.href}>
-                                    {step.link.label}
+                                    {t(step.link.label)}
                                     <ArrowRight aria-hidden />
                                 </Link>
                             </Button>
@@ -154,6 +161,8 @@ function SetupChecklist({ setup }: { setup: Record<SetupKey, boolean> }) {
 }
 
 function TopicCard({ topic, tone }: { topic: GuideTopic; tone: GuideTone }) {
+    const { t } = useTranslation();
+
     return (
         <article className="flex flex-col rounded-xl border bg-card p-4 shadow-sm">
             <div className="flex items-center gap-2">
@@ -161,24 +170,24 @@ function TopicCard({ topic, tone }: { topic: GuideTopic; tone: GuideTone }) {
                     className={cn('size-2 rounded-full', toneAccents[tone])}
                     aria-hidden
                 />
-                <h3 className="font-semibold">{topic.title}</h3>
+                <h3 className="font-semibold">{t(topic.title)}</h3>
             </div>
             <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground marker:font-medium marker:text-foreground">
                 {topic.steps.map((step) => (
-                    <li key={step}>{step}</li>
+                    <li key={step}>{t(step)}</li>
                 ))}
             </ol>
             {topic.tip && (
                 <p className="mt-3 flex gap-2 rounded-lg bg-amber-50 p-2.5 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
                     <Lightbulb className="mt-0.5 size-4 shrink-0" aria-hidden />
-                    {topic.tip}
+                    {t(topic.tip)}
                 </p>
             )}
             {topic.link && (
                 <div className="mt-auto pt-3">
                     <Button asChild size="sm" variant="ghost" className="-ml-2">
                         <Link href={topic.link.href}>
-                            {topic.link.label}
+                            {t(topic.link.label)}
                             <ArrowRight aria-hidden />
                         </Link>
                     </Button>
@@ -195,6 +204,7 @@ function SectionBlock({
     section: GuideSection;
     topics: GuideTopic[];
 }) {
+    const { t } = useTranslation();
     const Icon = section.icon;
 
     return (
@@ -217,10 +227,10 @@ function SectionBlock({
                         id={`${section.id}-title`}
                         className="text-lg font-semibold"
                     >
-                        {section.title}
+                        {t(section.title)}
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                        {section.description}
+                        {t(section.description)}
                     </p>
                 </div>
             </div>
@@ -238,6 +248,8 @@ function SectionBlock({
 }
 
 export default function Help({ setup }: Props) {
+    const { t } = useTranslation();
+
     const { auth } = usePage().props;
     const { canAny } = usePermissions();
     const [query, setQuery] = useState('');
@@ -250,7 +262,9 @@ export default function Help({ setup }: Props) {
         .map((section) => ({
             section,
             topics: query.trim()
-                ? section.topics.filter((topic) => topicMatches(topic, query))
+                ? section.topics.filter((topic) =>
+                      topicMatches(t, topic, query),
+                  )
                 : section.topics,
         }))
         .filter(({ topics }) => topics.length > 0);
@@ -260,20 +274,25 @@ export default function Help({ setup }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Help & guide"
-                description="How to use the system, shown for your role. Start at the top and work down."
+                title={t('Help & guide')}
+                description={t(
+                    'How to use the system, shown for your role. Start at the top and work down.',
+                )}
             />
 
             <div className="max-w-md">
                 <SearchInput
                     value={query}
                     onChange={setQuery}
-                    placeholder="Search the guide, e.g. attendance"
+                    placeholder={t('Search the guide, e.g. attendance')}
                 />
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-                <nav aria-label="Guide sections" className="hidden lg:block">
+                <nav
+                    aria-label={t('Guide sections')}
+                    className="hidden lg:block"
+                >
                     <ul className="sticky top-20 space-y-1 text-sm">
                         {showSetup && (
                             <li>
@@ -281,7 +300,7 @@ export default function Help({ setup }: Props) {
                                     href="#setup"
                                     className="block rounded-md px-3 py-1.5 font-medium text-navy-700 hover:bg-muted dark:text-navy-300"
                                 >
-                                    Set up your school
+                                    {t('Set up your school')}
                                 </a>
                             </li>
                         )}
@@ -298,7 +317,7 @@ export default function Help({ setup }: Props) {
                                         )}
                                         aria-hidden
                                     />
-                                    {section.title}
+                                    {t(section.title)}
                                 </a>
                             </li>
                         ))}
@@ -310,8 +329,10 @@ export default function Help({ setup }: Props) {
 
                     {filtered.length === 0 ? (
                         <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                            Nothing in the guide matches “{query}”. Try another
-                            word.
+                            {t(
+                                'Nothing in the guide matches “{query}”. Try another word.',
+                                { query },
+                            )}
                         </p>
                     ) : (
                         filtered.map(({ section, topics }) => (
@@ -329,5 +350,5 @@ export default function Help({ setup }: Props) {
 }
 
 Help.layout = {
-    breadcrumbs: [{ title: 'Help & guide', href: help() }],
+    breadcrumbs: [{ title: msg('Help & guide'), href: help() }],
 };

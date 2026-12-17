@@ -18,6 +18,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import {
     destroy as removeConcession,
     update as updateConcession,
@@ -67,6 +69,8 @@ function ConcessionCard({
     concession: Props['concession'];
     canManage: boolean;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         percent: concession?.percent ?? '',
         reason: concession?.reason ?? '',
@@ -80,9 +84,9 @@ function ConcessionCard({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Fee concession</CardTitle>
+                <CardTitle>{t('Fee concession')}</CardTitle>
                 <CardDescription>
-                    Applied to invoices generated from now on.
+                    {t('Applied to invoices generated from now on.')}
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -93,7 +97,7 @@ function ConcessionCard({
                     >
                         <FormField
                             id="concession-percent"
-                            label="Discount %"
+                            label={t('Discount %')}
                             error={form.errors.percent}
                         >
                             <Input
@@ -111,7 +115,7 @@ function ConcessionCard({
                         </FormField>
                         <FormField
                             id="concession-reason"
-                            label="Reason"
+                            label={t('Reason')}
                             error={form.errors.reason}
                         >
                             <Input
@@ -120,12 +124,12 @@ function ConcessionCard({
                                 onChange={(e) =>
                                     form.setData('reason', e.target.value)
                                 }
-                                placeholder="Sibling discount"
+                                placeholder={t('Sibling discount')}
                                 required
                             />
                         </FormField>
                         <Button type="submit" disabled={form.processing}>
-                            Save
+                            {t('Save')}
                         </Button>
                         {concession && (
                             <Button
@@ -137,7 +141,7 @@ function ConcessionCard({
                                     })
                                 }
                             >
-                                Remove
+                                {t('Remove')}
                             </Button>
                         )}
                     </form>
@@ -147,7 +151,7 @@ function ConcessionCard({
                     </p>
                 ) : (
                     <p className="text-sm text-muted-foreground">
-                        No concession.
+                        {t('No concession.')}
                     </p>
                 )}
             </CardContent>
@@ -181,6 +185,8 @@ function EnrollForm({
     sections: SectionOption[];
     current?: Student['current_enrollment'];
 }) {
+    const { t } = useTranslation();
+
     const currentYear = years.find((year) => year.is_current) ?? years[0];
     const form = useForm({
         academic_year_id: currentYear?.id ?? '',
@@ -199,7 +205,7 @@ function EnrollForm({
     if (!currentYear || sections.length === 0) {
         return (
             <p className="text-sm text-muted-foreground">
-                Create an academic year and sections first.
+                {t('Create an academic year and sections first.')}
             </p>
         );
     }
@@ -211,7 +217,7 @@ function EnrollForm({
         >
             <FormField
                 id="enroll-year"
-                label="Year"
+                label={t('Year')}
                 error={form.errors.academic_year_id}
             >
                 <NativeSelect
@@ -230,7 +236,7 @@ function EnrollForm({
             </FormField>
             <FormField
                 id="enroll-section"
-                label="Section"
+                label={t('Section')}
                 error={form.errors.section_id}
             >
                 <NativeSelect
@@ -249,14 +255,14 @@ function EnrollForm({
             </FormField>
             <FormField
                 id="enroll-roll"
-                label="Roll no."
+                label={t('Roll no.')}
                 error={form.errors.roll_number}
             >
                 <Input
                     id="enroll-roll"
                     type="number"
                     min={1}
-                    placeholder="Auto"
+                    placeholder={t('Auto')}
                     value={form.data.roll_number}
                     onChange={(e) =>
                         form.setData('roll_number', e.target.value)
@@ -264,7 +270,7 @@ function EnrollForm({
                 />
             </FormField>
             <Button type="submit" disabled={form.processing}>
-                Save
+                {t('Save')}
             </Button>
         </form>
     );
@@ -280,6 +286,8 @@ export default function ShowStudent({
     concession,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const day = (value: string): string => format.date(`${value}T12:00:00Z`);
 
@@ -287,7 +295,7 @@ export default function ShowStudent({
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
                 title={student.full_name}
-                description={`${student.admission_no} · ${student.current_enrollment?.section ?? 'Not enrolled this year'}`}
+                description={`${student.admission_no} · ${student.current_enrollment?.section ?? t('Not enrolled this year')}`}
                 actions={
                     <>
                         {student.can.invite && !student.has_portal_account && (
@@ -297,7 +305,7 @@ export default function ShowStudent({
                                 title={
                                     student.email
                                         ? undefined
-                                        : 'Add an email address first'
+                                        : t('Add an email address first')
                                 }
                                 onClick={() =>
                                     router.visit(invite(student.id), {
@@ -305,22 +313,26 @@ export default function ShowStudent({
                                     })
                                 }
                             >
-                                <Mail aria-hidden /> Invite to portal
+                                <Mail aria-hidden /> {t('Invite to portal')}
                             </Button>
                         )}
                         {student.can.update && (
                             <Button variant="outline" asChild>
                                 <Link href={edit(student.id)}>
-                                    <Pencil aria-hidden /> Edit
+                                    <Pencil aria-hidden /> {t('Edit')}
                                 </Link>
                             </Button>
                         )}
                         {student.can.delete && (
                             <ConfirmDelete
                                 action={destroy(student.id)}
-                                label="Archive"
-                                title={`Archive ${student.full_name}?`}
-                                description="The record is kept for history but hidden from lists, and any portal account is deactivated."
+                                label={t('Archive')}
+                                title={t('Archive {name}?', {
+                                    name: student.full_name,
+                                })}
+                                description={t(
+                                    'The record is kept for history but hidden from lists, and any portal account is deactivated.',
+                                )}
                             />
                         )}
                     </>
@@ -338,7 +350,7 @@ export default function ShowStudent({
             <div className="grid gap-4 lg:grid-cols-3">
                 <Card className="lg:col-span-2">
                     <CardHeader className="flex flex-row items-center justify-between">
-                        <CardTitle>Profile</CardTitle>
+                        <CardTitle>{t('Profile')}</CardTitle>
                         <div className="flex gap-1.5">
                             <Badge
                                 variant={
@@ -351,43 +363,47 @@ export default function ShowStudent({
                             </Badge>
                             {student.has_portal_account && (
                                 <Badge variant="outline" className="gap-1">
-                                    <KeyRound aria-hidden /> Portal
+                                    <KeyRound aria-hidden /> {t('Portal')}
                                 </Badge>
                             )}
                         </div>
                     </CardHeader>
                     <CardContent>
                         <dl className="grid gap-4 sm:grid-cols-3">
-                            <Detail label="Gender">
+                            <Detail label={t('Gender')}>
                                 {student.gender_label}
                             </Detail>
-                            <Detail label="Date of birth">
+                            <Detail label={t('Date of birth')}>
                                 {day(student.date_of_birth)}
                             </Detail>
-                            <Detail label="Admitted">
+                            <Detail label={t('Admitted')}>
                                 {day(student.admission_date)}
                             </Detail>
-                            <Detail label="Email">{student.email}</Detail>
-                            <Detail label="Blood group">
+                            <Detail label={t('Email')}>{student.email}</Detail>
+                            <Detail label={t('Blood group')}>
                                 {student.blood_group}
                             </Detail>
-                            <Detail label="National ID">
+                            <Detail label={t('National ID')}>
                                 <span className="font-mono">
                                     {student.national_id}
                                 </span>
                             </Detail>
-                            <Detail label="Address">
+                            <Detail label={t('Address')}>
                                 {student.address ??
-                                    (student.can.update ? null : 'Restricted')}
+                                    (student.can.update
+                                        ? null
+                                        : t('Restricted'))}
                             </Detail>
                             <div className="space-y-0.5 sm:col-span-2">
                                 <dt className="text-xs text-muted-foreground">
-                                    Medical notes
+                                    {t('Medical notes')}
                                 </dt>
                                 <dd className="text-sm whitespace-pre-line">
                                     {student.medical_notes ??
                                         (student.has_medical_notes
-                                            ? 'Recorded — restricted to authorised staff.'
+                                            ? t(
+                                                  'Recorded — restricted to authorised staff.',
+                                              )
                                             : '—')}
                                 </dd>
                             </div>
@@ -398,9 +414,11 @@ export default function ShowStudent({
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between gap-2">
                         <div className="space-y-1.5">
-                            <CardTitle>Guardians</CardTitle>
+                            <CardTitle>{t('Guardians')}</CardTitle>
                             <CardDescription>
-                                The starred guardian is the primary contact.
+                                {t(
+                                    'The starred guardian is the primary contact.',
+                                )}
                             </CardDescription>
                         </div>
                         {can.linkGuardians && (
@@ -423,16 +441,23 @@ export default function ShowStudent({
                                             {guardian.link?.is_primary && (
                                                 <Star
                                                     className="size-3.5 fill-amber-400 text-amber-500"
-                                                    aria-label="Primary guardian"
+                                                    aria-label={t(
+                                                        'Primary guardian',
+                                                    )}
                                                 />
                                             )}
                                             {guardian.full_name}
                                         </p>
-                                        <p className="text-xs text-muted-foreground capitalize">
-                                            {guardian.link?.relationship}
-                                            {guardian.link?.is_emergency_contact
-                                                ? ' · emergency contact'
-                                                : ''}
+                                        <p className="text-xs text-muted-foreground">
+                                            {[
+                                                guardian.link
+                                                    ?.relationship_label,
+                                                guardian.link
+                                                    ?.is_emergency_contact &&
+                                                    t('emergency contact'),
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' · ')}
                                         </p>
                                         <p className="truncate text-xs text-muted-foreground">
                                             {[guardian.phone, guardian.email]
@@ -444,7 +469,9 @@ export default function ShowStudent({
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            aria-label={`Unlink ${guardian.full_name}`}
+                                            aria-label={t('Unlink {name}', {
+                                                name: guardian.full_name,
+                                            })}
                                             onClick={() =>
                                                 router.visit(
                                                     unlinkGuardian([
@@ -462,7 +489,7 @@ export default function ShowStudent({
                             ))}
                             {guardians.length === 0 && (
                                 <li className="text-sm text-muted-foreground">
-                                    No guardians linked.
+                                    {t('No guardians linked.')}
                                 </li>
                             )}
                         </ul>
@@ -480,10 +507,11 @@ export default function ShowStudent({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Enrollment</CardTitle>
+                    <CardTitle>{t('Enrollment')}</CardTitle>
                     <CardDescription>
-                        One placement per academic year. Saving a new section
-                        for the same year transfers the student.
+                        {t(
+                            'One placement per academic year. Saving a new section for the same year transfers the student.',
+                        )}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
@@ -498,7 +526,7 @@ export default function ShowStudent({
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <caption className="sr-only">
-                                Enrollment history
+                                {t('Enrollment history')}
                             </caption>
                             <thead className="text-left text-xs text-muted-foreground">
                                 <tr>
@@ -506,25 +534,25 @@ export default function ShowStudent({
                                         scope="col"
                                         className="py-2 pr-4 font-medium"
                                     >
-                                        Year
+                                        {t('Year')}
                                     </th>
                                     <th
                                         scope="col"
                                         className="py-2 pr-4 font-medium"
                                     >
-                                        Section
+                                        {t('Section')}
                                     </th>
                                     <th
                                         scope="col"
                                         className="py-2 pr-4 font-medium"
                                     >
-                                        Roll no.
+                                        {t('Roll no.')}
                                     </th>
                                     <th
                                         scope="col"
                                         className="py-2 font-medium"
                                     >
-                                        Status
+                                        {t('Status')}
                                     </th>
                                 </tr>
                             </thead>
@@ -551,7 +579,7 @@ export default function ShowStudent({
                                             colSpan={4}
                                             className="py-4 text-muted-foreground"
                                         >
-                                            No enrollments yet.
+                                            {t('No enrollments yet.')}
                                         </td>
                                     </tr>
                                 )}
@@ -565,5 +593,5 @@ export default function ShowStudent({
 }
 
 ShowStudent.layout = {
-    breadcrumbs: [{ title: 'Students', href: index() }],
+    breadcrumbs: [{ title: msg('Students'), href: index() }],
 };

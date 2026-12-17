@@ -14,12 +14,15 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useTranslation } from '@/hooks/use-translation';
 
 /**
  * Lets platform users pick the school they are working in. School-bound users
  * never see it; their context is fixed server-side.
  */
 export default function SchoolSwitcher() {
+    const { t } = useTranslation();
+
     const { tenant } = usePage().props;
 
     if (!tenant?.canSwitch) {
@@ -36,12 +39,12 @@ export default function SchoolSwitcher() {
                         <SidebarMenuButton
                             className="border border-sidebar-border/70 data-[state=open]:bg-sidebar-accent"
                             tooltip={{
-                                children: current?.name ?? 'All schools',
+                                children: current?.name ?? t('All schools'),
                             }}
                         >
                             <Globe aria-hidden />
                             <span className="truncate">
-                                {current?.name ?? 'All schools'}
+                                {current?.name ?? t('All schools')}
                             </span>
                             <ChevronsUpDown className="ml-auto" aria-hidden />
                         </SidebarMenuButton>
@@ -51,14 +54,14 @@ export default function SchoolSwitcher() {
                         align="start"
                     >
                         <DropdownMenuLabel className="text-xs text-muted-foreground">
-                            Working in
+                            {t('Working in')}
                         </DropdownMenuLabel>
                         <DropdownMenuItem
                             onSelect={() =>
                                 router.visit(SchoolSwitchController.destroy())
                             }
                         >
-                            All schools
+                            {t('All schools')}
                             {!current && (
                                 <Check className="ml-auto" aria-hidden />
                             )}

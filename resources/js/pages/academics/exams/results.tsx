@@ -4,6 +4,8 @@ import PageHeader from '@/components/page-header';
 import StatCard from '@/components/stat-card';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, reportCard, show } from '@/routes/academics/exams';
 import type { ExamResultRow, ResultPaper } from '@/types';
@@ -16,6 +18,8 @@ type Props = {
 };
 
 export default function SectionResults({ exam, section, papers, rows }: Props) {
+    const { t } = useTranslation();
+
     const complete = rows.filter((row) => row.complete);
     const passed = complete.filter((row) => row.passed).length;
     const average =
@@ -28,41 +32,47 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={`Results · ${section.name}`}
+                title={t('Results · {section}', { section: section.name })}
                 description={exam.name}
                 actions={
                     <Button variant="outline" asChild>
-                        <Link href={show(exam.id)}>Back to exam</Link>
+                        <Link href={show(exam.id)}>{t('Back to exam')}</Link>
                     </Button>
                 }
             />
             <section
-                aria-label="Section summary"
+                aria-label={t('Section summary')}
                 className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
             >
                 <StatCard
-                    label="Students"
+                    label={t('Students')}
                     value={rows.length}
-                    hint={`${complete.length} with all marks`}
+                    hint={t('{count} with all marks', {
+                        count: complete.length,
+                    })}
                     tone="violet"
                 />
                 <StatCard
-                    label="Passed"
+                    label={t('Passed')}
                     value={passed}
                     hint={
                         complete.length > 0
-                            ? `${Math.round((passed / complete.length) * 100)}% pass rate`
+                            ? t('{rate}% pass rate', {
+                                  rate: Math.round(
+                                      (passed / complete.length) * 100,
+                                  ),
+                              })
                             : null
                     }
                     tone="emerald"
                 />
                 <StatCard
-                    label="Class average"
+                    label={t('Class average')}
                     value={average !== null ? `${average.toFixed(1)}%` : '—'}
                     tone="sky"
                 />
                 <StatCard
-                    label="Top of class"
+                    label={t('Top of class')}
                     value={top?.student.name ?? '—'}
                     hint={top ? `${top.percentage}%` : null}
                     icon={Trophy}
@@ -73,15 +83,15 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
             <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                 <table className="w-full text-sm">
                     <caption className="sr-only">
-                        Results for {section.name}
+                        {t('Results for {section}', { section: section.name })}
                     </caption>
                     <thead className="bg-gradient-to-r from-navy-50 to-crimson-50 text-left text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:to-crimson-500/10 dark:text-navy-100/80">
                         <tr>
                             <th scope="col" className="px-3 py-3 font-medium">
-                                Rank
+                                {t('Rank')}
                             </th>
                             <th scope="col" className="px-3 py-3 font-medium">
-                                Student
+                                {t('Student')}
                             </th>
                             {papers.map((paper) => (
                                 <th
@@ -100,7 +110,7 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
                                 scope="col"
                                 className="px-3 py-3 text-right font-medium"
                             >
-                                Total
+                                {t('Total')}
                             </th>
                             <th
                                 scope="col"
@@ -109,10 +119,10 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
                                 %
                             </th>
                             <th scope="col" className="px-3 py-3 font-medium">
-                                Grade
+                                {t('Grade')}
                             </th>
                             <th scope="col" className="px-3 py-3 font-medium">
-                                Result
+                                {t('Result')}
                             </th>
                             <th scope="col" className="px-3 py-3" />
                         </tr>
@@ -169,7 +179,7 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
                                             )}
                                         >
                                             {subject?.is_absent
-                                                ? 'AB'
+                                                ? t('AB')
                                                 : (subject?.marks ?? '—')}
                                         </td>
                                     );
@@ -186,12 +196,16 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
                                 <td className="px-3 py-2">
                                     {row.passed === null ? (
                                         <TonePill tone="neutral">
-                                            Incomplete
+                                            {t('Incomplete')}
                                         </TonePill>
                                     ) : row.passed ? (
-                                        <TonePill tone="success">Pass</TonePill>
+                                        <TonePill tone="success">
+                                            {t('Pass')}
+                                        </TonePill>
                                     ) : (
-                                        <TonePill tone="danger">Fail</TonePill>
+                                        <TonePill tone="danger">
+                                            {t('Fail')}
+                                        </TonePill>
                                     )}
                                 </td>
                                 <td className="px-3 py-2 text-right">
@@ -201,7 +215,10 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
                                                 exam.id,
                                                 row.student.id,
                                             ])}
-                                            aria-label={`Report card for ${row.student.name}`}
+                                            aria-label={t(
+                                                'Report card for {student}',
+                                                { student: row.student.name },
+                                            )}
                                         >
                                             <FileBadge aria-hidden />
                                         </Link>
@@ -215,7 +232,7 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
                                     colSpan={papers.length + 7}
                                     className="px-3 py-10 text-center text-muted-foreground"
                                 >
-                                    No students enrolled in this section.
+                                    {t('No students enrolled in this section.')}
                                 </td>
                             </tr>
                         )}
@@ -227,5 +244,5 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
 }
 
 SectionResults.layout = {
-    breadcrumbs: [{ title: 'Exams & results', href: index() }],
+    breadcrumbs: [{ title: msg('Exams & results'), href: index() }],
 };

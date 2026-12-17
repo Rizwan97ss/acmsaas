@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\GuardianRelationship;
 use App\Http\Resources\Concerns\MasksSensitiveValues;
 use App\Models\Guardian;
 use App\Models\Student;
@@ -41,9 +42,11 @@ class GuardianResource extends JsonResource
                 'full_name' => $student->full_name,
                 'admission_no' => $student->admission_no,
                 'relationship' => $student->getRelationValue('pivot')?->getAttribute('relationship'),
+                'relationship_label' => $this->relationshipLabel($student->getRelationValue('pivot')?->getAttribute('relationship')),
             ])->values()),
             'link' => $pivot ? [
                 'relationship' => $pivot->getAttribute('relationship'),
+                'relationship_label' => $this->relationshipLabel($pivot->getAttribute('relationship')),
                 'is_primary' => (bool) $pivot->getAttribute('is_primary'),
                 'is_emergency_contact' => (bool) $pivot->getAttribute('is_emergency_contact'),
             ] : null,
@@ -53,5 +56,10 @@ class GuardianResource extends JsonResource
                 'invite' => $request->user()?->can('invite', $this->resource) ?? false,
             ],
         ];
+    }
+
+    private function relationshipLabel(?string $relationship): ?string
+    {
+        return GuardianRelationship::tryFrom((string) $relationship)?->label();
     }
 }

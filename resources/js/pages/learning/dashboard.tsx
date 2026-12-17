@@ -16,6 +16,9 @@ import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
+import type { Translate } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { dashboard as learningDashboard } from '@/routes/learning';
 import {
@@ -132,6 +135,13 @@ function Loading() {
     );
 }
 
+const bandLabel = (t: Translate, band: string): string =>
+    band === 'low'
+        ? t('Low|engagement')
+        : band === 'medium'
+          ? t('Medium|engagement')
+          : t('High|engagement');
+
 export default function LearningDashboard({
     isSupervisor,
     stats,
@@ -141,6 +151,8 @@ export default function LearningDashboard({
     quizResults,
     engagement,
 }: Props) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const bandTotal =
         engagement?.data?.bands.reduce((sum, band) => sum + band.students, 0) ??
@@ -149,16 +161,18 @@ export default function LearningDashboard({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Learning overview"
+                title={t('Learning overview')}
                 description={
                     isSupervisor
-                        ? 'Online learning across the whole school.'
-                        : 'How your classes are getting on with your courses.'
+                        ? t('Online learning across the whole school.')
+                        : t(
+                              'How your classes are getting on with your courses.',
+                          )
                 }
                 actions={
                     <Button asChild>
                         <Link href={courses()}>
-                            <BookOpenText aria-hidden /> Courses
+                            <BookOpenText aria-hidden /> {t('Courses')}
                         </Link>
                     </Button>
                 }
@@ -166,42 +180,47 @@ export default function LearningDashboard({
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
-                    label="Published courses"
+                    label={t('Published courses')}
                     value={`${stats.published_courses} / ${stats.courses}`}
-                    hint={`${stats.lessons} lessons live`}
+                    hint={t(
+                        '{lessons, plural, one {# lesson live} other {# lessons live}}',
+                        {
+                            lessons: stats.lessons,
+                        },
+                    )}
                     icon={GraduationCap}
                     tone="violet"
                 />
                 <StatCard
-                    label="Learning materials"
+                    label={t('Learning materials')}
                     value={stats.materials}
-                    hint="Files and links"
+                    hint={t('Files and links')}
                     icon={FileStack}
                     tone="sky"
                 />
                 <StatCard
-                    label="Active learners"
+                    label={t('Active learners')}
                     value={stats.active_learners}
-                    hint="Opened a lesson in the last 7 days"
+                    hint={t('Opened a lesson in the last 7 days')}
                     icon={Users}
                     tone="emerald"
                 />
                 <StatCard
-                    label="Quizzes to mark"
+                    label={t('Quizzes to mark')}
                     value={stats.to_mark}
-                    hint="Written answers waiting"
+                    hint={t('Written answers waiting')}
                     icon={ClipboardCheck}
                     tone="orange"
                 />
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-                <Panel title="Course completion">
+                <Panel title={t('Course completion')}>
                     {courseProgress === undefined ? (
                         <Loading />
                     ) : courseProgress.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                            No published courses yet.
+                            {t('No published courses yet.')}
                         </p>
                     ) : (
                         <ul className="space-y-4">
@@ -224,8 +243,14 @@ export default function LearningDashboard({
                                             {course.title}
                                         </Link>
                                         <span className="shrink-0 text-xs text-muted-foreground">
-                                            {course.started}/{course.audience}{' '}
-                                            started · {course.lessons} lessons
+                                            {t(
+                                                '{started}/{audience} started · {lessons, plural, one {# lesson} other {# lessons}}',
+                                                {
+                                                    started: course.started,
+                                                    audience: course.audience,
+                                                    lessons: course.lessons,
+                                                },
+                                            )}
                                         </span>
                                     </div>
                                     <ProgressBar
@@ -239,19 +264,19 @@ export default function LearningDashboard({
 
                 <div className="grid content-start gap-6">
                     <Panel
-                        title="Upcoming live classes"
+                        title={t('Upcoming live classes')}
                         action={
                             <Link
                                 href={liveClassesIndex()}
                                 className="text-sm text-primary hover:underline"
                             >
-                                All
+                                {t('All')}
                             </Link>
                         }
                     >
                         {liveClasses.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                Nothing scheduled.
+                                {t('Nothing scheduled.')}
                             </p>
                         ) : (
                             <ul className="space-y-3">
@@ -286,13 +311,13 @@ export default function LearningDashboard({
                     </Panel>
 
                     <Panel
-                        title="Quiz results"
+                        title={t('Quiz results')}
                         action={
                             <Link
                                 href={quizzesIndex()}
                                 className="text-sm text-primary hover:underline"
                             >
-                                All
+                                {t('All')}
                             </Link>
                         }
                     >
@@ -300,7 +325,7 @@ export default function LearningDashboard({
                             <Loading />
                         ) : quizResults.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                No published quizzes yet.
+                                {t('No published quizzes yet.')}
                             </p>
                         ) : (
                             <ul className="divide-y text-sm">
@@ -317,13 +342,23 @@ export default function LearningDashboard({
                                         </Link>
                                         {quiz.to_mark > 0 && (
                                             <TonePill tone="warning">
-                                                {quiz.to_mark} to mark
+                                                {t('{toMark} to mark', {
+                                                    toMark: quiz.to_mark,
+                                                })}
                                             </TonePill>
                                         )}
                                         <span className="w-24 text-right text-muted-foreground tabular-nums">
                                             {quiz.average !== null
-                                                ? `avg ${quiz.average}%`
-                                                : `${quiz.attempts} tries`}
+                                                ? t('avg {average}%', {
+                                                      average: quiz.average,
+                                                  })
+                                                : t(
+                                                      '{attempts, plural, one {# try} other {# tries}}',
+                                                      {
+                                                          attempts:
+                                                              quiz.attempts,
+                                                      },
+                                                  )}
                                         </span>
                                     </li>
                                 ))}
@@ -332,7 +367,7 @@ export default function LearningDashboard({
                     </Panel>
 
                     {storage && (
-                        <Panel title="Storage">
+                        <Panel title={t('Storage')}>
                             <div className="flex items-center gap-3">
                                 <HardDrive
                                     className="size-5 text-muted-foreground"
@@ -345,12 +380,16 @@ export default function LearningDashboard({
                                                 (storage.used / storage.quota) *
                                                 100
                                             }
-                                            label={`${fileSize(storage.used)} of ${fileSize(storage.quota)}`}
+                                            label={t('{used} of {quota}', {
+                                                used: fileSize(storage.used),
+                                                quota: fileSize(storage.quota),
+                                            })}
                                         />
                                     ) : (
                                         <p className="text-sm">
-                                            {fileSize(storage.used)} used (no
-                                            limit)
+                                            {t('{used} used (no limit)', {
+                                                used: fileSize(storage.used),
+                                            })}
                                         </p>
                                     )}
                                 </div>
@@ -360,17 +399,18 @@ export default function LearningDashboard({
                 </div>
             </div>
 
-            <Panel title="Student engagement">
+            <Panel title={t('Student engagement')}>
                 {engagement === undefined ? (
                     <Loading />
                 ) : !engagement.available ? (
                     <p className="text-sm text-muted-foreground">
-                        The analytics service is not reachable right now. Course
-                        and quiz figures above are still up to date.
+                        {t(
+                            'The analytics service is not reachable right now. Course and quiz figures above are still up to date.',
+                        )}
                     </p>
                 ) : engagement.data?.summary == null ? (
                     <p className="text-sm text-muted-foreground">
-                        No enrolled students to analyse yet.
+                        {t('No enrolled students to analyse yet.')}
                     </p>
                 ) : (
                     <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
@@ -378,16 +418,16 @@ export default function LearningDashboard({
                             <dl className="grid grid-cols-2 gap-3 text-sm">
                                 {[
                                     [
-                                        'Average engagement',
+                                        t('Average engagement'),
                                         engagement.data.summary.average_score,
                                     ],
                                     [
-                                        'Lesson completion',
+                                        t('Lesson completion'),
                                         engagement.data.summary
                                             .average_completion,
                                     ],
                                     [
-                                        'Average quiz score',
+                                        t('Average quiz score'),
                                         engagement.data.summary.average_quiz,
                                     ],
                                 ].map(([label, value]) => (
@@ -405,7 +445,7 @@ export default function LearningDashboard({
                                 ))}
                                 <div className="rounded-xl bg-muted/60 p-3">
                                     <dt className="text-xs text-muted-foreground">
-                                        Inactive 30+ days
+                                        {t('Inactive 30+ days')}
                                     </dt>
                                     <dd className="text-xl font-bold tabular-nums">
                                         {
@@ -417,7 +457,7 @@ export default function LearningDashboard({
                             </dl>
                             <div>
                                 <p className="mb-2 text-xs font-medium text-muted-foreground uppercase">
-                                    Engagement bands
+                                    {t('Engagement bands')}
                                 </p>
                                 <div
                                     className="flex h-3 overflow-hidden rounded-full bg-muted"
@@ -425,7 +465,7 @@ export default function LearningDashboard({
                                     aria-label={engagement.data.bands
                                         .map(
                                             (band) =>
-                                                `${band.band}: ${band.students}`,
+                                                `${bandLabel(t, band.band)}: ${band.students}`,
                                         )
                                         .join(', ')}
                                 >
@@ -447,11 +487,9 @@ export default function LearningDashboard({
                                 </div>
                                 <ul className="mt-2 flex gap-4 text-xs text-muted-foreground">
                                     {engagement.data.bands.map((band) => (
-                                        <li
-                                            key={band.band}
-                                            className="capitalize"
-                                        >
-                                            {band.band}:{' '}
+                                        <li key={band.band}>
+                                            {' '}
+                                            {bandLabel(t, band.band)}:{' '}
                                             <span className="font-medium text-foreground">
                                                 {band.students}
                                             </span>
@@ -462,7 +500,7 @@ export default function LearningDashboard({
                             {engagement.data.sections.length > 1 && (
                                 <div>
                                     <p className="mb-2 text-xs font-medium text-muted-foreground uppercase">
-                                        By section (lowest first)
+                                        {t('By section (lowest first)')}
                                     </p>
                                     <ul className="space-y-2">
                                         {engagement.data.sections
@@ -484,12 +522,12 @@ export default function LearningDashboard({
                         </div>
                         <div>
                             <p className="mb-2 text-xs font-medium text-muted-foreground uppercase">
-                                Students who may need a nudge
+                                {t('Students who may need a nudge')}
                             </p>
                             <div className="max-h-96 overflow-y-auto rounded-xl border">
                                 <table className="w-full text-sm">
                                     <caption className="sr-only">
-                                        Least engaged students
+                                        {t('Least engaged students')}
                                     </caption>
                                     <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground uppercase">
                                         <tr>
@@ -497,19 +535,19 @@ export default function LearningDashboard({
                                                 scope="col"
                                                 className="px-3 py-2"
                                             >
-                                                Student
+                                                {t('Student')}
                                             </th>
                                             <th
                                                 scope="col"
                                                 className="px-3 py-2"
                                             >
-                                                Score
+                                                {t('Score')}
                                             </th>
                                             <th
                                                 scope="col"
                                                 className="px-3 py-2"
                                             >
-                                                Why
+                                                {t('Why')}
                                             </th>
                                         </tr>
                                     </thead>
@@ -552,8 +590,9 @@ export default function LearningDashboard({
                                 </table>
                             </div>
                             <p className="mt-2 text-xs text-muted-foreground">
-                                Score combines lesson completion, quiz results,
-                                homework handed in and recent activity.
+                                {t(
+                                    'Score combines lesson completion, quiz results, homework handed in and recent activity.',
+                                )}
                             </p>
                         </div>
                     </div>
@@ -564,5 +603,7 @@ export default function LearningDashboard({
 }
 
 LearningDashboard.layout = {
-    breadcrumbs: [{ title: 'Learning overview', href: learningDashboard() }],
+    breadcrumbs: [
+        { title: msg('Learning overview'), href: learningDashboard() },
+    ],
 };

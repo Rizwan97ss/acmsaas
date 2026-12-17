@@ -1,5 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
+import RichText from '@/components/locale/rich-text';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { dashboard, login } from '@/routes';
 import { Reveal } from './motion';
@@ -70,7 +73,13 @@ function StarSticker({ className }: { className?: string }) {
 
 /* ---------------------------------------------------------------- desk collage */
 
-const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const days = [
+    msg('Mon|weekday'),
+    msg('Tue|weekday'),
+    msg('Wed|weekday'),
+    msg('Thu|weekday'),
+    msg('Fri|weekday'),
+];
 
 const subjectTone = {
     Maths: 'bg-navy-100 text-navy-800 dark:bg-navy-500/25 dark:text-navy-100',
@@ -85,6 +94,15 @@ const subjectTone = {
 
 type Subject = keyof typeof subjectTone;
 
+const subjectNames: Record<Subject, string> = {
+    Maths: msg('Maths'),
+    English: msg('English'),
+    Science: msg('Science'),
+    History: msg('History'),
+    Art: msg('Art'),
+    PE: msg('PE'),
+};
+
 const timetable: { time: string; lessons: Subject[] }[] = [
     { time: '08:00', lessons: ['Maths', 'English', 'Science', 'Maths', 'Art'] },
     {
@@ -98,6 +116,8 @@ const timetable: { time: string; lessons: Subject[] }[] = [
 const register: ('P' | 'A' | 'L')[] = ['P', 'P', 'A', 'P', 'L', 'P'];
 
 function DeskCollage() {
+    const { t } = useTranslation();
+
     return (
         <figure className="relative mx-auto h-[33rem] w-full max-w-[34rem] sm:h-[35rem]">
             {/* Timetable sheet */}
@@ -108,10 +128,10 @@ function DeskCollage() {
                 <div className="-rotate-2 rounded-2xl border border-navy-900/10 bg-white p-4 shadow-[0_30px_60px_-25px_rgba(16,24,64,0.35)] transition duration-500 hover:rotate-0 sm:p-5 dark:border-white/10 dark:bg-navy-900">
                     <div className="mb-3 flex items-baseline justify-between">
                         <p className="font-display text-2xl text-navy-950 dark:text-white">
-                            Timetable
+                            {t('Timetable')}
                         </p>
                         <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                            Week A
+                            {t('Week A')}
                         </p>
                     </div>
                     <div className="grid grid-cols-[2.6rem_repeat(5,1fr)] gap-1 text-center text-[10px] sm:gap-1.5 sm:text-[11px]">
@@ -121,7 +141,7 @@ function DeskCollage() {
                                 key={day}
                                 className="pb-1 font-semibold text-muted-foreground"
                             >
-                                {day}
+                                {t(day)}
                             </span>
                         ))}
                         {timetable.map((row) => (
@@ -137,7 +157,7 @@ function DeskCollage() {
                                             subjectTone[lesson],
                                         )}
                                     >
-                                        {lesson}
+                                        {t(subjectNames[lesson])}
                                     </span>
                                 ))}
                             </div>
@@ -157,10 +177,10 @@ function DeskCollage() {
                         aria-hidden
                     />
                     <p className="font-display text-xl leading-snug text-navy-950 italic">
-                        Parents’ evening, Thursday
+                        {t('Parents’ evening, Thursday')}
                     </p>
                     <p className="mt-2 text-[11px] font-medium text-navy-900/70">
-                        Announced to Class 7
+                        {t('Announced to Class 7')}
                     </p>
                 </div>
             </Reveal>
@@ -172,9 +192,9 @@ function DeskCollage() {
             >
                 <div className="rotate-3 rounded-xl border border-navy-900/10 bg-white p-3.5 shadow-[0_24px_40px_-20px_rgba(16,24,64,0.4)] transition duration-500 hover:rotate-0 dark:border-white/10 dark:bg-navy-900">
                     <div className="flex items-center justify-between">
-                        <p className="text-xs font-semibold">Register</p>
+                        <p className="text-xs font-semibold">{t('Register')}</p>
                         <p className="text-[10px] text-muted-foreground">
-                            Period 1
+                            {t('Period 1')}
                         </p>
                     </div>
                     <div className="mt-2.5 grid grid-cols-6 gap-1.5">
@@ -210,13 +230,13 @@ function DeskCollage() {
                 <div className="relative -rotate-[5deg] rounded-xl border border-navy-900/10 bg-[oklch(0.99_0.012_88)] p-4 shadow-[0_24px_40px_-20px_rgba(16,24,64,0.4)] transition duration-500 hover:rotate-0 dark:border-white/10 dark:bg-navy-800">
                     <StarSticker className="absolute -top-5 -right-4 size-12 rotate-12 drop-shadow-md" />
                     <p className="font-display text-lg text-navy-950 dark:text-white">
-                        Term report
+                        {t('Term report')}
                     </p>
                     <dl className="mt-2 space-y-1.5 text-xs">
                         {[
-                            ['Mathematics', 'A'],
-                            ['English', 'B+'],
-                            ['Science', 'A−'],
+                            [t('Mathematics'), 'A'],
+                            [t('English'), 'B+'],
+                            [t('Science'), 'A−'],
                         ].map(([subject, grade]) => (
                             <div
                                 key={subject}
@@ -235,9 +255,9 @@ function DeskCollage() {
             </Reveal>
 
             <figcaption className="sr-only">
-                Illustration: a weekly timetable, a class register, a sticky
-                note about parents’ evening and a term report, the everyday
-                paperwork the system brings together.
+                {t(
+                    'Illustration: a weekly timetable, a class register, a sticky note about parents’ evening and a term report, the everyday paperwork the system brings together.',
+                )}
             </figcaption>
         </figure>
     );
@@ -246,12 +266,14 @@ function DeskCollage() {
 /* ---------------------------------------------------------------------- hero */
 
 const promises = [
-    'Encrypted student records',
-    'Two-factor sign-in',
-    'Bring your data from Excel',
+    msg('Encrypted student records'),
+    msg('Two-factor sign-in'),
+    msg('Bring your data from Excel'),
 ];
 
 export default function Hero({ modules }: { modules: number }) {
+    const { t } = useTranslation();
+
     const { auth } = usePage().props;
 
     return (
@@ -280,29 +302,42 @@ export default function Hero({ modules }: { modules: number }) {
                 <Reveal>
                     <p className="inline-flex items-center gap-2 text-sm font-semibold text-crimson-700 dark:text-crimson-300">
                         <span className="inline-block h-6 w-3 bg-crimson-600 [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)] dark:bg-crimson-400" />
-                        School management ERP · {modules} modules
+                        {t('School management ERP · {modules} modules', {
+                            modules,
+                        })}
                     </p>
 
                     <h1
                         id="hero-title"
                         className="mt-6 font-display text-[3.4rem] leading-[0.95] tracking-tight text-navy-950 sm:text-7xl lg:text-[4.6rem] xl:text-[5.4rem] dark:text-white"
                     >
-                        <span className="whitespace-nowrap">
-                            Less paperwork.
-                        </span>
-                        <br />
-                        More{' '}
-                        <span className="relative isolate inline-block italic">
-                            teaching.
-                            <MarkerUnderline />
-                        </span>
+                        <RichText
+                            text={t(
+                                '<first>Less paperwork.</first> More <second>teaching.</second>',
+                            )}
+                            tags={{
+                                first: (words) => (
+                                    <>
+                                        <span className="whitespace-nowrap">
+                                            {words}
+                                        </span>
+                                        <br />
+                                    </>
+                                ),
+                                second: (words) => (
+                                    <span className="relative isolate inline-block italic">
+                                        {words}
+                                        <MarkerUnderline />
+                                    </span>
+                                ),
+                            }}
+                        />
                     </h1>
 
                     <p className="mt-8 max-w-lg text-lg leading-relaxed text-pretty text-navy-900/75 dark:text-white/75">
-                        One connected system for admissions, registers,
-                        timetables, exams, fees and parent messages, so your
-                        staff spend their day with students instead of
-                        spreadsheets.
+                        {t(
+                            'One connected system for admissions, registers, timetables, exams, fees and parent messages, so your staff spend their day with students instead of spreadsheets.',
+                        )}
                     </p>
 
                     <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
@@ -310,7 +345,7 @@ export default function Hero({ modules }: { modules: number }) {
                             href="#contact"
                             className="group inline-flex items-center gap-2 rounded-lg bg-navy-900 px-7 py-3.5 font-semibold text-white shadow-[5px_5px_0_var(--color-gold-400)] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_var(--color-gold-400)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none dark:bg-gold-300 dark:text-navy-950 dark:shadow-[5px_5px_0_var(--color-crimson-500)]"
                         >
-                            Book a demo
+                            {t('Book a demo')}
                             <ArrowRight
                                 className="size-4 transition group-hover:translate-x-0.5"
                                 aria-hidden
@@ -320,7 +355,9 @@ export default function Hero({ modules }: { modules: number }) {
                             href={auth.user ? dashboard() : login()}
                             className="font-semibold text-navy-900 underline decoration-gold-400 decoration-2 underline-offset-[6px] transition hover:decoration-navy-900 dark:text-white"
                         >
-                            {auth.user ? 'Open your dashboard' : 'Sign in'}
+                            {auth.user
+                                ? t('Open your dashboard')
+                                : t('Sign in')}
                         </Link>
                     </div>
 
@@ -331,7 +368,7 @@ export default function Hero({ modules }: { modules: number }) {
                                 className="flex items-start gap-2"
                             >
                                 <PenTick className="text-crimson-600 dark:text-crimson-300" />
-                                {promise}
+                                {t(promise)}
                             </li>
                         ))}
                     </ul>

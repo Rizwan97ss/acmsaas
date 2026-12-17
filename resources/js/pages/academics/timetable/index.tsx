@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import type { LessonSlot } from '@/components/academics/lesson-dialog';
 import LessonDialog from '@/components/academics/lesson-dialog';
+import RichText from '@/components/locale/rich-text';
 import PageHeader from '@/components/page-header';
 import {
     Card,
@@ -13,6 +14,8 @@ import {
 } from '@/components/ui/card';
 import { NativeSelect } from '@/components/ui/native-select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { edit as editPeriods } from '@/routes/academics/periods';
 import { index } from '@/routes/academics/timetable';
@@ -53,6 +56,8 @@ export default function TimetableIndex({
     subjects,
     canEdit,
 }: Props) {
+    const { t } = useTranslation();
+
     const [slot, setSlot] = useState<LessonSlot | null>(null);
     const lessons = new Map(
         entries.map((entry) => [
@@ -82,11 +87,13 @@ export default function TimetableIndex({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Timetable"
+                title={t('Timetable')}
                 description={
                     selected.view === 'section'
-                        ? 'Weekly lessons per section. Clashes for teachers and rooms are blocked automatically.'
-                        : 'Weekly teaching schedule.'
+                        ? t(
+                              'Weekly lessons per section. Clashes for teachers and rooms are blocked automatically.',
+                          )
+                        : t('Weekly teaching schedule.')
                 }
             />
 
@@ -98,17 +105,17 @@ export default function TimetableIndex({
                     onValueChange={(value) =>
                         value && visit({ view: value as Selected['view'] })
                     }
-                    aria-label="Timetable view"
+                    aria-label={t('Timetable view')}
                 >
                     <ToggleGroupItem value="section" className="px-3">
-                        By section
+                        {t('By section')}
                     </ToggleGroupItem>
                     <ToggleGroupItem value="teacher" className="px-3">
-                        By teacher
+                        {t('By teacher')}
                     </ToggleGroupItem>
                 </ToggleGroup>
                 <NativeSelect
-                    aria-label="Academic year"
+                    aria-label={t('Academic year')}
                     value={selected.academic_year_id ?? ''}
                     onChange={(e) =>
                         visit({ academic_year_id: Number(e.target.value) })
@@ -117,14 +124,15 @@ export default function TimetableIndex({
                 >
                     {years.map((year) => (
                         <option key={year.id} value={year.id}>
-                            {year.name}
-                            {year.is_current ? ' (current)' : ''}
+                            {year.is_current
+                                ? t('{year} (current)', { year: year.name })
+                                : `${year.name}`}
                         </option>
                     ))}
                 </NativeSelect>
                 {selected.view === 'section' ? (
                     <NativeSelect
-                        aria-label="Section"
+                        aria-label={t('Section')}
                         value={selected.section_id ?? ''}
                         onChange={(e) =>
                             visit({ section_id: Number(e.target.value) })
@@ -139,7 +147,7 @@ export default function TimetableIndex({
                     </NativeSelect>
                 ) : (
                     <NativeSelect
-                        aria-label="Teacher"
+                        aria-label={t('Teacher')}
                         value={selected.teacher_id ?? ''}
                         onChange={(e) =>
                             visit({ teacher_id: Number(e.target.value) })
@@ -158,17 +166,23 @@ export default function TimetableIndex({
             {!ready && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>Nothing to show yet</CardTitle>
+                        <CardTitle>{t('Nothing to show yet')}</CardTitle>
                         <CardDescription>
-                            A timetable needs an academic year, at least one
-                            section and a{' '}
-                            <Link
-                                href={editPeriods()}
-                                className="font-medium text-primary underline-offset-4 hover:underline"
-                            >
-                                bell schedule
-                            </Link>
-                            .
+                            <RichText
+                                text={t(
+                                    'A timetable needs an academic year, at least one section and a <link>bell schedule</link>.',
+                                )}
+                                tags={{
+                                    link: (words) => (
+                                        <Link
+                                            href={editPeriods()}
+                                            className="font-medium text-primary underline-offset-4 hover:underline"
+                                        >
+                                            {words}
+                                        </Link>
+                                    ),
+                                }}
+                            />
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -180,8 +194,10 @@ export default function TimetableIndex({
                         <table className="w-full min-w-[720px] table-fixed text-sm">
                             <caption className="sr-only">
                                 {selected.view === 'section'
-                                    ? `Timetable for ${section?.name}`
-                                    : 'Teacher timetable'}
+                                    ? t('Timetable for {section}', {
+                                          section: section?.name ?? '',
+                                      })
+                                    : t('Teacher timetable')}
                             </caption>
                             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                                 <tr>
@@ -189,7 +205,7 @@ export default function TimetableIndex({
                                         scope="col"
                                         className="w-28 px-3 py-2 text-left font-medium"
                                     >
-                                        Period
+                                        {t('Period|lesson')}
                                     </th>
                                     {days.map((day) => (
                                         <th
@@ -279,7 +295,9 @@ export default function TimetableIndex({
                                                                         ? (lesson
                                                                               .teacher
                                                                               ?.name ??
-                                                                          'No teacher')
+                                                                          t(
+                                                                              'No teacher',
+                                                                          ))
                                                                         : lesson
                                                                               .section
                                                                               .name}
@@ -300,7 +318,13 @@ export default function TimetableIndex({
                                                                 type="button"
                                                                 onClick={open}
                                                                 className="flex min-h-14 w-full items-center justify-center rounded-md border border-dashed text-muted-foreground/50 transition-colors hover:border-primary hover:text-primary"
-                                                                aria-label={`Add lesson on ${day.label}, ${period.name}`}
+                                                                aria-label={t(
+                                                                    'Add lesson on {day}, {period}',
+                                                                    {
+                                                                        day: day.label,
+                                                                        period: period.name,
+                                                                    },
+                                                                )}
                                                             >
                                                                 <Plus
                                                                     className="size-4"
@@ -324,16 +348,18 @@ export default function TimetableIndex({
                         <Card className="h-fit">
                             <CardHeader>
                                 <CardTitle className="text-base">
-                                    Weekly allocation
+                                    {t('Weekly allocation')}
                                 </CardTitle>
                                 <CardDescription>
-                                    Scheduled vs planned periods
+                                    {t('Scheduled vs planned periods')}
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
                                 {subjects.length === 0 ? (
                                     <p className="text-sm text-muted-foreground">
-                                        Assign subjects to this class first.
+                                        {t(
+                                            'Assign subjects to this class first.',
+                                        )}
                                     </p>
                                 ) : (
                                     <ul className="space-y-2.5">
@@ -380,7 +406,9 @@ export default function TimetableIndex({
                                                             {over && (
                                                                 <span className="sr-only">
                                                                     {' '}
-                                                                    (over plan)
+                                                                    {t(
+                                                                        '(over plan)',
+                                                                    )}
                                                                 </span>
                                                             )}
                                                         </span>
@@ -427,5 +455,5 @@ export default function TimetableIndex({
 }
 
 TimetableIndex.layout = {
-    breadcrumbs: [{ title: 'Timetable', href: index() }],
+    breadcrumbs: [{ title: msg('Timetable'), href: index() }],
 };

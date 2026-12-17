@@ -1,7 +1,9 @@
 import { Head } from '@inertiajs/react';
 import { Printer } from 'lucide-react';
 import { useState } from 'react';
+import RichText from '@/components/locale/rich-text';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 type Card = {
@@ -137,10 +139,15 @@ const faceClass =
     'card-face relative flex h-[85.6mm] w-[54mm] shrink-0 flex-col overflow-hidden rounded-[3mm] bg-white text-navy-950 shadow-lg print:rounded-none print:shadow-none';
 
 function Front({ card, school }: { card: Card; school: School }) {
+    const { t } = useTranslation();
+
     const style = accent[card.kind];
 
     return (
-        <section className={faceClass} aria-label={`${card.name} front`}>
+        <section
+            className={faceClass}
+            aria-label={t('{card} front', { card: card.name })}
+        >
             <header className="relative flex h-[14mm] shrink-0 items-center overflow-hidden bg-gradient-to-br from-navy-950 via-navy-800 to-royal-700 px-[3mm]">
                 <div
                     className="pointer-events-none absolute -top-[7mm] -right-[7mm] size-[16mm] rounded-full bg-gold-400/20"
@@ -196,7 +203,7 @@ function Front({ card, school }: { card: Card; school: School }) {
             </div>
 
             <footer className="flex shrink-0 items-center justify-between px-[3.5mm] pt-[1mm] pb-[2mm] text-[5.5pt] text-navy-600">
-                <span>Valid until</span>
+                <span>{t('Valid until')}</span>
                 <span className="font-semibold text-navy-950">
                     {formatDate(card.valid_until)}
                 </span>
@@ -209,12 +216,17 @@ function Front({ card, school }: { card: Card; school: School }) {
 const MAX_CHILDREN = 5;
 
 function Back({ card, school }: { card: Card; school: School }) {
+    const { t } = useTranslation();
+
     const style = accent[card.kind];
     const children = card.children ?? [];
     const isParent = card.kind === 'parent';
 
     return (
-        <section className={faceClass} aria-label={`${card.name} back`}>
+        <section
+            className={faceClass}
+            aria-label={t('{card} back', { card: card.name })}
+        >
             <div className={cn('h-[1.6mm] shrink-0', style.bar)} aria-hidden />
             <div className="flex min-h-0 flex-1 flex-col px-[3.5mm] pt-[2.4mm]">
                 <div className="shrink-0">
@@ -225,7 +237,7 @@ function Back({ card, school }: { card: Card; school: School }) {
                     {isParent ? (
                         <>
                             <p className="text-[5.3pt] font-bold tracking-[0.12em] text-navy-500 uppercase">
-                                Children at this school
+                                {t('Children at this school')}
                             </p>
                             <ul className="mt-[0.8mm] space-y-[0.6mm]">
                                 {children
@@ -246,12 +258,15 @@ function Back({ card, school }: { card: Card; school: School }) {
                                     ))}
                                 {children.length > MAX_CHILDREN && (
                                     <li className="text-[5.3pt] text-navy-600">
-                                        + {children.length - MAX_CHILDREN} more
+                                        {t('+ {count} more', {
+                                            count:
+                                                children.length - MAX_CHILDREN,
+                                        })}
                                     </li>
                                 )}
                                 {children.length === 0 && (
                                     <li className="text-[5.5pt] text-navy-600">
-                                        No children linked yet.
+                                        {t('No children linked yet.')}
                                     </li>
                                 )}
                             </ul>
@@ -259,7 +274,7 @@ function Back({ card, school }: { card: Card; school: School }) {
                     ) : card.emergency ? (
                         <div className="rounded-[1.6mm] bg-navy-50 px-[2mm] py-[1.2mm] text-[6pt] leading-snug">
                             <p className="text-[5.3pt] font-bold tracking-[0.12em] text-navy-500 uppercase">
-                                In an emergency
+                                {t('In an emergency')}
                             </p>
                             <p className="truncate font-semibold">
                                 {card.emergency.name}
@@ -282,12 +297,12 @@ function Back({ card, school }: { card: Card; school: School }) {
                         dangerouslySetInnerHTML={{ __html: card.qr_svg }}
                     />
                     <p className="mt-[0.4mm] text-[5.3pt] font-semibold tracking-wide text-navy-700 uppercase">
-                        Scan to verify
+                        {t('Scan to verify')}
                     </p>
                 </div>
 
                 <div className="mt-[1.5mm] shrink-0 border-t border-navy-100 pt-[1.2mm] text-center text-[5pt] leading-snug text-navy-600">
-                    <p>If found, please return to</p>
+                    <p>{t('If found, please return to')}</p>
                     <p className="truncate font-semibold text-navy-900">
                         {school.name}
                     </p>
@@ -304,7 +319,7 @@ function Back({ card, school }: { card: Card; school: School }) {
                     {card.number}
                 </span>
                 <span className="w-[18mm] shrink-0 border-t border-navy-400 pt-[0.4mm] text-center text-[5pt] text-navy-600">
-                    Principal
+                    {t('Principal')}
                 </span>
             </div>
         </section>
@@ -322,14 +337,15 @@ export default function IdCards({
     cards: Card[];
     school: School;
 }) {
+    const { t } = useTranslation();
+
     return (
         <div className="min-h-screen bg-slate-200 print:bg-white">
             <Head
-                title={
-                    cards.length === 1
-                        ? `ID card – ${cards[0].name}`
-                        : `${cards.length} ID cards`
-                }
+                title={t(
+                    '{count, plural, one {ID card – {name}} other {# ID cards}}',
+                    { count: cards.length, name: cards[0].name },
+                )}
             />
             <style>{`
                 @page { size: 54mm 85.6mm; margin: 0; }
@@ -341,19 +357,24 @@ export default function IdCards({
             <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-5 print:hidden">
                 <div>
                     <h1 className="text-lg font-semibold">
-                        {cards.length === 1
-                            ? 'ID card'
-                            : `${cards.length} ID cards`}
+                        {t(
+                            '{count, plural, one {# ID card} other {# ID cards}}',
+                            { count: cards.length },
+                        )}
                     </h1>
                     <p className="text-sm text-slate-600">
-                        Printer settings: paper size “Custom 54 × 85.6 mm” (or a
-                        CR80 card printer), margins <strong>None</strong>, scale{' '}
-                        <strong>100%</strong>, and{' '}
-                        <strong>Background graphics</strong> on.
+                        <RichText
+                            text={t(
+                                'Printer settings: paper size “Custom 54 × 85.6 mm” (or a CR80 card printer), margins <strong>None</strong>, scale <strong>100%</strong>, and <strong>Background graphics</strong> on.',
+                            )}
+                            tags={{
+                                strong: (words) => <strong>{words}</strong>,
+                            }}
+                        />
                     </p>
                 </div>
                 <Button onClick={() => window.print()}>
-                    <Printer aria-hidden /> Print
+                    <Printer aria-hidden /> {t('Print')}
                 </Button>
             </div>
 

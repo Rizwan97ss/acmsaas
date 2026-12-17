@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { show as importPage } from '@/routes/imports';
 import { create, destroy, edit, index } from '@/routes/people/staff';
 import type { Employee, EnumOption, Paginated } from '@/types';
@@ -29,6 +31,8 @@ export default function StaffIndex({
     teachingOnly,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const { values, update } = useTableFilters(index.url(), {
         search: filters.search ?? '',
         kind: filters.kind ?? '',
@@ -38,7 +42,7 @@ export default function StaffIndex({
     const columns: Column<Employee>[] = [
         {
             key: 'name',
-            header: 'Name',
+            header: t('Name'),
             cell: (employee) => (
                 <div className="min-w-48">
                     <p className="font-medium">{employee.full_name}</p>
@@ -50,7 +54,7 @@ export default function StaffIndex({
         },
         {
             key: 'role',
-            header: 'Role',
+            header: t('Role'),
             cell: (employee) => (
                 <div>
                     <p>{employee.designation}</p>
@@ -62,21 +66,21 @@ export default function StaffIndex({
         },
         {
             key: 'type',
-            header: 'Type',
+            header: t('Type'),
             cell: (employee) => (
                 <Badge variant="outline">
-                    {employee.is_teaching ? 'Teaching' : 'Non-teaching'}
+                    {employee.is_teaching ? t('Teaching') : t('Non-teaching')}
                 </Badge>
             ),
         },
         {
             key: 'employment',
-            header: 'Employment',
+            header: t('Employment'),
             cell: (employee) => employee.employment_type_label,
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (employee) => (
                 <Badge
                     variant={
@@ -89,7 +93,7 @@ export default function StaffIndex({
         },
         {
             key: 'account',
-            header: 'Account',
+            header: t('Account'),
             cell: (employee) =>
                 employee.user ? (
                     <span className="text-xs">{employee.user.email}</span>
@@ -107,7 +111,9 @@ export default function StaffIndex({
                         <Button variant="ghost" size="sm" asChild>
                             <Link
                                 href={edit(employee.id)}
-                                aria-label={`Edit ${employee.full_name}`}
+                                aria-label={t('Edit {name}', {
+                                    name: employee.full_name,
+                                })}
                             >
                                 <Pencil aria-hidden />
                             </Link>
@@ -116,9 +122,13 @@ export default function StaffIndex({
                     {employee.can.delete && (
                         <ConfirmDelete
                             action={destroy(employee.id)}
-                            label="Archive"
-                            title={`Archive ${employee.full_name}?`}
-                            description="The record is kept for history but hidden from the directory."
+                            label={t('Archive')}
+                            title={t('Archive {name}?', {
+                                name: employee.full_name,
+                            })}
+                            description={t(
+                                'The record is kept for history but hidden from the directory.',
+                            )}
                         />
                     )}
                 </div>
@@ -129,23 +139,23 @@ export default function StaffIndex({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={teachingOnly ? 'Teachers' : 'Staff'}
+                title={teachingOnly ? t('Teachers') : t('Staff')}
                 description={
                     teachingOnly
-                        ? 'Teaching staff of the school.'
-                        : 'Teaching and non-teaching staff.'
+                        ? t('Teaching staff of the school.')
+                        : t('Teaching and non-teaching staff.')
                 }
                 actions={
                     can.create && (
                         <>
                             <Button variant="outline" asChild>
                                 <Link href={importPage('staff')}>
-                                    <FileUp aria-hidden /> Import
+                                    <FileUp aria-hidden /> {t('Import')}
                                 </Link>
                             </Button>
                             <Button asChild>
                                 <Link href={create()}>
-                                    <Plus aria-hidden /> New staff member
+                                    <Plus aria-hidden /> {t('New staff member')}
                                 </Link>
                             </Button>
                         </>
@@ -158,27 +168,29 @@ export default function StaffIndex({
                     onChange={(search) =>
                         update({ search }, { debounce: true })
                     }
-                    placeholder="Name, number or designation"
+                    placeholder={t('Name, number or designation')}
                 />
                 {!teachingOnly && (
                     <NativeSelect
-                        aria-label="Filter by type"
+                        aria-label={t('Filter by type')}
                         value={values.kind}
                         onChange={(e) => update({ kind: e.target.value })}
                         className="md:w-48"
                     >
-                        <option value="">All staff</option>
-                        <option value="teaching">Teaching</option>
-                        <option value="non_teaching">Non-teaching</option>
+                        <option value="">{t('All staff')}</option>
+                        <option value="teaching">{t('Teaching')}</option>
+                        <option value="non_teaching">
+                            {t('Non-teaching')}
+                        </option>
                     </NativeSelect>
                 )}
                 <NativeSelect
-                    aria-label="Filter by status"
+                    aria-label={t('Filter by status')}
                     value={values.status}
                     onChange={(e) => update({ status: e.target.value })}
                     className="md:w-44"
                 >
-                    <option value="">Any status</option>
+                    <option value="">{t('Any status')}</option>
                     {statuses.map((status) => (
                         <option key={status.value} value={status.value}>
                             {status.label}
@@ -187,11 +199,11 @@ export default function StaffIndex({
                 </NativeSelect>
             </div>
             <DataTable
-                caption="Staff"
+                caption={t('Staff')}
                 rows={employees.data}
                 columns={columns}
                 rowKey={(employee) => employee.id}
-                empty="No staff found."
+                empty={t('No staff found.')}
             />
             <Pagination meta={employees.meta} />
         </div>
@@ -199,5 +211,5 @@ export default function StaffIndex({
 }
 
 StaffIndex.layout = {
-    breadcrumbs: [{ title: 'Staff', href: index() }],
+    breadcrumbs: [{ title: msg('Staff'), href: index() }],
 };

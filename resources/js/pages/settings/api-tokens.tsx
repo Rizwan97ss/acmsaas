@@ -19,6 +19,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { destroy, index, store } from '@/routes/api-tokens';
 import type { EnumOption } from '@/types/people';
 
@@ -43,30 +45,33 @@ function TokenDialog({
     token: string;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
-                <DialogTitle>Your new API token</DialogTitle>
+                <DialogTitle>{t('Your new API token')}</DialogTitle>
                 <DialogDescription>
-                    Copy it now. It will not be shown again. Send it as an
-                    Authorization: Bearer header.
+                    {t(
+                        'Copy it now. It will not be shown again. Send it as an Authorization: Bearer header.',
+                    )}
                 </DialogDescription>
                 <div className="flex gap-2">
                     <Input
                         readOnly
                         value={token}
                         className="font-mono"
-                        aria-label="API token"
+                        aria-label={t('API token')}
                         onFocus={(e) => e.target.select()}
                     />
                     <Button
                         variant="outline"
                         size="icon"
-                        aria-label="Copy token"
+                        aria-label={t('Copy token')}
                         onClick={() =>
                             void navigator.clipboard
                                 .writeText(token)
-                                .then(() => toast.success('Copied'))
+                                .then(() => toast.success(t('Copied')))
                         }
                     >
                         <Copy aria-hidden />
@@ -83,6 +88,8 @@ function TokenDialog({
 }
 
 export default function ApiTokens({ tokens, abilities }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const [plainToken, setPlainToken] = useState<string | null>(null);
     const labels = Object.fromEntries(
@@ -132,20 +139,22 @@ export default function ApiTokens({ tokens, abilities }: Props) {
 
     return (
         <>
-            <Head title="API tokens" />
-            <h1 className="sr-only">API tokens</h1>
+            <Head title={t('API tokens')} />
+            <h1 className="sr-only">{t('API tokens')}</h1>
 
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Create API token"
-                    description="Tokens let apps and scripts read school data as you. They only see what your account can see."
+                    title={t('Create API token')}
+                    description={t(
+                        'Tokens let apps and scripts read school data as you. They only see what your account can see.',
+                    )}
                 />
 
                 <form onSubmit={submit} className="space-y-5">
                     <FormField
                         id="token-name"
-                        label="Name"
+                        label={t('Name')}
                         error={form.errors.name}
                         required
                     >
@@ -155,13 +164,15 @@ export default function ApiTokens({ tokens, abilities }: Props) {
                             onChange={(e) =>
                                 form.setData('name', e.target.value)
                             }
-                            placeholder="e.g. Reporting script"
+                            placeholder={t('e.g. Reporting script')}
                             required
                         />
                     </FormField>
 
                     <fieldset className="space-y-2">
-                        <legend className="text-sm font-medium">Scopes</legend>
+                        <legend className="text-sm font-medium">
+                            {t('Scopes')}
+                        </legend>
                         <div className="grid gap-2 sm:grid-cols-2">
                             {abilities.map((ability) => (
                                 <div
@@ -195,7 +206,7 @@ export default function ApiTokens({ tokens, abilities }: Props) {
 
                     <FormField
                         id="token-expiry"
-                        label="Expires"
+                        label={t('Expires')}
                         error={form.errors.expires_in_days}
                     >
                         <NativeSelect
@@ -205,9 +216,9 @@ export default function ApiTokens({ tokens, abilities }: Props) {
                                 form.setData('expires_in_days', e.target.value)
                             }
                         >
-                            <option value="30">In 30 days</option>
-                            <option value="90">In 90 days</option>
-                            <option value="365">In 1 year</option>
+                            <option value="30">{t('In 30 days')}</option>
+                            <option value="90">{t('In 90 days')}</option>
+                            <option value="365">{t('In 1 year')}</option>
                         </NativeSelect>
                     </FormField>
 
@@ -217,7 +228,7 @@ export default function ApiTokens({ tokens, abilities }: Props) {
                             form.processing || form.data.abilities.length === 0
                         }
                     >
-                        <KeyRound aria-hidden /> Create token
+                        <KeyRound aria-hidden /> {t('Create token')}
                     </Button>
                 </form>
             </div>
@@ -225,13 +236,15 @@ export default function ApiTokens({ tokens, abilities }: Props) {
             <div className="space-y-4">
                 <Heading
                     variant="small"
-                    title="Your tokens"
-                    description="Revoke a token you no longer use or that may have leaked. Signed-in mobile devices appear here too."
+                    title={t('Your tokens')}
+                    description={t(
+                        'Revoke a token you no longer use or that may have leaked. Signed-in mobile devices appear here too.',
+                    )}
                 />
 
                 {tokens.length === 0 ? (
                     <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                        No tokens yet.
+                        {t('No tokens yet.')}
                     </p>
                 ) : (
                     <ul className="divide-y rounded-xl border">
@@ -252,7 +265,7 @@ export default function ApiTokens({ tokens, abilities }: Props) {
                                             </span>
                                             {expired && (
                                                 <TonePill tone="neutral">
-                                                    Expired
+                                                    {t('Expired')}
                                                 </TonePill>
                                             )}
                                         </div>
@@ -263,30 +276,35 @@ export default function ApiTokens({ tokens, abilities }: Props) {
                                                     tone="info"
                                                 >
                                                     {ability === '*'
-                                                        ? 'All scopes'
+                                                        ? t('All scopes')
                                                         : (labels[ability] ??
                                                           ability)}
                                                 </TonePill>
                                             ))}
                                         </div>
                                         <p className="text-xs text-muted-foreground">
-                                            Last used{' '}
-                                            {format.dateTime(
-                                                token.last_used_at,
-                                                'never',
-                                            )}{' '}
-                                            · Expires{' '}
-                                            {format.date(
-                                                token.expires_at,
-                                                'never',
+                                            {t(
+                                                'Last used {used} · Expires {expires}',
+                                                {
+                                                    used: format.dateTime(
+                                                        token.last_used_at,
+                                                        t('never'),
+                                                    ),
+                                                    expires: format.date(
+                                                        token.expires_at,
+                                                        t('never'),
+                                                    ),
+                                                },
                                             )}
                                         </p>
                                     </div>
                                     <ConfirmDelete
                                         action={destroy(token.id)}
-                                        title="Revoke this token?"
-                                        description="Apps using it will stop working immediately."
-                                        label="Revoke"
+                                        title={t('Revoke this token?')}
+                                        description={t(
+                                            'Apps using it will stop working immediately.',
+                                        )}
+                                        label={t('Revoke')}
                                     />
                                 </li>
                             );
@@ -306,5 +324,5 @@ export default function ApiTokens({ tokens, abilities }: Props) {
 }
 
 ApiTokens.layout = {
-    breadcrumbs: [{ title: 'API tokens', href: index() }],
+    breadcrumbs: [{ title: msg('API tokens'), href: index() }],
 };

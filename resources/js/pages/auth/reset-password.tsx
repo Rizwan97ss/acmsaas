@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { update } from '@/routes/password';
 
 type Props = {
@@ -15,9 +17,11 @@ type Props = {
 };
 
 export default function ResetPassword({ token, email, passwordRules }: Props) {
+    const { t } = useTranslation();
+
     return (
         <>
-            <Head title="Reset password" />
+            <Head title={t('Reset password')} />
 
             <Form
                 {...update.form()}
@@ -28,7 +32,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-2">
-                            <Label htmlFor="email">Email</Label>
+                            <Label htmlFor="email">{t('Email')}</Label>
                             <div className="relative">
                                 <Mail
                                     className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -48,14 +52,16 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="password">New password</Label>
+                            <Label htmlFor="password">
+                                {t('New password')}
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
                                 autoComplete="new-password"
                                 className="h-11"
                                 autoFocus
-                                placeholder="Choose a strong password"
+                                placeholder={t('Choose a strong password')}
                                 passwordrules={passwordRules}
                             />
                             <InputError message={errors.password} />
@@ -63,14 +69,14 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 
                         <div className="grid gap-2">
                             <Label htmlFor="password_confirmation">
-                                Confirm new password
+                                {t('Confirm new password')}
                             </Label>
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 autoComplete="new-password"
                                 className="h-11"
-                                placeholder="Type it again"
+                                placeholder={t('Type it again')}
                                 passwordrules={passwordRules}
                             />
                             <InputError
@@ -86,7 +92,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             data-test="reset-password-button"
                         >
                             {processing ? <Spinner /> : <KeyRound />}
-                            Save new password
+                            {t('Save new password')}
                         </Button>
                     </>
                 )}
@@ -96,6 +102,6 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 }
 
 ResetPassword.layout = {
-    title: 'Choose a new password',
-    description: 'Pick a password you haven’t used here before.',
+    title: msg('Choose a new password'),
+    description: msg('Pick a password you haven’t used here before.'),
 };

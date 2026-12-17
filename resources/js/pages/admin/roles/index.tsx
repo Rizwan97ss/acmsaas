@@ -9,6 +9,8 @@ import PageHeader from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { create, destroy, edit, index } from '@/routes/admin/roles';
 import type { Paginated, Role } from '@/types';
 
@@ -19,6 +21,8 @@ type Props = {
 };
 
 export default function RolesIndex({ roles, filters, can }: Props) {
+    const { t } = useTranslation();
+
     const { values, update } = useTableFilters(index.url(), {
         search: filters.search ?? '',
     });
@@ -26,7 +30,7 @@ export default function RolesIndex({ roles, filters, can }: Props) {
     const columns: Column<Role>[] = [
         {
             key: 'name',
-            header: 'Role',
+            header: t('Role'),
             cell: (role) => (
                 <div className="min-w-48">
                     <p className="flex items-center gap-1.5 font-medium">
@@ -34,7 +38,7 @@ export default function RolesIndex({ roles, filters, can }: Props) {
                         {role.is_system && (
                             <Lock
                                 className="size-3 text-muted-foreground"
-                                aria-label="System role"
+                                aria-label={t('System role')}
                             />
                         )}
                     </p>
@@ -48,32 +52,32 @@ export default function RolesIndex({ roles, filters, can }: Props) {
         },
         {
             key: 'scope',
-            header: 'Scope',
+            header: t('Scope'),
             cell: (role) => (
                 <Badge variant="outline">
-                    {role.school?.name ?? 'All schools'}
+                    {role.school?.name ?? t('All schools')}
                 </Badge>
             ),
         },
         {
             key: 'parent',
-            header: 'Inherits from',
+            header: t('Inherits from'),
             cell: (role) => role.parent?.name ?? '—',
         },
         {
             key: 'permissions',
-            header: 'Permissions',
+            header: t('Permissions'),
             cell: (role) => (
                 <span className="tabular-nums">
                     {role.slug === 'super-admin'
-                        ? 'All'
+                        ? t('All')
                         : role.permissions_count}
                 </span>
             ),
         },
         {
             key: 'users',
-            header: 'Users',
+            header: t('Users'),
             cell: (role) => (
                 <span className="tabular-nums">{role.users_count}</span>
             ),
@@ -88,7 +92,9 @@ export default function RolesIndex({ roles, filters, can }: Props) {
                         <Button variant="ghost" size="sm" asChild>
                             <Link
                                 href={edit(role.id)}
-                                aria-label={`Edit ${role.name}`}
+                                aria-label={t('Edit {role}', {
+                                    role: role.name,
+                                })}
                             >
                                 <Pencil aria-hidden />
                             </Link>
@@ -97,8 +103,12 @@ export default function RolesIndex({ roles, filters, can }: Props) {
                     {role.can.delete && (
                         <ConfirmDelete
                             action={destroy(role.id)}
-                            title={`Delete the ${role.name} role?`}
-                            description="Roles that are still assigned to users cannot be deleted."
+                            title={t('Delete the {role} role?', {
+                                role: role.name,
+                            })}
+                            description={t(
+                                'Roles that are still assigned to users cannot be deleted.',
+                            )}
                         />
                     )}
                 </div>
@@ -109,13 +119,15 @@ export default function RolesIndex({ roles, filters, can }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Roles & permissions"
-                description="System roles are shared by every school; create custom roles for your school, optionally inheriting from one."
+                title={t('Roles & permissions')}
+                description={t(
+                    'System roles are shared by every school; create custom roles for your school, optionally inheriting from one.',
+                )}
                 actions={
                     can.create && (
                         <Button asChild>
                             <Link href={create()}>
-                                <Plus aria-hidden /> New role
+                                <Plus aria-hidden /> {t('New role')}
                             </Link>
                         </Button>
                     )
@@ -124,14 +136,14 @@ export default function RolesIndex({ roles, filters, can }: Props) {
             <SearchInput
                 value={values.search}
                 onChange={(search) => update({ search }, { debounce: true })}
-                placeholder="Search roles"
+                placeholder={t('Search roles')}
             />
             <DataTable
-                caption="Roles"
+                caption={t('Roles')}
                 rows={roles.data}
                 columns={columns}
                 rowKey={(role) => role.id}
-                empty="No roles found."
+                empty={t('No roles found.')}
             />
             <Pagination meta={roles.meta} />
         </div>
@@ -139,5 +151,5 @@ export default function RolesIndex({ roles, filters, can }: Props) {
 }
 
 RolesIndex.layout = {
-    breadcrumbs: [{ title: 'Roles & permissions', href: index() }],
+    breadcrumbs: [{ title: msg('Roles & permissions'), href: index() }],
 };

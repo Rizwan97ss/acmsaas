@@ -11,6 +11,8 @@ import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, show } from '@/routes/exams/my';
 import type { ExamState } from '@/types/exams';
@@ -62,6 +64,8 @@ function ExamTile({
     isExaminee: boolean;
     query: Record<string, string>;
 }) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const actionable = isExaminee && exam.can_start;
 
@@ -95,7 +99,7 @@ function ExamTile({
                 <dl className="mt-3 grid gap-1 text-sm text-muted-foreground">
                     <div className="flex items-center gap-2">
                         <CalendarClock className="size-4" aria-hidden />
-                        <dt className="sr-only">Window</dt>
+                        <dt className="sr-only">{t('Window|time')}</dt>
                         <dd>
                             {dateTime(exam.starts_at)} –{' '}
                             {dateTime(exam.ends_at)}
@@ -103,37 +107,43 @@ function ExamTile({
                     </div>
                     <div className="flex items-center gap-2">
                         <Clock className="size-4" aria-hidden />
-                        <dt className="sr-only">Length</dt>
+                        <dt className="sr-only">{t('Length')}</dt>
                         <dd>
-                            {exam.duration_minutes} min · {exam.questions_count}{' '}
-                            questions · {mark(exam.total_marks)} marks
+                            {t(
+                                '{durationMinutes} min · {count, plural, one {# question} other {# questions}} · {totalMarks, plural, one {# mark} other {# marks}}',
+                                {
+                                    durationMinutes: exam.duration_minutes,
+                                    count: exam.questions_count,
+                                    totalMarks: mark(exam.total_marks),
+                                },
+                            )}
                         </dd>
                     </div>
                 </dl>
                 <p className="mt-auto pt-4 text-sm font-medium">
                     {exam.in_progress && isExaminee ? (
                         <span className="inline-flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
-                            <PlayCircle className="size-4" aria-hidden /> Resume
-                            now
+                            <PlayCircle className="size-4" aria-hidden />{' '}
+                            {t('Resume now')}
                         </span>
                     ) : actionable ? (
                         <span className="inline-flex items-center gap-1.5 text-primary">
-                            <PlayCircle className="size-4" aria-hidden /> Open
-                            and start
+                            <PlayCircle className="size-4" aria-hidden />{' '}
+                            {t('Open and start')}
                         </span>
                     ) : exam.results_published ? (
                         <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
-                            <Trophy className="size-4" aria-hidden /> Results
-                            are out
+                            <Trophy className="size-4" aria-hidden />{' '}
+                            {t('Results are out')}
                         </span>
                     ) : exam.handed_in ? (
                         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                             <CheckCircle2 className="size-4" aria-hidden />{' '}
-                            Handed in; waiting for results
+                            {t('Handed in; waiting for results')}
                         </span>
                     ) : (
                         <span className="text-muted-foreground">
-                            View details
+                            {t('View details')}
                         </span>
                     )}
                 </p>
@@ -149,6 +159,8 @@ export default function MyExams({
     exams,
     history,
 }: Props) {
+    const { t } = useTranslation();
+
     const { date } = useFormat();
     const query: Record<string, string> =
         children.length > 0 ? { student: String(student.id) } : {};
@@ -186,16 +198,24 @@ export default function MyExams({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={isExaminee ? 'My exams' : `Exams: ${student.name}`}
+                title={
+                    isExaminee
+                        ? t('My exams')
+                        : t('Exams: {student}', { student: student.name })
+                }
                 description={
                     isExaminee
-                        ? 'Your online exams. The timer starts when you begin, your answers save as you go, and results appear here once your teacher publishes them.'
-                        : 'Online exams and published results for your child.'
+                        ? t(
+                              'Your online exams. The timer starts when you begin, your answers save as you go, and results appear here once your teacher publishes them.',
+                          )
+                        : t(
+                              'Online exams and published results for your child.',
+                          )
                 }
                 actions={
                     children.length > 1 && (
                         <NativeSelect
-                            aria-label="Choose child"
+                            aria-label={t('Choose child')}
                             value={student.id}
                             onChange={(event) =>
                                 router.get(index.url(), {
@@ -220,42 +240,46 @@ export default function MyExams({
                         className="mx-auto size-8 text-muted-foreground"
                         aria-hidden
                     />
-                    <p className="mt-3 font-medium">No online exams yet</p>
+                    <p className="mt-3 font-medium">
+                        {t('No online exams yet')}
+                    </p>
                 </div>
             ) : (
                 <>
                     {now.length > 0 &&
-                        group('Open now', now, 'Nothing open right now.')}
-                    {group('Coming up', upcoming, 'No exams scheduled.')}
+                        group(t('Open now'), now, t('Nothing open right now.'))}
+                    {group(t('Coming up'), upcoming, t('No exams scheduled.'))}
                     {past.length > 0 &&
-                        group('Earlier', past, 'Nothing here yet.')}
+                        group(t('Earlier'), past, t('Nothing here yet.'))}
                 </>
             )}
 
             {history.length > 0 && (
                 <section className="space-y-3">
-                    <h2 className="text-lg font-semibold">Results this year</h2>
+                    <h2 className="text-lg font-semibold">
+                        {t('Results this year')}
+                    </h2>
                     <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                         <table className="w-full text-sm">
                             <caption className="sr-only">
-                                Published exam results
+                                {t('Published exam results')}
                             </caption>
                             <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="px-4 py-2">
-                                        Exam
+                                        {t('Exam')}
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Date
+                                        {t('Date')}
                                     </th>
                                     <th
                                         scope="col"
                                         className="px-4 py-2 text-right"
                                     >
-                                        Score
+                                        {t('Score')}
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Grade
+                                        {t('Grade')}
                                     </th>
                                 </tr>
                             </thead>
@@ -293,8 +317,8 @@ export default function MyExams({
                                                     )}
                                                 >
                                                     {row.passed
-                                                        ? 'Pass'
-                                                        : 'Fail'}
+                                                        ? t('Pass')
+                                                        : t('Fail')}
                                                 </span>
                                             )}
                                         </td>
@@ -310,5 +334,5 @@ export default function MyExams({
 }
 
 MyExams.layout = {
-    breadcrumbs: [{ title: 'Exams', href: index() }],
+    breadcrumbs: [{ title: msg('Exams'), href: index() }],
 };

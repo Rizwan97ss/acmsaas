@@ -26,6 +26,8 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
     index as coursesIndex,
@@ -81,6 +83,8 @@ function AddMaterial({
     lessonId: number;
     limits: Props['limits'];
 }) {
+    const { t } = useTranslation();
+
     const [mode, setMode] = useState<'file' | 'link'>('file');
     const form = useForm<{
         title: string;
@@ -117,7 +121,9 @@ function AddMaterial({
 
         if (file && file.size > limits.max_upload_mb * 1024 * 1024) {
             setClientError(
-                `This file is larger than ${limits.max_upload_mb} MB.`,
+                t('This file is larger than {size} MB.', {
+                    size: limits.max_upload_mb,
+                }),
             );
             form.setData('file', null);
 
@@ -130,7 +136,7 @@ function AddMaterial({
                 file.name.split('.').pop()?.toLowerCase() ?? '',
             )
         ) {
-            setClientError('This file type is not allowed.');
+            setClientError(t('This file type is not allowed.'));
             form.setData('file', null);
 
             return;
@@ -149,11 +155,11 @@ function AddMaterial({
             className="grid gap-4 rounded-2xl border bg-card p-5 shadow-sm"
         >
             <div className="flex items-center justify-between gap-2">
-                <h2 className="font-semibold">Add material</h2>
+                <h2 className="font-semibold">{t('Add material')}</h2>
                 <div
                     className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-sm"
                     role="tablist"
-                    aria-label="Material type"
+                    aria-label={t('Material type')}
                 >
                     {(['file', 'link'] as const).map((option) => (
                         <button
@@ -168,7 +174,9 @@ function AddMaterial({
                                     'bg-background font-medium shadow-sm',
                             )}
                         >
-                            {option === 'file' ? 'Upload file' : 'Add link'}
+                            {option === 'file'
+                                ? t('Upload file')
+                                : t('Add link')}
                         </button>
                     ))}
                 </div>
@@ -177,9 +185,12 @@ function AddMaterial({
             {mode === 'file' ? (
                 <FormField
                     id="material-file"
-                    label="File"
+                    label={t('File')}
                     error={clientError ?? form.errors.file}
-                    description={`PDF, Word, PowerPoint, Excel, MP3, MP4, images. Up to ${limits.max_upload_mb} MB.`}
+                    description={t(
+                        'PDF, Word, PowerPoint, Excel, MP3, MP4, images. Up to {maxUploadMb} MB.',
+                        { maxUploadMb: limits.max_upload_mb },
+                    )}
                 >
                     <Input
                         id="material-file"
@@ -195,9 +206,11 @@ function AddMaterial({
             ) : (
                 <FormField
                     id="material-url"
-                    label="Link"
+                    label={t('Link')}
                     error={form.errors.url}
-                    description="A YouTube video, website, Google Doc or any other https:// link."
+                    description={t(
+                        'A YouTube video, website, Google Doc or any other https:// link.',
+                    )}
                 >
                     <Input
                         id="material-url"
@@ -214,7 +227,7 @@ function AddMaterial({
             <div className="grid gap-4 sm:grid-cols-2">
                 <FormField
                     id="material-title"
-                    label="Title"
+                    label={t('Title')}
                     required
                     error={form.errors.title}
                 >
@@ -228,7 +241,7 @@ function AddMaterial({
                 </FormField>
                 <FormField
                     id="material-description"
-                    label="Note for students"
+                    label={t('Note for students')}
                     error={form.errors.description}
                 >
                     <Input
@@ -251,7 +264,7 @@ function AddMaterial({
                         }
                     />
                     <Label htmlFor="material-download" className="font-normal">
-                        Students may download this file
+                        {t('Students may download this file')}
                     </Label>
                 </div>
             )}
@@ -259,7 +272,7 @@ function AddMaterial({
             {form.progress && (
                 <ProgressBar
                     percent={form.progress.percentage ?? 0}
-                    label="Uploading"
+                    label={t('Uploading')}
                 />
             )}
 
@@ -280,7 +293,7 @@ function AddMaterial({
                     ) : (
                         <Link2 aria-hidden />
                     )}
-                    {mode === 'file' ? 'Upload' : 'Add link'}
+                    {mode === 'file' ? t('Upload') : t('Add link')}
                 </Button>
             </div>
         </form>
@@ -288,6 +301,8 @@ function AddMaterial({
 }
 
 export default function LessonEdit({ lesson, materials, limits }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm({
         title: lesson.title,
         summary: lesson.summary ?? '',
@@ -316,7 +331,7 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                 actions={
                     <Button asChild variant="outline">
                         <Link href={showCourse(lesson.course.id)}>
-                            <ArrowLeft aria-hidden /> Back to course
+                            <ArrowLeft aria-hidden /> {t('Back to course')}
                         </Link>
                     </Button>
                 }
@@ -329,7 +344,7 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                 >
                     <FormField
                         id="lesson-title"
-                        label="Lesson title"
+                        label={t('Lesson title')}
                         required
                         error={form.errors.title}
                         className="sm:col-span-2"
@@ -344,10 +359,12 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                     </FormField>
                     <FormField
                         id="lesson-summary"
-                        label="Summary"
+                        label={t('Summary')}
                         error={form.errors.summary}
                         className="sm:col-span-2"
-                        description="One or two sentences shown in the lesson list."
+                        description={t(
+                            'One or two sentences shown in the lesson list.',
+                        )}
                     >
                         <Textarea
                             id="lesson-summary"
@@ -360,10 +377,12 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                     </FormField>
                     <FormField
                         id="lesson-body"
-                        label="Lesson notes"
+                        label={t('Lesson notes')}
                         error={form.errors.body}
                         className="sm:col-span-2"
-                        description="Explanations, instructions or reading for students. Line breaks are kept."
+                        description={t(
+                            'Explanations, instructions or reading for students. Line breaks are kept.',
+                        )}
                     >
                         <Textarea
                             id="lesson-body"
@@ -376,7 +395,7 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                     </FormField>
                     <FormField
                         id="lesson-minutes"
-                        label="Time needed (minutes)"
+                        label={t('Time needed (minutes)')}
                         error={form.errors.estimated_minutes}
                     >
                         <Input
@@ -397,7 +416,7 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                     </FormField>
                     <FormField
                         id="lesson-status"
-                        label="Status"
+                        label={t('Status')}
                         error={form.errors.status}
                     >
                         <NativeSelect
@@ -410,15 +429,17 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                                 )
                             }
                         >
-                            <option value="draft">Draft</option>
-                            <option value="published">Published</option>
+                            <option value="draft">{t('Draft')}</option>
+                            <option value="published">{t('Published')}</option>
                         </NativeSelect>
                     </FormField>
                     <FormField
                         id="lesson-publish"
-                        label="Publish on"
+                        label={t('Publish on')}
                         error={form.errors.publish_at}
-                        description="Optional. Students are notified when it goes live."
+                        description={t(
+                            'Optional. Students are notified when it goes live.',
+                        )}
                         className="sm:col-span-2"
                     >
                         <Input
@@ -433,7 +454,7 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                     <div className="flex flex-wrap gap-2 sm:col-span-2">
                         <Button type="submit" disabled={form.processing}>
                             {form.processing && <Spinner />}
-                            Save lesson
+                            {t('Save lesson')}
                         </Button>
                         <Button
                             type="button"
@@ -442,14 +463,16 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                             onClick={() => {
                                 if (
                                     window.confirm(
-                                        'Delete this lesson and its materials?',
+                                        t(
+                                            'Delete this lesson and its materials?',
+                                        ),
                                     )
                                 ) {
                                     router.delete(destroyLesson.url(lesson.id));
                                 }
                             }}
                         >
-                            <Trash2 aria-hidden /> Delete lesson
+                            <Trash2 aria-hidden /> {t('Delete lesson')}
                         </Button>
                     </div>
                 </form>
@@ -463,18 +486,22 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                     >
                         <header className="flex items-center justify-between border-b px-5 py-3">
                             <h2 id="materials-title" className="font-semibold">
-                                Materials ({materials.length})
+                                {t('Materials ({count})', {
+                                    count: materials.length,
+                                })}
                             </h2>
                             {limits.quota_bytes !== null && (
                                 <span className="text-xs text-muted-foreground">
-                                    {fileSize(limits.used_bytes)} of{' '}
-                                    {fileSize(limits.quota_bytes)} used
+                                    {t('{used} of {quota} used', {
+                                        used: fileSize(limits.used_bytes),
+                                        quota: fileSize(limits.quota_bytes),
+                                    })}
                                 </span>
                             )}
                         </header>
                         {materials.length === 0 ? (
                             <p className="p-6 text-center text-sm text-muted-foreground">
-                                No materials yet.
+                                {t('No materials yet.')}
                             </p>
                         ) : (
                             <ul className="divide-y">
@@ -499,9 +526,7 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                                                     {material.size > 0 &&
                                                         ` · ${fileSize(material.size)}`}
                                                     {material.kind !== 'link' &&
-                                                        (material.is_downloadable
-                                                            ? ' · downloadable'
-                                                            : ' · view only')}
+                                                        ` · ${material.is_downloadable ? t('downloadable') : t('view only')}`}
                                                 </p>
                                                 {material.kind !== 'link' && (
                                                     <button
@@ -526,8 +551,12 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                                                         }
                                                     >
                                                         {material.is_downloadable
-                                                            ? 'Make view only'
-                                                            : 'Allow download'}
+                                                            ? t(
+                                                                  'Make view only',
+                                                              )
+                                                            : t(
+                                                                  'Allow download',
+                                                              )}
                                                     </button>
                                                 )}
                                             </div>
@@ -543,7 +572,13 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                                                             href={material.url}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            aria-label={`Preview ${material.title}`}
+                                                            aria-label={t(
+                                                                'Preview {material}',
+                                                                {
+                                                                    material:
+                                                                        material.title,
+                                                                },
+                                                            )}
                                                         >
                                                             <Eye aria-hidden />
                                                         </a>
@@ -553,7 +588,7 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                                                     size="icon"
                                                     variant="ghost"
                                                     className="size-8"
-                                                    aria-label="Move up"
+                                                    aria-label={t('Move up')}
                                                     onClick={() =>
                                                         router.post(
                                                             moveMaterial.url(
@@ -572,7 +607,7 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                                                     size="icon"
                                                     variant="ghost"
                                                     className="size-8"
-                                                    aria-label="Move down"
+                                                    aria-label={t('Move down')}
                                                     onClick={() =>
                                                         router.post(
                                                             moveMaterial.url(
@@ -594,11 +629,23 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
                                                     size="icon"
                                                     variant="ghost"
                                                     className="size-8 text-destructive"
-                                                    aria-label={`Remove ${material.title}`}
+                                                    aria-label={t(
+                                                        'Remove {material}',
+                                                        {
+                                                            material:
+                                                                material.title,
+                                                        },
+                                                    )}
                                                     onClick={() => {
                                                         if (
                                                             window.confirm(
-                                                                `Remove “${material.title}”?`,
+                                                                t(
+                                                                    'Remove “{material}”?',
+                                                                    {
+                                                                        material:
+                                                                            material.title,
+                                                                    },
+                                                                ),
                                                             )
                                                         ) {
                                                             router.delete(
@@ -628,5 +675,5 @@ export default function LessonEdit({ lesson, materials, limits }: Props) {
 }
 
 LessonEdit.layout = {
-    breadcrumbs: [{ title: 'Courses', href: coursesIndex() }],
+    breadcrumbs: [{ title: msg('Courses'), href: coursesIndex() }],
 };

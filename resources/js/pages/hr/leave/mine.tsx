@@ -15,6 +15,8 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { leaveTones } from '@/lib/status-tones';
 import { cancel, mine, store } from '@/routes/hr/leave';
 import type { LeaveRow } from '@/types';
@@ -47,6 +49,8 @@ export default function MyLeave({
     requests: LeaveRow[];
     canRequest: boolean;
 }) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const day = (value: string): string => format.date(`${value}T12:00:00Z`);
     const form = useForm({
@@ -67,13 +71,14 @@ export default function MyLeave({
     if (employee === null) {
         return (
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <PageHeader title="My leave" />
+                <PageHeader title={t('My leave')} />
                 <Card>
                     <CardHeader>
-                        <CardTitle>No staff record</CardTitle>
+                        <CardTitle>{t('No staff record')}</CardTitle>
                         <CardDescription>
-                            Ask HR to link your account to your staff record to
-                            apply for leave.
+                            {t(
+                                'Ask HR to link your account to your staff record to apply for leave.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -84,11 +89,13 @@ export default function MyLeave({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="My leave"
-                description={`Your allowances for ${new Date().getFullYear()}.`}
+                title={t('My leave')}
+                description={t('Your allowances for {year}.', {
+                    year: new Date().getFullYear(),
+                })}
             />
             <section
-                aria-label="Balances"
+                aria-label={t('Balances')}
                 className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
             >
                 {balances.map((balance, i) => (
@@ -101,12 +108,27 @@ export default function MyLeave({
                             {balance.remaining}
                             <span className="text-base font-medium text-white/80">
                                 {' '}
-                                / {balance.allowance} days left
+                                {t(
+                                    '{allowance, plural, one {/ # day left} other {/ # days left}}',
+                                    {
+                                        allowance: balance.allowance,
+                                    },
+                                )}
                             </span>
                         </p>
                         <p className="mt-1 text-xs text-white/85">
-                            {balance.used} taken · {balance.pending} pending
-                            {balance.is_paid ? '' : ' · unpaid'}
+                            {balance.is_paid
+                                ? t('{used} taken · {pending} pending', {
+                                      used: balance.used,
+                                      pending: balance.pending,
+                                  })
+                                : t(
+                                      '{used} taken · {pending} pending · unpaid',
+                                      {
+                                          used: balance.used,
+                                          pending: balance.pending,
+                                      },
+                                  )}
                         </p>
                     </div>
                 ))}
@@ -115,16 +137,16 @@ export default function MyLeave({
                 {canRequest && (
                     <Card className="lg:col-span-2">
                         <CardHeader>
-                            <CardTitle>Apply for leave</CardTitle>
+                            <CardTitle>{t('Apply for leave')}</CardTitle>
                             <CardDescription>
-                                Days are counted on school days only.
+                                {t('Days are counted on school days only.')}
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={submit} className="space-y-4">
                                 <FormField
                                     id="leave-type"
-                                    label="Type"
+                                    label={t('Type')}
                                     error={form.errors.leave_type_id}
                                     required
                                 >
@@ -143,8 +165,14 @@ export default function MyLeave({
                                                 key={balance.id}
                                                 value={balance.id}
                                             >
-                                                {balance.name} (
-                                                {balance.remaining} left)
+                                                {t(
+                                                    '{balance} ({remaining} left)',
+                                                    {
+                                                        balance: balance.name,
+                                                        remaining:
+                                                            balance.remaining,
+                                                    },
+                                                )}
                                             </option>
                                         ))}
                                     </NativeSelect>
@@ -152,7 +180,7 @@ export default function MyLeave({
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <FormField
                                         id="leave-from"
-                                        label="From"
+                                        label={t('From|date')}
                                         error={form.errors.starts_on}
                                         required
                                     >
@@ -171,7 +199,7 @@ export default function MyLeave({
                                     </FormField>
                                     <FormField
                                         id="leave-to"
-                                        label="To"
+                                        label={t('To|date')}
                                         error={form.errors.ends_on}
                                         required
                                     >
@@ -191,7 +219,7 @@ export default function MyLeave({
                                 </div>
                                 <FormField
                                     id="leave-reason"
-                                    label="Reason"
+                                    label={t('Reason')}
                                     error={form.errors.reason}
                                     required
                                 >
@@ -213,7 +241,7 @@ export default function MyLeave({
                                     disabled={form.processing}
                                     className="bg-gradient-to-r from-navy-600 to-royal-600 text-white"
                                 >
-                                    Submit request
+                                    {t('Submit request')}
                                 </Button>
                             </form>
                         </CardContent>
@@ -223,7 +251,7 @@ export default function MyLeave({
                     className={canRequest ? 'lg:col-span-3' : 'lg:col-span-5'}
                 >
                     <CardHeader>
-                        <CardTitle>My requests</CardTitle>
+                        <CardTitle>{t('My requests')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <ul className="divide-y">
@@ -234,8 +262,13 @@ export default function MyLeave({
                                 >
                                     <div>
                                         <p className="font-medium">
-                                            {leave.type} · {leave.days}{' '}
-                                            {leave.days === 1 ? 'day' : 'days'}
+                                            {t(
+                                                '{count, plural, one {{type} · # day} other {{type} · # days}}',
+                                                {
+                                                    count: leave.days,
+                                                    type: leave.type,
+                                                },
+                                            )}
                                         </p>
                                         <p className="text-xs text-muted-foreground">
                                             {day(leave.starts_on)} –{' '}
@@ -268,7 +301,7 @@ export default function MyLeave({
                                                     )
                                                 }
                                             >
-                                                Cancel
+                                                {t('Cancel')}
                                             </Button>
                                         )}
                                     </div>
@@ -276,7 +309,7 @@ export default function MyLeave({
                             ))}
                             {requests.length === 0 && (
                                 <li className="py-6 text-sm text-muted-foreground">
-                                    No leave requests yet.
+                                    {t('No leave requests yet.')}
                                 </li>
                             )}
                         </ul>
@@ -288,5 +321,5 @@ export default function MyLeave({
 }
 
 MyLeave.layout = {
-    breadcrumbs: [{ title: 'My leave', href: mine() }],
+    breadcrumbs: [{ title: msg('My leave'), href: mine() }],
 };

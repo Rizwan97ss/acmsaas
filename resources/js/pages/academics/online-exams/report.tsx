@@ -12,6 +12,8 @@ import PageHeader from '@/components/page-header';
 import StatCard from '@/components/stat-card';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { exportMethod, index, show } from '@/routes/academics/online-exams';
 import type { ExamSummary, OnlineExam, Standing } from '@/types/exams';
@@ -71,10 +73,10 @@ type Props = {
 };
 
 const flagText: Record<string, string> = {
-    too_easy: 'Too easy',
-    too_hard: 'Too hard',
-    poor_discrimination: 'Weak at separating students',
-    negative_discrimination: 'Weaker students did better: check the key',
+    too_easy: msg('Too easy'),
+    too_hard: msg('Too hard'),
+    poor_discrimination: msg('Weak at separating students'),
+    negative_discrimination: msg('Weaker students did better: check the key'),
 };
 
 function Meter({ value }: { value: number | null }) {
@@ -99,6 +101,8 @@ function Meter({ value }: { value: number | null }) {
 }
 
 export default function OnlineExamReport({ exam, report, can }: Props) {
+    const { t } = useTranslation();
+
     const { summary, analysis } = report;
     const items = new Map(
         (analysis?.items ?? []).map((item) => [item.question_id, item]),
@@ -107,13 +111,21 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title={`Report: ${exam.title}`}
-                description={`${exam.subject} · ${exam.audience} · out of ${mark(exam.total_marks)}, pass mark ${mark(exam.passing_marks)}`}
+                title={t('Report: {exam}', { exam: exam.title })}
+                description={t(
+                    '{subject} · {audience} · out of {totalMarks}, pass mark {passingMarks}',
+                    {
+                        subject: exam.subject,
+                        audience: exam.audience,
+                        totalMarks: mark(exam.total_marks),
+                        passingMarks: mark(exam.passing_marks),
+                    },
+                )}
                 actions={
                     <>
                         <Button asChild variant="outline">
                             <Link href={show(exam.id)}>
-                                <ArrowLeft aria-hidden /> Back to exam
+                                <ArrowLeft aria-hidden /> {t('Back to exam')}
                             </Link>
                         </Button>
                         {can.export && (
@@ -124,7 +136,7 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
                                             query: { format: 'csv' },
                                         })}
                                     >
-                                        <Download aria-hidden /> CSV
+                                        <Download aria-hidden /> {t('CSV')}
                                     </a>
                                 </Button>
                                 <Button asChild>
@@ -133,7 +145,7 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
                                             query: { format: 'xlsx' },
                                         })}
                                     >
-                                        <Download aria-hidden /> Excel
+                                        <Download aria-hidden /> {t('Excel')}
                                     </a>
                                 </Button>
                             </>
@@ -144,49 +156,55 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
 
             {exam.results_status === 'pending' && summary.graded > 0 && (
                 <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
-                    Results are not approved yet, so these figures may still
-                    change while marking continues.
+                    {t(
+                        'Results are not approved yet, so these figures may still change while marking continues.',
+                    )}
                 </p>
             )}
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard
-                    label="Handed in"
+                    label={t('Handed in')}
                     value={`${summary.sat} / ${summary.eligible}`}
                     hint={
                         summary.absent > 0
-                            ? `${summary.absent} did not sit`
-                            : 'Everyone sat it'
+                            ? t('{absent} did not sit', {
+                                  absent: summary.absent,
+                              })
+                            : t('Everyone sat it')
                     }
                     icon={Users}
                     tone="sky"
                 />
                 <StatCard
-                    label="Average"
+                    label={t('Average')}
                     value={
                         summary.average !== null ? `${summary.average}%` : '—'
                     }
                     hint={
                         summary.median !== null
-                            ? `Median ${summary.median}%`
+                            ? t('Median {median}%', { median: summary.median })
                             : null
                     }
                     icon={Percent}
                     tone="violet"
                 />
                 <StatCard
-                    label="Pass rate"
+                    label={t('Pass rate')}
                     value={
                         summary.pass_rate !== null
                             ? `${summary.pass_rate}%`
                             : '—'
                     }
-                    hint={`${summary.passed} of ${summary.graded} marked`}
+                    hint={t('{passed} of {graded} marked', {
+                        passed: summary.passed,
+                        graded: summary.graded,
+                    })}
                     icon={Award}
                     tone="emerald"
                 />
                 <StatCard
-                    label="Range"
+                    label={t('Range')}
                     value={
                         summary.highest !== null
                             ? `${summary.lowest}–${summary.highest}%`
@@ -194,8 +212,10 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
                     }
                     hint={
                         summary.to_mark > 0
-                            ? `${summary.to_mark} still to mark`
-                            : 'Lowest to highest'
+                            ? t('{toMark} still to mark', {
+                                  toMark: summary.to_mark,
+                              })
+                            : t('Lowest to highest')
                     }
                     icon={ArrowUpDown}
                     tone="orange"
@@ -204,13 +224,13 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
 
             <div className="grid gap-4 lg:grid-cols-2">
                 <section className="rounded-2xl border bg-card p-5 shadow-sm">
-                    <h2 className="font-semibold">Score distribution</h2>
+                    <h2 className="font-semibold">{t('Score distribution')}</h2>
                     <p className="mb-4 text-sm text-muted-foreground">
-                        Students per percentage band.
+                        {t('Students per percentage band.')}
                     </p>
                     <BarChart
-                        title="Students per percentage band"
-                        valueLabel="Students"
+                        title={t('Students per percentage band')}
+                        valueLabel={t('Students')}
                         data={report.distribution.map((bin) => ({
                             label: `${bin.label}%`,
                             value: bin.students,
@@ -219,18 +239,18 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
                     />
                 </section>
                 <section className="rounded-2xl border bg-card p-5 shadow-sm">
-                    <h2 className="font-semibold">Grades</h2>
+                    <h2 className="font-semibold">{t('Grades')}</h2>
                     <p className="mb-4 text-sm text-muted-foreground">
-                        From the school’s default grade scale.
+                        {t('From the school’s default grade scale.')}
                     </p>
                     {report.grades.length === 0 ? (
                         <p className="py-10 text-center text-sm text-muted-foreground">
-                            No marked attempts yet.
+                            {t('No marked attempts yet.')}
                         </p>
                     ) : (
                         <BarChart
-                            title="Students per grade"
-                            valueLabel="Students"
+                            title={t('Students per grade')}
+                            valueLabel={t('Students')}
                             data={report.grades.map((grade) => ({
                                 label: grade.grade,
                                 value: grade.students,
@@ -242,16 +262,20 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
 
             {analysis?.summary && (
                 <section className="rounded-2xl border bg-card p-5 shadow-sm">
-                    <h2 className="font-semibold">Spread of marks</h2>
+                    <h2 className="font-semibold">{t('Spread of marks')}</h2>
                     <p className="mb-3 text-sm text-muted-foreground">
-                        From the analytics service.
+                        {t('From the analytics service.')}
                     </p>
                     <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                         {[
-                            ['Standard deviation', analysis.summary.std, '%'],
-                            ['Lower quartile', analysis.summary.q1, '%'],
-                            ['Upper quartile', analysis.summary.q3, '%'],
-                            ['Skew', analysis.summary.skewness, ''],
+                            [
+                                t('Standard deviation'),
+                                analysis.summary.std,
+                                '%',
+                            ],
+                            [t('Lower quartile'), analysis.summary.q1, '%'],
+                            [t('Upper quartile'), analysis.summary.q3, '%'],
+                            [t('Skew'), analysis.summary.skewness, ''],
                         ].map(([label, value, unit]) => (
                             <div
                                 key={label as string}
@@ -271,28 +295,28 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
 
             {report.sections.length > 1 && (
                 <section className="space-y-3">
-                    <h2 className="text-lg font-semibold">By section</h2>
+                    <h2 className="text-lg font-semibold">{t('By section')}</h2>
                     <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                         <table className="w-full text-sm">
                             <caption className="sr-only">
-                                Results by section
+                                {t('Results by section')}
                             </caption>
                             <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="px-4 py-2">
-                                        Section
+                                        {t('Section')}
                                     </th>
                                     <th
                                         scope="col"
                                         className="px-4 py-2 text-right"
                                     >
-                                        Students
+                                        {t('Students')}
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Average
+                                        {t('Average')}
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Pass rate
+                                        {t('Pass rate')}
                                     </th>
                                 </tr>
                             </thead>
@@ -321,40 +345,47 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
 
             <section className="space-y-3">
                 <div>
-                    <h2 className="text-lg font-semibold">Question analysis</h2>
+                    <h2 className="text-lg font-semibold">
+                        {t('Question analysis')}
+                    </h2>
                     <p className="text-sm text-muted-foreground">
-                        How each question went.
                         {analysis
-                            ? ' Discrimination compares the top and bottom 27% of students: 0.3 or more is good; a negative value usually means a wrong answer key or an unclear question.'
-                            : ' Difficulty and discrimination appear here when the analytics service is running and at least two attempts are marked.'}
+                            ? t(
+                                  'How each question went. Discrimination compares the top and bottom 27% of students: 0.3 or more is good; a negative value usually means a wrong answer key or an unclear question.',
+                              )
+                            : t(
+                                  'How each question went. Difficulty and discrimination appear here when the analytics service is running and at least two attempts are marked.',
+                              )}
                     </p>
                 </div>
                 <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                     <table className="w-full text-sm">
-                        <caption className="sr-only">Question analysis</caption>
+                        <caption className="sr-only">
+                            {t('Question analysis')}
+                        </caption>
                         <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th scope="col" className="px-4 py-2">
                                     #
                                 </th>
                                 <th scope="col" className="px-4 py-2">
-                                    Question
+                                    {t('Question')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-2 text-right"
                                 >
-                                    Answered
+                                    {t('Answered')}
                                 </th>
                                 <th scope="col" className="px-4 py-2">
-                                    Fully correct
+                                    {t('Fully correct')}
                                 </th>
                                 <th scope="col" className="px-4 py-2">
-                                    Average mark
+                                    {t('Average mark')}
                                 </th>
                                 {analysis && (
                                     <th scope="col" className="px-4 py-2">
-                                        Discrimination
+                                        {t('Discrimination|statistics')}
                                     </th>
                                 )}
                             </tr>
@@ -373,11 +404,16 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
                                                 {question.prompt}
                                             </p>
                                             <p className="text-xs text-muted-foreground">
-                                                {question.type} ·{' '}
-                                                {mark(question.marks)}{' '}
-                                                {question.marks === 1
-                                                    ? 'mark'
-                                                    : 'marks'}
+                                                {t(
+                                                    '{count, plural, one {{type} · {marks} mark} other {{type} · {marks} marks}}',
+                                                    {
+                                                        count: question.marks,
+                                                        type: question.type,
+                                                        marks: mark(
+                                                            question.marks,
+                                                        ),
+                                                    },
+                                                )}
                                             </p>
                                             {item && item.flags.length > 0 && (
                                                 <div className="mt-1 flex flex-wrap gap-1">
@@ -391,8 +427,11 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
                                                                     : 'warning'
                                                             }
                                                         >
-                                                            {flagText[flag] ??
-                                                                flag}
+                                                            {t(
+                                                                flagText[
+                                                                    flag
+                                                                ] ?? flag,
+                                                            )}
                                                         </TonePill>
                                                     ))}
                                                 </div>
@@ -439,5 +478,5 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
 }
 
 OnlineExamReport.layout = {
-    breadcrumbs: [{ title: 'Online exams', href: index() }],
+    breadcrumbs: [{ title: msg('Online exams'), href: index() }],
 };

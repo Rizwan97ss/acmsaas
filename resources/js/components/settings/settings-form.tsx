@@ -7,6 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
+import type { Translate } from '@/lib/i18n';
 import type { SettingField } from '@/types';
 
 type Value = string | number | boolean | null;
@@ -20,13 +22,17 @@ type SettingsFormProps = {
     disabled?: boolean;
 };
 
-const displayValue = (field: SettingField, value: Value): string => {
+const displayValue = (
+    t: Translate,
+    field: SettingField,
+    value: Value,
+): string => {
     if (value === null || value === '') {
-        return 'not set';
+        return t('not set');
     }
 
     if (field.type === 'boolean') {
-        return value ? 'on' : 'off';
+        return value ? t('on') : t('off');
     }
 
     return field.options?.[String(value)] ?? String(value);
@@ -40,9 +46,11 @@ export default function SettingsForm({
     fields,
     submitUrl,
     allowInherit,
-    inheritLabel = 'Use default',
+    inheritLabel,
     disabled = false,
 }: SettingsFormProps) {
+    const { t } = useTranslation();
+
     const form = useForm<{
         values: Record<string, Value>;
         inherit: Record<string, boolean>;
@@ -156,7 +164,9 @@ export default function SettingsForm({
                                     <div className="flex items-center gap-2">
                                         <input
                                             type="color"
-                                            aria-label={`${field.label} picker`}
+                                            aria-label={t('{field} picker', {
+                                                field: field.label,
+                                            })}
                                             value={String(value ?? '#000000')}
                                             disabled={locked}
                                             onChange={(e) =>
@@ -227,7 +237,7 @@ export default function SettingsForm({
                                     }
                                 />
                                 {inheritLabel} (
-                                {displayValue(field, field.inherited)})
+                                {displayValue(t, field, field.inherited)})
                             </label>
                         )}
                     </div>
@@ -236,7 +246,7 @@ export default function SettingsForm({
 
             {!disabled && (
                 <Button type="submit" disabled={form.processing}>
-                    Save
+                    {t('Save')}
                 </Button>
             )}
         </form>

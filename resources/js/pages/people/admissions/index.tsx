@@ -9,6 +9,8 @@ import AdmissionStatusBadge from '@/components/people/admission-status-badge';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { show as importPage } from '@/routes/imports';
 import { create, index, show } from '@/routes/people/admissions';
@@ -29,6 +31,8 @@ export default function AdmissionsIndex({
     counts,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const { values, update } = useTableFilters(index.url(), {
         search: filters.search ?? '',
@@ -38,7 +42,7 @@ export default function AdmissionsIndex({
     const columns: Column<AdmissionApplication>[] = [
         {
             key: 'applicant',
-            header: 'Applicant',
+            header: t('Applicant'),
             cell: (application) => (
                 <Link
                     href={show(application.id)}
@@ -55,7 +59,7 @@ export default function AdmissionsIndex({
         },
         {
             key: 'class',
-            header: 'Class',
+            header: t('Class'),
             cell: (application) => (
                 <span>
                     {application.school_class}{' '}
@@ -67,18 +71,18 @@ export default function AdmissionsIndex({
         },
         {
             key: 'guardian',
-            header: 'Guardian',
+            header: t('Guardian'),
             cell: (application) => application.guardian_name,
         },
         {
             key: 'received',
-            header: 'Received',
+            header: t('Received'),
             className: 'whitespace-nowrap',
             cell: (application) => format.date(application.created_at),
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (application) => (
                 <AdmissionStatusBadge
                     status={application.status}
@@ -88,24 +92,26 @@ export default function AdmissionsIndex({
         },
     ];
 
-    const tabs = [{ value: '', label: 'All' }, ...statuses];
+    const tabs = [{ value: '', label: t('All') }, ...statuses];
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Admissions"
-                description="Applications move from pending to approved or rejected, then approved applicants are enrolled."
+                title={t('Admissions')}
+                description={t(
+                    'Applications move from pending to approved or rejected, then approved applicants are enrolled.',
+                )}
                 actions={
                     can.create && (
                         <>
                             <Button variant="outline" asChild>
                                 <Link href={importPage('admissions')}>
-                                    <FileUp aria-hidden /> Import
+                                    <FileUp aria-hidden /> {t('Import')}
                                 </Link>
                             </Button>
                             <Button asChild>
                                 <Link href={create()}>
-                                    <Plus aria-hidden /> New application
+                                    <Plus aria-hidden /> {t('New application')}
                                 </Link>
                             </Button>
                         </>
@@ -114,7 +120,7 @@ export default function AdmissionsIndex({
             />
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <nav
-                    aria-label="Filter by status"
+                    aria-label={t('Filter by status')}
                     className="flex gap-1 overflow-x-auto"
                 >
                     {tabs.map((tab) => {
@@ -151,15 +157,15 @@ export default function AdmissionsIndex({
                     onChange={(search) =>
                         update({ search }, { debounce: true })
                     }
-                    placeholder="Name, number or guardian"
+                    placeholder={t('Name, number or guardian')}
                 />
             </div>
             <DataTable
-                caption="Admission applications"
+                caption={t('Admission applications')}
                 rows={applications.data}
                 columns={columns}
                 rowKey={(application) => application.id}
-                empty="No applications."
+                empty={t('No applications.')}
             />
             <Pagination meta={applications.meta} />
         </div>
@@ -167,5 +173,5 @@ export default function AdmissionsIndex({
 }
 
 AdmissionsIndex.layout = {
-    breadcrumbs: [{ title: 'Admissions', href: index() }],
+    breadcrumbs: [{ title: msg('Admissions'), href: index() }],
 };

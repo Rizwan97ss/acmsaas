@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { payrollTones } from '@/lib/status-tones';
 import { index, salaries, show, store } from '@/routes/hr/payroll';
 
@@ -36,6 +38,8 @@ export default function PayrollIndex({
     runs: Run[];
     can: { create: boolean; editSalaries: boolean };
 }) {
+    const { t } = useTranslation();
+
     const money = useMoney();
     const form = useForm({ period: new Date().toISOString().slice(0, 7) });
     const monthName = (period: string): string =>
@@ -52,13 +56,15 @@ export default function PayrollIndex({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Payroll"
-                description="Monthly payroll: calculate, approve, then mark as paid."
+                title={t('Payroll')}
+                description={t(
+                    'Monthly payroll: calculate, approve, then mark as paid.',
+                )}
                 actions={
                     can.editSalaries && (
                         <Button variant="outline" asChild>
                             <Link href={salaries()}>
-                                <Users aria-hidden /> Salaries
+                                <Users aria-hidden /> {t('Salaries')}
                             </Link>
                         </Button>
                     )
@@ -67,11 +73,11 @@ export default function PayrollIndex({
             {can.create && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>Run payroll</CardTitle>
+                        <CardTitle>{t('Run payroll')}</CardTitle>
                         <CardDescription>
-                            Uses each employee&apos;s salary profile and deducts
-                            approved unpaid leave. Re-running a draft
-                            recalculates it.
+                            {t(
+                                "Uses each employee's salary profile and deducts approved unpaid leave. Re-running a draft recalculates it.",
+                            )}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -82,7 +88,7 @@ export default function PayrollIndex({
                             <div>
                                 <Input
                                     type="month"
-                                    aria-label="Month"
+                                    aria-label={t('Month')}
                                     value={form.data.period}
                                     onChange={(e) =>
                                         form.setData('period', e.target.value)
@@ -101,7 +107,7 @@ export default function PayrollIndex({
                                 disabled={form.processing}
                                 className="bg-gradient-to-r from-royal-600 to-crimson-600 text-white"
                             >
-                                <Calculator aria-hidden /> Calculate
+                                <Calculator aria-hidden /> {t('Calculate')}
                             </Button>
                         </form>
                     </CardContent>
@@ -128,14 +134,19 @@ export default function PayrollIndex({
                             {money.format(run.total_net, run.currency)}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                            net pay · {run.payslips_count} staff · gross{' '}
-                            {money.format(run.total_gross, run.currency)}
+                            {t('net pay · {count} staff · gross {amount}', {
+                                count: run.payslips_count,
+                                amount: money.format(
+                                    run.total_gross,
+                                    run.currency,
+                                ),
+                            })}
                         </p>
                     </Link>
                 ))}
                 {runs.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                        No payroll runs yet. Set salaries first.
+                        {t('No payroll runs yet. Set salaries first.')}
                     </p>
                 )}
             </div>
@@ -144,5 +155,5 @@ export default function PayrollIndex({
 }
 
 PayrollIndex.layout = {
-    breadcrumbs: [{ title: 'Payroll', href: index() }],
+    breadcrumbs: [{ title: msg('Payroll'), href: index() }],
 };

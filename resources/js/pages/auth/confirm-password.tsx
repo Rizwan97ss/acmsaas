@@ -10,12 +10,16 @@ import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { store } from '@/routes/password/confirm';
 
 export default function ConfirmPassword() {
+    const { t } = useTranslation();
+
     return (
         <>
-            <Head title="Confirm password" />
+            <Head title={t('Confirm password')} />
 
             <div className="mb-6 flex size-12 items-center justify-center rounded-xl bg-navy-50 text-navy-700 ring-1 ring-navy-100 dark:bg-navy-950 dark:text-navy-200 dark:ring-navy-800">
                 <LockKeyhole className="size-6" />
@@ -29,11 +33,11 @@ export default function ConfirmPassword() {
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
+                            <Label htmlFor="password">{t('Password')}</Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
-                                placeholder="Your password"
+                                placeholder={t('Your password')}
                                 autoComplete="current-password"
                                 className="h-11"
                                 autoFocus
@@ -48,7 +52,7 @@ export default function ConfirmPassword() {
                             data-test="confirm-password-button"
                         >
                             {processing && <Spinner />}
-                            Confirm password
+                            {t('Confirm password')}
                         </Button>
                     </>
                 )}
@@ -59,9 +63,9 @@ export default function ConfirmPassword() {
                     options: confirmOptions(),
                     submit: confirmStore(),
                 }}
-                label="Confirm with a passkey"
-                loadingLabel="Confirming..."
-                separator="Or"
+                label={t('Confirm with a passkey')}
+                loadingLabel={t('Confirming...')}
+                separator={t('Or')}
                 placement="after"
             />
         </>
@@ -69,7 +73,8 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: 'Confirm it’s you',
-    description:
+    title: msg('Confirm it’s you'),
+    description: msg(
         'This is a secure area. Please confirm your password before continuing.',
+    ),
 };

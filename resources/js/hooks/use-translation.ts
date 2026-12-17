@@ -2,7 +2,7 @@ import { use, useCallback } from 'react';
 import { useTranslation as useI18next } from 'react-i18next';
 import { LocaleContext } from '@/components/locale/locale-provider';
 import { translate } from '@/lib/i18n';
-import type { LocaleProps, TranslationValues } from '@/lib/i18n';
+import type { LocaleProps, Translate, TranslationValues } from '@/lib/i18n';
 
 type Translation = {
     /**
@@ -10,7 +10,7 @@ type Translation = {
      * t('{count, plural, one {# book} other {# books}}', { count }).
      * Where one English word has several meanings, add which: t('Mark|verb').
      */
-    t: (key: string, values?: TranslationValues) => string;
+    t: Translate;
     locale: LocaleProps;
 };
 

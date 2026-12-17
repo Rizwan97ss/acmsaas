@@ -25,6 +25,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { destroy, index, store, update } from '@/routes/communication/events';
 import type { Option } from '@/types';
@@ -40,7 +42,15 @@ type Props = {
     can: { create: boolean; edit: boolean; delete: boolean };
 };
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEKDAYS = [
+    msg('Mon|weekday'),
+    msg('Tue|weekday'),
+    msg('Wed|weekday'),
+    msg('Thu|weekday'),
+    msg('Fri|weekday'),
+    msg('Sat|weekday'),
+    msg('Sun|weekday'),
+];
 const chip: Record<string, string> = {
     everyone:
         'bg-royal-100 text-royal-800 dark:bg-royal-500/20 dark:text-royal-200',
@@ -94,6 +104,8 @@ function EventDialog({
     classes: Option[];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         title: event?.title ?? '',
         description: event?.description ?? '',
@@ -121,14 +133,18 @@ function EventDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-xl">
-                <DialogTitle>{event ? 'Edit event' : 'New event'}</DialogTitle>
+                <DialogTitle>
+                    {event ? t('Edit event') : t('New event')}
+                </DialogTitle>
                 <DialogDescription>
-                    Events appear on the calendar of everyone in the audience.
+                    {t(
+                        'Events appear on the calendar of everyone in the audience.',
+                    )}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     <FormField
                         id="event-title"
-                        label="Title"
+                        label={t('Title')}
                         error={form.errors.title}
                         required
                         className="sm:col-span-2"
@@ -151,11 +167,11 @@ function EventDialog({
                                 form.setData('all_day', checked === true)
                             }
                         />
-                        <Label htmlFor="event-all-day">All day</Label>
+                        <Label htmlFor="event-all-day">{t('All day')}</Label>
                     </div>
                     <FormField
                         id="event-start"
-                        label="Starts"
+                        label={t('Starts')}
                         error={form.errors.starts_at}
                         required
                     >
@@ -175,7 +191,7 @@ function EventDialog({
                     </FormField>
                     <FormField
                         id="event-end"
-                        label="Ends"
+                        label={t('Ends')}
                         error={form.errors.ends_at}
                         required
                     >
@@ -195,7 +211,7 @@ function EventDialog({
                     </FormField>
                     <FormField
                         id="event-location"
-                        label="Location"
+                        label={t('Location')}
                         error={form.errors.location}
                         className="sm:col-span-2"
                     >
@@ -224,7 +240,7 @@ function EventDialog({
                     />
                     <FormField
                         id="event-description"
-                        label="Details"
+                        label={t('Details')}
                         error={form.errors.description}
                         className="sm:col-span-2"
                     >
@@ -240,7 +256,7 @@ function EventDialog({
                     </FormField>
                     <div className="flex justify-end sm:col-span-2">
                         <Button type="submit" disabled={form.processing}>
-                            Save event
+                            {t('Save event')}
                         </Button>
                     </div>
                 </form>
@@ -258,7 +274,18 @@ function EventLine({
     can: Props['can'];
     onEdit: () => void;
 }) {
+    const { t } = useTranslation();
+
     const sameDay = day(event.starts_at) === day(event.ends_at);
+    const from = event.all_day
+        ? day(event.starts_at)
+        : `${day(event.starts_at)} ${time(event.starts_at)}`;
+    const to = [
+        !sameDay && day(event.ends_at),
+        !event.all_day && time(event.ends_at),
+    ]
+        .filter(Boolean)
+        .join(' ');
 
     return (
         <li className="space-y-1 rounded-lg border p-3">
@@ -270,12 +297,9 @@ function EventLine({
                 </TonePill>
             </div>
             <p className="text-xs text-muted-foreground">
-                {day(event.starts_at)}
-                {!event.all_day && ` ${time(event.starts_at)}`}
-                {(!sameDay || !event.all_day) && ' – '}
-                {!sameDay && day(event.ends_at)}
-                {!event.all_day && ` ${time(event.ends_at)}`}
-                {event.all_day && sameDay && ' · all day'}
+                {event.all_day && sameDay
+                    ? t('{date} · all day', { date: from })
+                    : `${from} – ${to}`}
             </p>
             {event.location && (
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -291,14 +315,17 @@ function EventLine({
                 <div className="flex gap-2 pt-1">
                     {can.edit && (
                         <Button size="sm" variant="outline" onClick={onEdit}>
-                            Edit
+                            {t('Edit')}
                         </Button>
                     )}
                     {can.delete && (
                         <ConfirmDelete
                             action={destroy(event.id)}
-                            title="Delete event?"
-                            description={`“${event.title}” will be removed from the calendar.`}
+                            title={t('Delete event?')}
+                            description={t(
+                                '“{event}” will be removed from the calendar.',
+                                { event: event.title },
+                            )}
                         />
                     )}
                 </div>
@@ -315,6 +342,8 @@ export default function Events({
     classes,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const [editing, setEditing] = useState<SchoolEventItem | null | 'new'>(
         null,
     );
@@ -331,12 +360,12 @@ export default function Events({
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Calendar"
-                description="Holidays, meetings and school events."
+                title={t('Calendar')}
+                description={t('Holidays, meetings and school events.')}
                 actions={
                     can.create ? (
                         <Button onClick={() => setEditing('new')}>
-                            <Plus aria-hidden /> New event
+                            <Plus aria-hidden /> {t('New event')}
                         </Button>
                     ) : null
                 }
@@ -351,7 +380,7 @@ export default function Events({
                                     href={index({
                                         query: { month: shiftMonth(month, -1) },
                                     })}
-                                    aria-label="Previous month"
+                                    aria-label={t('Previous month')}
                                     preserveScroll
                                 >
                                     <ChevronLeft aria-hidden />
@@ -359,7 +388,7 @@ export default function Events({
                             </Button>
                             <Button variant="outline" asChild>
                                 <Link href={index()} preserveScroll>
-                                    Today
+                                    {t('Today')}
                                 </Link>
                             </Button>
                             <Button variant="outline" size="icon" asChild>
@@ -367,7 +396,7 @@ export default function Events({
                                     href={index({
                                         query: { month: shiftMonth(month, 1) },
                                     })}
-                                    aria-label="Next month"
+                                    aria-label={t('Next month')}
                                     preserveScroll
                                 >
                                     <ChevronRight aria-hidden />
@@ -382,7 +411,7 @@ export default function Events({
                                     key={weekday}
                                     className="bg-muted px-2 py-1.5 text-center font-medium text-muted-foreground"
                                 >
-                                    {weekday}
+                                    {t(weekday)}
                                 </div>
                             ))}
                             {grid.map((date) => {
@@ -401,7 +430,10 @@ export default function Events({
                                             selectedDay === date &&
                                                 'ring-2 ring-primary ring-inset',
                                         )}
-                                        aria-label={`${date}, ${items.length} ${items.length === 1 ? 'event' : 'events'}`}
+                                        aria-label={t(
+                                            '{date}, {count, plural, one {# event} other {# events}}',
+                                            { count: items.length, date },
+                                        )}
                                     >
                                         <span
                                             className={cn(
@@ -426,7 +458,9 @@ export default function Events({
                                         ))}
                                         {items.length > 2 && (
                                             <span className="px-1 text-[11px] text-muted-foreground">
-                                                +{items.length - 2} more
+                                                {t('+{count} more', {
+                                                    count: items.length - 2,
+                                                })}
                                             </span>
                                         )}
                                     </button>
@@ -438,7 +472,7 @@ export default function Events({
                 <Card>
                     <CardHeader>
                         <CardTitle>
-                            {selectedDay ? selectedDay : 'Coming up'}
+                            {selectedDay ? selectedDay : t('Coming up')}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -448,7 +482,7 @@ export default function Events({
                                     className="size-8 text-primary"
                                     aria-hidden
                                 />
-                                Nothing scheduled.
+                                {t('Nothing scheduled.')}
                             </div>
                         ) : (
                             <ul className="space-y-3">
@@ -471,7 +505,7 @@ export default function Events({
                                 className="mt-3"
                                 onClick={() => setSelectedDay(null)}
                             >
-                                Show what's coming up
+                                {t("Show what's coming up")}
                             </Button>
                         )}
                     </CardContent>
@@ -491,5 +525,5 @@ export default function Events({
 }
 
 Events.layout = {
-    breadcrumbs: [{ title: 'Calendar', href: index() }],
+    breadcrumbs: [{ title: msg('Calendar'), href: index() }],
 };

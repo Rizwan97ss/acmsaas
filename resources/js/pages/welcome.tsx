@@ -25,16 +25,21 @@ import {
     UseCases,
     WhyUs,
 } from '@/components/landing/sections';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 
 type Props = {
     facts: Facts;
     inquiryOptions: { interests: Option[]; schoolSizes: Option[] };
 };
 
-const description =
-    'A complete, secure school management ERP: admissions, timetables, attendance, exams, fees, payroll and parent communication in one connected system.';
+const description = msg(
+    'A complete, secure school management ERP: admissions, timetables, attendance, exams, fees, payroll and parent communication in one connected system.',
+);
 
 export default function Welcome({ facts, inquiryOptions }: Props) {
+    const { t } = useTranslation();
+
     const { branding, name } = usePage().props;
     const brand = branding?.name ?? name;
 
@@ -42,22 +47,22 @@ export default function Welcome({ facts, inquiryOptions }: Props) {
 
     return (
         <>
-            <Head title="School management ERP">
+            <Head title={t('School management ERP')}>
                 <meta
                     head-key="description"
                     name="description"
-                    content={description}
+                    content={t(description)}
                 />
                 <meta head-key="og:type" property="og:type" content="website" />
                 <meta
                     head-key="og:title"
                     property="og:title"
-                    content={`${brand} | School management ERP`}
+                    content={`${brand} | ${t('School management ERP')}`}
                 />
                 <meta
                     head-key="og:description"
                     property="og:description"
-                    content={description}
+                    content={t(description)}
                 />
                 <meta
                     head-key="twitter:card"
@@ -71,7 +76,7 @@ export default function Welcome({ facts, inquiryOptions }: Props) {
                     href="#main"
                     className="sr-only z-[60] rounded-full bg-navy-900 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
                 >
-                    Skip to content
+                    {t('Skip to content')}
                 </a>
                 <LandingNav brand={brand} />
 
@@ -85,8 +90,10 @@ export default function Welcome({ facts, inquiryOptions }: Props) {
                     <FeatureTour />
                     <Security />
                     <CtaBand
-                        title="Ready to see it with your own data?"
-                        text="Book a walkthrough and we’ll show you the workflows that matter most to your school."
+                        title={t('Ready to see it with your own data?')}
+                        text={t(
+                            'Book a walkthrough and we’ll show you the workflows that matter most to your school.',
+                        )}
                     />
                     <UseCases />
                     <Integrations facts={facts} />

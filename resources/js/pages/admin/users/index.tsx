@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { create, destroy, edit, index } from '@/routes/admin/users';
 import type { ManagedUser, Option, Paginated } from '@/types';
 
@@ -31,6 +33,8 @@ type Props = {
 };
 
 export default function UsersIndex({ users, filters, roles, can }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const { values, update } = useTableFilters(index.url(), {
         search: filters.search ?? '',
@@ -43,7 +47,7 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
     const columns: Column<ManagedUser>[] = [
         {
             key: 'name',
-            header: 'Name',
+            header: t('Name'),
             sortKey: 'name',
             cell: (user) => (
                 <div className="min-w-48">
@@ -56,14 +60,14 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
         },
         {
             key: 'phone',
-            header: 'Phone',
+            header: t('Phone'),
             cell: (user) => (
                 <span className="tabular-nums">{user.phone ?? '—'}</span>
             ),
         },
         {
             key: 'roles',
-            header: 'Roles',
+            header: t('Roles'),
             cell: (user) => (
                 <div className="flex flex-wrap gap-1">
                     {user.roles?.length
@@ -78,23 +82,25 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
         },
         {
             key: 'school',
-            header: 'School',
+            header: t('School'),
             cell: (user) =>
                 user.school?.name ?? (
-                    <span className="text-muted-foreground">Platform</span>
+                    <span className="text-muted-foreground">
+                        {t('Platform')}
+                    </span>
                 ),
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (user) => (
                 <div className="flex items-center gap-1.5">
                     <StatusBadge active={user.is_active} />
                     {user.two_factor_enabled && (
-                        <span title="Two-factor enabled">
+                        <span title={t('Two-factor enabled')}>
                             <ShieldCheck
                                 className="size-4 text-emerald-600"
-                                aria-label="Two-factor enabled"
+                                aria-label={t('Two-factor enabled')}
                             />
                         </span>
                     )}
@@ -103,9 +109,9 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
         },
         {
             key: 'last_login_at',
-            header: 'Last sign-in',
+            header: t('Last sign-in'),
             sortKey: 'last_login_at',
-            cell: (user) => format.dateTime(user.last_login_at, 'Never'),
+            cell: (user) => format.dateTime(user.last_login_at, t('Never')),
             className: 'whitespace-nowrap',
         },
         {
@@ -118,7 +124,9 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
                         <Button variant="ghost" size="sm" asChild>
                             <Link
                                 href={edit(user.id)}
-                                aria-label={`Edit ${user.name}`}
+                                aria-label={t('Edit {user}', {
+                                    user: user.name,
+                                })}
                             >
                                 <Pencil aria-hidden />
                             </Link>
@@ -127,8 +135,10 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
                     {user.can.delete && (
                         <ConfirmDelete
                             action={destroy(user.id)}
-                            title={`Delete ${user.name}?`}
-                            description="The account and its role assignments will be permanently removed."
+                            title={t('Delete {user}?', { user: user.name })}
+                            description={t(
+                                'The account and its role assignments will be permanently removed.',
+                            )}
                         />
                     )}
                 </div>
@@ -139,13 +149,15 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Users"
-                description="Staff, student and guardian accounts and the roles they hold."
+                title={t('Users')}
+                description={t(
+                    'Staff, student and guardian accounts and the roles they hold.',
+                )}
                 actions={
                     can.create && (
                         <Button asChild>
                             <Link href={create()}>
-                                <Plus aria-hidden /> New user
+                                <Plus aria-hidden /> {t('New user')}
                             </Link>
                         </Button>
                     )
@@ -158,15 +170,15 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
                     onChange={(value) =>
                         update({ search: value }, { debounce: true })
                     }
-                    placeholder="Name, email or exact phone"
+                    placeholder={t('Name, email or exact phone')}
                 />
                 <NativeSelect
-                    aria-label="Filter by role"
+                    aria-label={t('Filter by role')}
                     value={String(values.role)}
                     onChange={(event) => update({ role: event.target.value })}
                     className="sm:w-48"
                 >
-                    <option value="">All roles</option>
+                    <option value="">{t('All roles')}</option>
                     {roles.map((role) => (
                         <option key={role.id} value={role.id}>
                             {role.name}
@@ -174,23 +186,23 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Filter by status"
+                    aria-label={t('Filter by status')}
                     value={String(values.status)}
                     onChange={(event) => update({ status: event.target.value })}
                     className="sm:w-40"
                 >
-                    <option value="">Any status</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
+                    <option value="">{t('Any status')}</option>
+                    <option value="active">{t('Active')}</option>
+                    <option value="inactive">{t('Inactive')}</option>
                 </NativeSelect>
             </div>
 
             <DataTable
-                caption="Users"
+                caption={t('Users')}
                 rows={users.data}
                 columns={columns}
                 rowKey={(user) => user.id}
-                empty="No users match these filters."
+                empty={t('No users match these filters.')}
                 sort={{
                     column: values.sort || 'name',
                     direction: (values.direction || 'asc') as 'asc' | 'desc',
@@ -206,5 +218,5 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
 }
 
 UsersIndex.layout = {
-    breadcrumbs: [{ title: 'Users', href: index() }],
+    breadcrumbs: [{ title: msg('Users'), href: index() }],
 };

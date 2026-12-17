@@ -7,6 +7,8 @@ import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { create, index, show } from '@/routes/learning/courses';
 import type {
     CourseSummary,
@@ -32,6 +34,8 @@ type Props = {
 };
 
 export default function CoursesIndex({ courses, filters, options }: Props) {
+    const { t } = useTranslation();
+
     const { date } = useFormat();
     const subjects = Array.from(
         new Map(
@@ -51,12 +55,14 @@ export default function CoursesIndex({ courses, filters, options }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Courses"
-                description="Your learning content for each class and subject: chapters, lessons and materials."
+                title={t('Courses')}
+                description={t(
+                    'Your learning content for each class and subject: chapters, lessons and materials.',
+                )}
                 actions={
                     <Button asChild>
                         <Link href={create()}>
-                            <Plus aria-hidden /> New course
+                            <Plus aria-hidden /> {t('New course')}
                         </Link>
                     </Button>
                 }
@@ -66,10 +72,10 @@ export default function CoursesIndex({ courses, filters, options }: Props) {
                 <SearchInput
                     value={filters.search ?? ''}
                     onChange={(search) => visit({ search })}
-                    placeholder="Search courses"
+                    placeholder={t('Search courses')}
                 />
                 <NativeSelect
-                    aria-label="Class"
+                    aria-label={t('Class')}
                     value={filters.school_class_id ?? ''}
                     onChange={(event) =>
                         visit({
@@ -80,7 +86,7 @@ export default function CoursesIndex({ courses, filters, options }: Props) {
                     }
                     className="md:w-44"
                 >
-                    <option value="">All classes</option>
+                    <option value="">{t('All classes')}</option>
                     {options.map((option) => (
                         <option key={option.id} value={option.id}>
                             {option.name}
@@ -88,7 +94,7 @@ export default function CoursesIndex({ courses, filters, options }: Props) {
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Subject"
+                    aria-label={t('Subject')}
                     value={filters.subject_id ?? ''}
                     onChange={(event) =>
                         visit({
@@ -99,7 +105,7 @@ export default function CoursesIndex({ courses, filters, options }: Props) {
                     }
                     className="md:w-44"
                 >
-                    <option value="">All subjects</option>
+                    <option value="">{t('All subjects')}</option>
                     {subjects.map((subject) => (
                         <option key={subject.id} value={subject.id}>
                             {subject.name}
@@ -107,16 +113,16 @@ export default function CoursesIndex({ courses, filters, options }: Props) {
                     ))}
                 </NativeSelect>
                 <NativeSelect
-                    aria-label="Status"
+                    aria-label={t('Status')}
                     value={filters.status ?? ''}
                     onChange={(event) =>
                         visit({ status: event.target.value || undefined })
                     }
                     className="md:w-40"
                 >
-                    <option value="">Any status</option>
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
+                    <option value="">{t('Any status')}</option>
+                    <option value="published">{t('Published')}</option>
+                    <option value="draft">{t('Draft')}</option>
                 </NativeSelect>
             </div>
 
@@ -126,10 +132,11 @@ export default function CoursesIndex({ courses, filters, options }: Props) {
                         className="mx-auto size-8 text-muted-foreground"
                         aria-hidden
                     />
-                    <p className="mt-3 font-medium">No courses yet</p>
+                    <p className="mt-3 font-medium">{t('No courses yet')}</p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Create a course for a class and subject, then add
-                        chapters and lessons.
+                        {t(
+                            'Create a course for a class and subject, then add chapters and lessons.',
+                        )}
                     </p>
                 </div>
             ) : (
@@ -162,8 +169,8 @@ export default function CoursesIndex({ courses, filters, options }: Props) {
                                             }
                                         >
                                             {course.status === 'published'
-                                                ? 'Published'
-                                                : 'Draft'}
+                                                ? t('Published')
+                                                : t('Draft')}
                                         </TonePill>
                                     </div>
                                     <h2 className="mt-1 text-lg font-semibold group-hover:text-primary">
@@ -178,11 +185,18 @@ export default function CoursesIndex({ courses, filters, options }: Props) {
                                                 className="size-3.5"
                                                 aria-hidden
                                             />
-                                            {course.chapters_count} chapters
+                                            {t(
+                                                '{count, plural, one {# chapter} other {# chapters}}',
+                                                {
+                                                    count: course.chapters_count,
+                                                },
+                                            )}
                                         </span>
                                         <span>
-                                            {course.published_lessons_count}/
-                                            {course.lessons_count} lessons live
+                                            {t('Lessons live: {live}/{total}', {
+                                                live: course.published_lessons_count,
+                                                total: course.lessons_count,
+                                            })}
                                         </span>
                                         <span className="ml-auto">
                                             {date(course.updated_at)}
@@ -201,5 +215,5 @@ export default function CoursesIndex({ courses, filters, options }: Props) {
 }
 
 CoursesIndex.layout = {
-    breadcrumbs: [{ title: 'Courses', href: index() }],
+    breadcrumbs: [{ title: msg('Courses'), href: index() }],
 };

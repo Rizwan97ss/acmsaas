@@ -4,6 +4,8 @@ import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index, show } from '@/routes/academics/exams';
 import { update } from '@/routes/academics/exams/marks';
@@ -39,6 +41,8 @@ export default function MarksEntry({
     rows,
     canEdit,
 }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm({
         marks: rows.map((row) => ({
             student_id: row.student_id,
@@ -76,47 +80,60 @@ export default function MarksEntry({
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
                 title={`${paper.subject} · ${section.name}`}
-                description={`${exam.name} · out of ${paper.max_marks}, pass mark ${paper.pass_marks} · ${entered}/${rows.length} entered`}
+                description={t(
+                    '{exam} · out of {maxMarks}, pass mark {passMarks} · {entered}/{count} entered',
+                    {
+                        exam: exam.name,
+                        maxMarks: paper.max_marks,
+                        passMarks: paper.pass_marks,
+                        entered,
+                        count: rows.length,
+                    },
+                )}
                 actions={
                     <Button variant="outline" asChild>
-                        <Link href={show(exam.id)}>Back to exam</Link>
+                        <Link href={show(exam.id)}>{t('Back to exam')}</Link>
                     </Button>
                 }
             />
             {exam.published && (
                 <p className="rounded-xl bg-amber-100 px-4 py-3 text-sm text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
-                    Results are published. Unpublish the exam to change marks.
+                    {t(
+                        'Results are published. Unpublish the exam to change marks.',
+                    )}
                 </p>
             )}
             <form onSubmit={submit} className="space-y-4">
                 <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                     <table className="w-full min-w-[620px] text-sm">
-                        <caption className="sr-only">Marks entry</caption>
+                        <caption className="sr-only">
+                            {t('Marks entry')}
+                        </caption>
                         <thead className="bg-gradient-to-r from-navy-50 to-crimson-50 text-left text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:to-crimson-500/10 dark:text-navy-100/80">
                             <tr>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Student
+                                    {t('Student')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="w-32 px-4 py-3 font-medium"
                                 >
-                                    Marks
+                                    {t('Marks')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="w-24 px-4 py-3 font-medium"
                                 >
-                                    Absent
+                                    {t('Absent')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Remarks
+                                    {t('Remarks')}
                                 </th>
                             </tr>
                         </thead>
@@ -150,7 +167,10 @@ export default function MarksEntry({
                                                 min={0}
                                                 max={paper.max_marks}
                                                 step="0.25"
-                                                aria-label={`Marks for ${row.name}`}
+                                                aria-label={t(
+                                                    'Marks for {name}',
+                                                    { name: row.name },
+                                                )}
                                                 aria-invalid={
                                                     error ? true : undefined
                                                 }
@@ -178,7 +198,10 @@ export default function MarksEntry({
                                         </td>
                                         <td className="px-4 py-2">
                                             <Checkbox
-                                                aria-label={`${row.name} was absent`}
+                                                aria-label={t(
+                                                    '{name} was absent',
+                                                    { name: row.name },
+                                                )}
                                                 checked={entry.is_absent}
                                                 disabled={!canEdit}
                                                 onCheckedChange={(checked) =>
@@ -195,7 +218,10 @@ export default function MarksEntry({
                                         </td>
                                         <td className="px-4 py-2">
                                             <Input
-                                                aria-label={`Remarks for ${row.name}`}
+                                                aria-label={t(
+                                                    'Remarks for {name}',
+                                                    { name: row.name },
+                                                )}
                                                 disabled={!canEdit}
                                                 value={entry.remarks}
                                                 onChange={(e) =>
@@ -220,7 +246,7 @@ export default function MarksEntry({
                         disabled={form.processing}
                         className="bg-gradient-to-r from-navy-600 to-royal-600 text-white"
                     >
-                        Save marks
+                        {t('Save marks')}
                     </Button>
                 )}
             </form>
@@ -229,5 +255,5 @@ export default function MarksEntry({
 }
 
 MarksEntry.layout = {
-    breadcrumbs: [{ title: 'Exams & results', href: index() }],
+    breadcrumbs: [{ title: msg('Exams & results'), href: index() }],
 };

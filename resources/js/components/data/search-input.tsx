@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/hooks/use-translation';
 
 type SearchInputProps = {
     value: string;
@@ -11,9 +12,11 @@ type SearchInputProps = {
 export default function SearchInput({
     value,
     onChange,
-    placeholder = 'Search…',
-    label = 'Search',
+    placeholder,
+    label,
 }: SearchInputProps) {
+    const { t } = useTranslation();
+
     return (
         <div className="relative w-full sm:max-w-xs">
             <Search
@@ -24,8 +27,8 @@ export default function SearchInput({
                 type="search"
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                placeholder={placeholder}
-                aria-label={label}
+                placeholder={placeholder ?? t('Search…')}
+                aria-label={label ?? t('Search')}
                 className="pl-8"
             />
         </div>

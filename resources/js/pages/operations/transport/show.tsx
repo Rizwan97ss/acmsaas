@@ -14,6 +14,8 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import {
     assign,
     destroy,
@@ -37,6 +39,8 @@ type Props = {
 };
 
 export default function TransportRouteShow({ route, riders, can }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm({
         admission_no: '',
         transport_stop_id: '' as number | '',
@@ -54,14 +58,27 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
                 title={route.name}
-                description={`${riders.length} of ${route.capacity} seats taken${route.vehicle_no ? ` · ${route.vehicle_no}` : ''}`}
+                description={
+                    route.vehicle_no
+                        ? t('{count} of {capacity} seats taken · {vehicleNo}', {
+                              count: riders.length,
+                              capacity: route.capacity,
+                              vehicleNo: route.vehicle_no,
+                          })
+                        : t('{count} of {capacity} seats taken', {
+                              count: riders.length,
+                              capacity: route.capacity,
+                          })
+                }
                 actions={
                     can.edit && riders.length === 0 ? (
                         <ConfirmDelete
                             action={destroy(route.id)}
-                            title="Delete route?"
-                            description="The route and its stops will be removed."
-                            label="Delete route"
+                            title={t('Delete route?')}
+                            description={t(
+                                'The route and its stops will be removed.',
+                            )}
+                            label={t('Delete route')}
                         />
                     ) : null
                 }
@@ -69,9 +86,11 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
             {can.edit && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>Add a rider</CardTitle>
+                        <CardTitle>{t('Add a rider')}</CardTitle>
                         <CardDescription>
-                            A student on another route is moved to this one.
+                            {t(
+                                'A student on another route is moved to this one.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -81,7 +100,7 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
                         >
                             <FormField
                                 id="rider-admission"
-                                label="Admission number"
+                                label={t('Admission number')}
                                 error={
                                     form.errors.admission_no ??
                                     (form.errors as Record<string, string>)
@@ -104,7 +123,7 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
                             </FormField>
                             <FormField
                                 id="rider-stop"
-                                label="Stop"
+                                label={t('Stop|bus')}
                                 error={form.errors.transport_stop_id}
                             >
                                 <NativeSelect
@@ -119,7 +138,7 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
                                         )
                                     }
                                 >
-                                    <option value="">No stop yet</option>
+                                    <option value="">{t('No stop yet')}</option>
                                     {route.stops.map((stop) => (
                                         <option key={stop.id} value={stop.id}>
                                             {stop.name}
@@ -131,7 +150,7 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
                                 </NativeSelect>
                             </FormField>
                             <Button type="submit" disabled={form.processing}>
-                                <UserPlus aria-hidden /> Add
+                                <UserPlus aria-hidden /> {t('Add')}
                             </Button>
                         </form>
                     </CardContent>
@@ -139,21 +158,23 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
             )}
             <Card className="overflow-x-auto p-0">
                 <table className="w-full text-sm">
-                    <caption className="sr-only">Riders</caption>
+                    <caption className="sr-only">{t('Riders')}</caption>
                     <thead className="border-b text-left text-xs text-muted-foreground uppercase">
                         <tr>
                             <th scope="col" className="px-4 py-3 font-medium">
-                                Student
+                                {t('Student')}
                             </th>
                             <th scope="col" className="px-4 py-3 font-medium">
-                                Class
+                                {t('Class')}
                             </th>
                             <th scope="col" className="px-4 py-3 font-medium">
-                                Stop
+                                {t('Stop|bus')}
                             </th>
                             {can.edit && (
                                 <th scope="col" className="px-4 py-3">
-                                    <span className="sr-only">Actions</span>
+                                    <span className="sr-only">
+                                        {t('Actions')}
+                                    </span>
                                 </th>
                             )}
                         </tr>
@@ -187,7 +208,8 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
                                                 )
                                             }
                                         >
-                                            <UserMinus aria-hidden /> Remove
+                                            <UserMinus aria-hidden />{' '}
+                                            {t('Remove')}
                                         </Button>
                                     </td>
                                 )}
@@ -199,7 +221,7 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
                                     colSpan={4}
                                     className="px-4 py-8 text-center text-muted-foreground"
                                 >
-                                    No riders yet.
+                                    {t('No riders yet.')}
                                 </td>
                             </tr>
                         )}
@@ -211,5 +233,5 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
 }
 
 TransportRouteShow.layout = {
-    breadcrumbs: [{ title: 'Transport', href: index() }],
+    breadcrumbs: [{ title: msg('Transport'), href: index() }],
 };

@@ -11,6 +11,8 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { create, destroy, edit, index } from '@/routes/academics/classes';
 import type { SchoolClass } from '@/types';
 
@@ -20,16 +22,20 @@ type Props = {
 };
 
 export default function ClassesIndex({ classes, can }: Props) {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Classes & sections"
-                description="Grade levels, their sections and the subjects each class studies."
+                title={t('Classes & sections')}
+                description={t(
+                    'Grade levels, their sections and the subjects each class studies.',
+                )}
                 actions={
                     can.create && (
                         <Button asChild>
                             <Link href={create()}>
-                                <Plus aria-hidden /> New class
+                                <Plus aria-hidden /> {t('New class')}
                             </Link>
                         </Button>
                     )
@@ -39,10 +45,11 @@ export default function ClassesIndex({ classes, can }: Props) {
             {classes.length === 0 && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>No classes yet</CardTitle>
+                        <CardTitle>{t('No classes yet')}</CardTitle>
                         <CardDescription>
-                            Create subjects first, then add classes with their
-                            sections.
+                            {t(
+                                'Create subjects first, then add classes with their sections.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -65,9 +72,16 @@ export default function ClassesIndex({ classes, can }: Props) {
                                 <div className="space-y-1.5">
                                     <CardTitle>{schoolClass.name}</CardTitle>
                                     <CardDescription>
-                                        {schoolClass.sections?.length ?? 0}{' '}
-                                        sections · {capacity} seats · {periods}{' '}
-                                        periods/week
+                                        {t(
+                                            '{count, plural, one {# section} other {# sections}} · {capacity, plural, one {# seat} other {# seats}} · {periods, plural, one {# period/week} other {# periods/week}}',
+                                            {
+                                                count:
+                                                    schoolClass.sections
+                                                        ?.length ?? 0,
+                                                capacity,
+                                                periods,
+                                            },
+                                        )}
                                     </CardDescription>
                                 </div>
                                 <div className="flex">
@@ -79,7 +93,13 @@ export default function ClassesIndex({ classes, can }: Props) {
                                         >
                                             <Link
                                                 href={edit(schoolClass.id)}
-                                                aria-label={`Edit ${schoolClass.name}`}
+                                                aria-label={t(
+                                                    'Edit {schoolClass}',
+                                                    {
+                                                        schoolClass:
+                                                            schoolClass.name,
+                                                    },
+                                                )}
                                             >
                                                 <Pencil aria-hidden />
                                             </Link>
@@ -88,8 +108,12 @@ export default function ClassesIndex({ classes, can }: Props) {
                                     {schoolClass.can.delete && (
                                         <ConfirmDelete
                                             action={destroy(schoolClass.id)}
-                                            title={`Delete ${schoolClass.name}?`}
-                                            description="All its sections are removed too. Classes used in a timetable cannot be deleted."
+                                            title={t('Delete {schoolClass}?', {
+                                                schoolClass: schoolClass.name,
+                                            })}
+                                            description={t(
+                                                'All its sections are removed too. Classes used in a timetable cannot be deleted.',
+                                            )}
                                         />
                                     )}
                                 </div>
@@ -103,7 +127,9 @@ export default function ClassesIndex({ classes, can }: Props) {
                                                 className="flex items-center justify-between gap-3 px-3 py-2"
                                             >
                                                 <span className="font-medium">
-                                                    Section {section.name}
+                                                    {t('Section {section}', {
+                                                        section: section.name,
+                                                    })}
                                                 </span>
                                                 <span className="flex min-w-0 items-center gap-3 text-muted-foreground">
                                                     {section.room && (
@@ -122,7 +148,9 @@ export default function ClassesIndex({ classes, can }: Props) {
                                                     <span className="truncate">
                                                         {section.class_teacher
                                                             ?.name ??
-                                                            'No class teacher'}
+                                                            t(
+                                                                'No class teacher',
+                                                            )}
                                                     </span>
                                                 </span>
                                             </li>
@@ -162,5 +190,5 @@ export default function ClassesIndex({ classes, can }: Props) {
 }
 
 ClassesIndex.layout = {
-    breadcrumbs: [{ title: 'Classes & sections', href: index() }],
+    breadcrumbs: [{ title: msg('Classes & sections'), href: index() }],
 };

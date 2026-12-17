@@ -11,10 +11,13 @@ import {
 import { useState } from 'react';
 import QuestionEditor from '@/components/assessment/question-editor';
 import ConfirmDelete from '@/components/confirm-delete';
+import RichText from '@/components/locale/rich-text';
 import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
     destroy as destroyQuestion,
@@ -73,6 +76,8 @@ export default function QuizShow({
     attempts,
     questionTypes,
 }: Props) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const [editing, setEditing] = useState<number | 'new' | null>(
         questions.length === 0 ? 'new' : null,
@@ -110,18 +115,20 @@ export default function QuizShow({
                                 onClick={publish}
                                 disabled={questions.length === 0}
                             >
-                                <Send aria-hidden /> Publish
+                                <Send aria-hidden /> {t('Publish')}
                             </Button>
                         )}
                         <Button asChild variant="outline">
                             <Link href={edit(quiz.id)}>
-                                <Pencil aria-hidden /> Settings
+                                <Pencil aria-hidden /> {t('Settings')}
                             </Link>
                         </Button>
                         <ConfirmDelete
                             action={destroy(quiz.id)}
-                            title="Delete this quiz?"
-                            description="Questions and every student attempt will be removed."
+                            title={t('Delete this quiz?')}
+                            description={t(
+                                'Questions and every student attempt will be removed.',
+                            )}
                         />
                     </>
                 }
@@ -131,35 +138,46 @@ export default function QuizShow({
                 <TonePill
                     tone={quiz.status === 'published' ? 'success' : 'warning'}
                 >
-                    {quiz.status === 'published' ? 'Published' : 'Draft'}
+                    {quiz.status === 'published' ? t('Published') : t('Draft')}
                 </TonePill>
                 <TonePill tone="info">
-                    {questions.length} questions · {quiz.max_score} marks
+                    {t(
+                        '{count, plural, one {# question} other {# questions}} · {maxScore, plural, one {# mark} other {# marks}}',
+                        {
+                            count: questions.length,
+                            maxScore: quiz.max_score,
+                        },
+                    )}
                 </TonePill>
                 {quiz.time_limit_minutes && (
                     <TonePill tone="neutral">
-                        {quiz.time_limit_minutes} min limit
+                        {t('{timeLimitMinutes} min limit', {
+                            timeLimitMinutes: quiz.time_limit_minutes,
+                        })}
                     </TonePill>
                 )}
                 <TonePill tone="neutral">
-                    {quiz.max_attempts === 1
-                        ? 'One attempt'
-                        : `${quiz.max_attempts} attempts`}
+                    {t(
+                        '{count, plural, one {One attempt} other {# attempts}}',
+                        { count: quiz.max_attempts },
+                    )}
                 </TonePill>
                 {quiz.closes_at && (
                     <TonePill tone="neutral">
-                        Closes {dateTime(quiz.closes_at)}
+                        {t('Closes {date}', { date: dateTime(quiz.closes_at) })}
                     </TonePill>
                 )}
                 {toMark > 0 && (
-                    <TonePill tone="warning">{toMark} to mark</TonePill>
+                    <TonePill tone="warning">
+                        {t('{toMark} to mark', { toMark })}
+                    </TonePill>
                 )}
             </div>
 
             <section aria-labelledby="questions-title" className="space-y-3">
                 <div className="flex items-center justify-between">
                     <h2 id="questions-title" className="text-lg font-semibold">
-                        Questions
+                        {t('Questions')}
                     </h2>
                     {!locked && editing === null && (
                         <Button
@@ -167,14 +185,15 @@ export default function QuizShow({
                             variant="outline"
                             onClick={() => setEditing('new')}
                         >
-                            <Plus aria-hidden /> Add question
+                            <Plus aria-hidden /> {t('Add question')}
                         </Button>
                     )}
                 </div>
                 {locked && (
                     <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
-                        Students have started this quiz, so questions are locked
-                        to keep marking fair.
+                        {t(
+                            'Students have started this quiz, so questions are locked to keep marking fair.',
+                        )}
                     </p>
                 )}
 
@@ -204,10 +223,13 @@ export default function QuizShow({
                                         {question.prompt}
                                     </p>
                                     <p className="mt-1 text-xs text-muted-foreground">
-                                        {question.type_label} · {question.marks}{' '}
-                                        {question.marks === 1
-                                            ? 'mark'
-                                            : 'marks'}
+                                        {t(
+                                            '{count, plural, one {{typeLabel} · # mark} other {{typeLabel} · # marks}}',
+                                            {
+                                                count: question.marks,
+                                                typeLabel: question.type_label,
+                                            },
+                                        )}
                                     </p>
                                     {question.options.length > 0 && (
                                         <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
@@ -227,7 +249,9 @@ export default function QuizShow({
                                                     ) && (
                                                         <CheckCircle2
                                                             className="size-4 text-emerald-600"
-                                                            aria-label="Correct"
+                                                            aria-label={t(
+                                                                'Correct',
+                                                            )}
                                                         />
                                                     )}
                                                     {option.text}
@@ -237,20 +261,35 @@ export default function QuizShow({
                                     )}
                                     {question.type === 'true_false' && (
                                         <p className="mt-2 text-sm">
-                                            Answer:{' '}
-                                            <strong>
-                                                {question.answer_key[0] ===
-                                                'true'
-                                                    ? 'True'
-                                                    : 'False'}
-                                            </strong>
+                                            <RichText
+                                                text={
+                                                    question.answer_key[0] ===
+                                                    'true'
+                                                        ? t(
+                                                              'Answer: <strong>True</strong>',
+                                                          )
+                                                        : t(
+                                                              'Answer: <strong>False</strong>',
+                                                          )
+                                                }
+                                                tags={{
+                                                    strong: (words) => (
+                                                        <strong>{words}</strong>
+                                                    ),
+                                                }}
+                                            />
                                         </p>
                                     )}
                                     {question.type === 'short_answer' && (
                                         <p className="mt-2 text-sm text-muted-foreground">
                                             {question.answer_key.length > 0
-                                                ? `Accepted: ${question.answer_key.join(', ')}`
-                                                : 'Marked by hand'}
+                                                ? t('Accepted: {answers}', {
+                                                      answers:
+                                                          question.answer_key.join(
+                                                              ', ',
+                                                          ),
+                                                  })
+                                                : t('Marked by hand')}
                                         </p>
                                     )}
                                 </div>
@@ -260,7 +299,7 @@ export default function QuizShow({
                                             size="icon"
                                             variant="ghost"
                                             className="size-8"
-                                            aria-label="Move up"
+                                            aria-label={t('Move up')}
                                             onClick={() =>
                                                 router.post(
                                                     moveQuestion.url(
@@ -277,7 +316,7 @@ export default function QuizShow({
                                             size="icon"
                                             variant="ghost"
                                             className="size-8"
-                                            aria-label="Move down"
+                                            aria-label={t('Move down')}
                                             onClick={() =>
                                                 router.post(
                                                     moveQuestion.url(
@@ -294,7 +333,7 @@ export default function QuizShow({
                                             size="icon"
                                             variant="ghost"
                                             className="size-8"
-                                            aria-label="Edit question"
+                                            aria-label={t('Edit question')}
                                             onClick={() =>
                                                 setEditing(question.id)
                                             }
@@ -305,7 +344,7 @@ export default function QuizShow({
                                             size="icon"
                                             variant="ghost"
                                             className="size-8 text-destructive"
-                                            aria-label="Delete question"
+                                            aria-label={t('Delete question')}
                                             onClick={() =>
                                                 router.delete(
                                                     destroyQuestion.url(
@@ -339,34 +378,34 @@ export default function QuizShow({
 
             <section aria-labelledby="results-title" className="space-y-3">
                 <h2 id="results-title" className="text-lg font-semibold">
-                    Results
+                    {t('Results')}
                 </h2>
                 {attempts.length === 0 ? (
                     <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                        No attempts yet.
+                        {t('No attempts yet.')}
                     </p>
                 ) : (
                     <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                         <table className="w-full text-sm">
                             <caption className="sr-only">
-                                Student attempts
+                                {t('Student attempts')}
                             </caption>
                             <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="px-4 py-2">
-                                        Student
+                                        {t('Student')}
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Attempt
+                                        {t('Attempt')}
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Handed in
+                                        {t('Handed in')}
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Score
+                                        {t('Score')}
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Status
+                                        {t('Status')}
                                     </th>
                                 </tr>
                             </thead>
@@ -395,7 +434,7 @@ export default function QuizShow({
                                         <td className="px-4 py-2 text-muted-foreground">
                                             {dateTime(
                                                 attempt.submitted_at,
-                                                'Not yet',
+                                                t('Not yet'),
                                             )}
                                         </td>
                                         <td className="px-4 py-2 tabular-nums">
@@ -429,5 +468,5 @@ export default function QuizShow({
 }
 
 QuizShow.layout = {
-    breadcrumbs: [{ title: 'Quizzes & tests', href: index() }],
+    breadcrumbs: [{ title: msg('Quizzes & tests'), href: index() }],
 };

@@ -18,6 +18,8 @@ import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import {
     destroy as destroyChapter,
     move as moveChapter,
@@ -55,6 +57,8 @@ type Props = {
 };
 
 function AddLesson({ chapterId }: { chapterId: number }) {
+    const { t } = useTranslation();
+
     const form = useForm({ title: '' });
 
     const submit = (event: FormEvent): void => {
@@ -65,8 +69,8 @@ function AddLesson({ chapterId }: { chapterId: number }) {
     return (
         <form onSubmit={submit} className="flex gap-2 border-t p-3">
             <Input
-                aria-label="New lesson title"
-                placeholder="New lesson title"
+                aria-label={t('New lesson title')}
+                placeholder={t('New lesson title')}
                 value={form.data.title}
                 onChange={(event) => form.setData('title', event.target.value)}
                 className="h-9"
@@ -77,7 +81,7 @@ function AddLesson({ chapterId }: { chapterId: number }) {
                 variant="outline"
                 disabled={form.processing || form.data.title.trim() === ''}
             >
-                <Plus aria-hidden /> Add lesson
+                <Plus aria-hidden /> {t('Add lesson')}
             </Button>
         </form>
     );
@@ -92,6 +96,8 @@ function ChapterCard({
     number: number;
     audience: number;
 }) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const [renaming, setRenaming] = useState(false);
     const form = useForm({
@@ -129,7 +135,7 @@ function ChapterCard({
                         }}
                     >
                         <Input
-                            aria-label="Chapter title"
+                            aria-label={t('Chapter title')}
                             value={form.data.title}
                             onChange={(event) =>
                                 form.setData('title', event.target.value)
@@ -142,7 +148,7 @@ function ChapterCard({
                             type="submit"
                             disabled={form.processing}
                         >
-                            Save
+                            {t('Save')}
                         </Button>
                     </form>
                 ) : (
@@ -158,7 +164,7 @@ function ChapterCard({
                         size="icon"
                         variant="ghost"
                         className="size-8"
-                        aria-label="Move chapter up"
+                        aria-label={t('Move chapter up')}
                         onClick={() => move('up')}
                     >
                         <ArrowUp aria-hidden />
@@ -167,7 +173,7 @@ function ChapterCard({
                         size="icon"
                         variant="ghost"
                         className="size-8"
-                        aria-label="Move chapter down"
+                        aria-label={t('Move chapter down')}
                         onClick={() => move('down')}
                     >
                         <ArrowDown aria-hidden />
@@ -176,7 +182,7 @@ function ChapterCard({
                         size="icon"
                         variant="ghost"
                         className="size-8"
-                        aria-label="Rename chapter"
+                        aria-label={t('Rename chapter')}
                         onClick={() => setRenaming(!renaming)}
                     >
                         <Pencil aria-hidden />
@@ -186,7 +192,7 @@ function ChapterCard({
                             size="icon"
                             variant="ghost"
                             className="size-8 text-destructive"
-                            aria-label="Delete chapter"
+                            aria-label={t('Delete chapter')}
                             onClick={() =>
                                 router.delete(destroyChapter.url(chapter.id), {
                                     preserveScroll: true,
@@ -201,7 +207,7 @@ function ChapterCard({
 
             {chapter.lessons.length === 0 ? (
                 <p className="px-4 py-6 text-center text-sm text-muted-foreground">
-                    No lessons yet. Add the first one below.
+                    {t('No lessons yet. Add the first one below.')}
                 </p>
             ) : (
                 <ol className="divide-y">
@@ -223,7 +229,12 @@ function ChapterCard({
                                             className="size-3"
                                             aria-hidden
                                         />
-                                        {lesson.materials_count} materials
+                                        {t(
+                                            '{count, plural, one {# material} other {# materials}}',
+                                            {
+                                                count: lesson.materials_count,
+                                            },
+                                        )}
                                     </span>
                                     {lesson.estimated_minutes && (
                                         <span className="inline-flex items-center gap-1">
@@ -231,7 +242,10 @@ function ChapterCard({
                                                 className="size-3"
                                                 aria-hidden
                                             />
-                                            {lesson.estimated_minutes} min
+                                            {t('{estimatedMinutes} min', {
+                                                estimatedMinutes:
+                                                    lesson.estimated_minutes,
+                                            })}
                                         </span>
                                     )}
                                     {lesson.status === 'published' && (
@@ -240,13 +254,19 @@ function ChapterCard({
                                                 className="size-3 text-emerald-600"
                                                 aria-hidden
                                             />
-                                            {lesson.completed_count}/{audience}{' '}
-                                            completed
+                                            {t('{count}/{audience} completed', {
+                                                count: lesson.completed_count,
+                                                audience,
+                                            })}
                                         </span>
                                     )}
                                     {lesson.publish_at && (
                                         <span>
-                                            From {dateTime(lesson.publish_at)}
+                                            {t('From {date}', {
+                                                date: dateTime(
+                                                    lesson.publish_at,
+                                                ),
+                                            })}
                                         </span>
                                     )}
                                 </div>
@@ -259,15 +279,17 @@ function ChapterCard({
                                 }
                             >
                                 {lesson.status === 'published'
-                                    ? 'Published'
-                                    : 'Draft'}
+                                    ? t('Published')
+                                    : t('Draft')}
                             </TonePill>
                             <div className="flex gap-1">
                                 <Button
                                     size="icon"
                                     variant="ghost"
                                     className="size-8"
-                                    aria-label={`Move ${lesson.title} up`}
+                                    aria-label={t('Move {lesson} up', {
+                                        lesson: lesson.title,
+                                    })}
                                     onClick={() =>
                                         router.post(
                                             moveLesson.url(lesson.id),
@@ -282,7 +304,9 @@ function ChapterCard({
                                     size="icon"
                                     variant="ghost"
                                     className="size-8"
-                                    aria-label={`Move ${lesson.title} down`}
+                                    aria-label={t('Move {lesson} down', {
+                                        lesson: lesson.title,
+                                    })}
                                     onClick={() =>
                                         router.post(
                                             moveLesson.url(lesson.id),
@@ -304,6 +328,8 @@ function ChapterCard({
 }
 
 export default function CourseShow({ course, chapters }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm({ title: '' });
 
     return (
@@ -315,13 +341,15 @@ export default function CourseShow({ course, chapters }: Props) {
                     <>
                         <Button asChild variant="outline">
                             <Link href={edit(course.id)}>
-                                <Pencil aria-hidden /> Course settings
+                                <Pencil aria-hidden /> {t('Course settings')}
                             </Link>
                         </Button>
                         <ConfirmDelete
                             action={destroy(course.id)}
-                            title="Delete this course?"
-                            description="All chapters, lessons, uploaded files and student progress for this course will be removed permanently."
+                            title={t('Delete this course?')}
+                            description={t(
+                                'All chapters, lessons, uploaded files and student progress for this course will be removed permanently.',
+                            )}
                         />
                     </>
                 }
@@ -332,14 +360,22 @@ export default function CourseShow({ course, chapters }: Props) {
                     tone={course.status === 'published' ? 'success' : 'warning'}
                 >
                     {course.status === 'published'
-                        ? 'Published to students'
-                        : 'Draft: students cannot see this yet'}
+                        ? t('Published to students')
+                        : t('Draft: students cannot see this yet')}
                 </TonePill>
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                     <Users className="size-4" aria-hidden />
-                    {course.audience_size} students
-                    {course.student_ids.length > 0 &&
-                        ' (selected students only)'}
+                    {course.student_ids.length > 0
+                        ? t(
+                              '{audienceSize, plural, one {# student (selected students only)} other {# students (selected students only)}}',
+                              { audienceSize: course.audience_size },
+                          )
+                        : t(
+                              '{audienceSize, plural, one {# student} other {# students}}',
+                              {
+                                  audienceSize: course.audience_size,
+                              },
+                          )}
                 </span>
                 {course.description && (
                     <p className="w-full text-muted-foreground">
@@ -370,8 +406,8 @@ export default function CourseShow({ course, chapters }: Props) {
                 className="flex max-w-xl gap-2"
             >
                 <Input
-                    aria-label="New chapter title"
-                    placeholder="New chapter title"
+                    aria-label={t('New chapter title')}
+                    placeholder={t('New chapter title')}
                     value={form.data.title}
                     onChange={(event) =>
                         form.setData('title', event.target.value)
@@ -382,7 +418,7 @@ export default function CourseShow({ course, chapters }: Props) {
                     variant="outline"
                     disabled={form.processing || form.data.title.trim() === ''}
                 >
-                    <Plus aria-hidden /> Add chapter
+                    <Plus aria-hidden /> {t('Add chapter')}
                 </Button>
             </form>
         </div>
@@ -390,5 +426,5 @@ export default function CourseShow({ course, chapters }: Props) {
 }
 
 CourseShow.layout = {
-    breadcrumbs: [{ title: 'Courses', href: index() }],
+    breadcrumbs: [{ title: msg('Courses'), href: index() }],
 };

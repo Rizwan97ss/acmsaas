@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import type { QuestionType, QuizOption } from '@/types/learning';
 
 export type EditableQuestion = {
@@ -109,6 +110,8 @@ export default function QuestionEditor({
     ) => ReactNode;
     onDone: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm<QuestionForm>(
         question ? fromQuestion(question, meta) : blank('single_choice', meta),
     );
@@ -193,7 +196,7 @@ export default function QuestionEditor({
             >
                 <FormField
                     id="q-type"
-                    label="Question type"
+                    label={t('Question type')}
                     error={errors.type}
                 >
                     <NativeSelect
@@ -213,7 +216,7 @@ export default function QuestionEditor({
                         ))}
                     </NativeSelect>
                 </FormField>
-                <FormField id="q-marks" label="Marks" error={errors.marks}>
+                <FormField id="q-marks" label={t('Marks')} error={errors.marks}>
                     <Input
                         id="q-marks"
                         type="number"
@@ -229,7 +232,7 @@ export default function QuestionEditor({
                 {negative && objective && (
                     <FormField
                         id="q-negative"
-                        label="If wrong, lose"
+                        label={t('If wrong, lose')}
                         error={errors.negative_marks}
                     >
                         <Input
@@ -251,7 +254,7 @@ export default function QuestionEditor({
             </div>
             <FormField
                 id="q-prompt"
-                label="Question"
+                label={t('Question')}
                 required
                 error={errors.prompt}
             >
@@ -268,13 +271,16 @@ export default function QuestionEditor({
             {choice && (
                 <fieldset className="space-y-2">
                     <legend className="text-sm font-medium">
-                        Options: tick the correct{' '}
-                        {form.data.type === 'single_choice' ? 'one' : 'ones'}
+                        {form.data.type === 'single_choice'
+                            ? t('Options: tick the correct one')
+                            : t('Options: tick the correct ones')}
                     </legend>
                     {form.data.options.map((option, position) => (
                         <div key={position} className="flex items-center gap-2">
                             <Checkbox
-                                aria-label={`Option ${position + 1} is correct`}
+                                aria-label={t('Option {number} is correct', {
+                                    number: position + 1,
+                                })}
                                 checked={option.correct}
                                 onCheckedChange={(checked) =>
                                     setOption(position, {
@@ -283,21 +289,25 @@ export default function QuestionEditor({
                                 }
                             />
                             <Input
-                                aria-label={`Option ${position + 1}`}
+                                aria-label={t('Option {number}', {
+                                    number: position + 1,
+                                })}
                                 value={option.text}
                                 onChange={(event) =>
                                     setOption(position, {
                                         text: event.target.value,
                                     })
                                 }
-                                placeholder={`Option ${String.fromCharCode(65 + position)}`}
+                                placeholder={t('Option {letter}', {
+                                    letter: String.fromCharCode(65 + position),
+                                })}
                             />
                             {form.data.options.length > 2 && (
                                 <Button
                                     type="button"
                                     size="icon"
                                     variant="ghost"
-                                    aria-label="Remove option"
+                                    aria-label={t('Remove option')}
                                     onClick={() =>
                                         form.setData(
                                             'options',
@@ -325,7 +335,7 @@ export default function QuestionEditor({
                                 ])
                             }
                         >
-                            <Plus aria-hidden /> Add option
+                            <Plus aria-hidden /> {t('Add option')}
                         </Button>
                     )}
                     {errors.options && (
@@ -339,7 +349,7 @@ export default function QuestionEditor({
             {form.data.type === 'true_false' && (
                 <FormField
                     id="q-correct"
-                    label="The statement is"
+                    label={t('The statement is')}
                     error={errors.correct}
                 >
                     <NativeSelect
@@ -352,9 +362,9 @@ export default function QuestionEditor({
                             )
                         }
                     >
-                        <option value="">Choose…</option>
-                        <option value="true">True</option>
-                        <option value="false">False</option>
+                        <option value="">{t('Choose…')}</option>
+                        <option value="true">{t('True')}</option>
+                        <option value="false">{t('False')}</option>
                     </NativeSelect>
                 </FormField>
             )}
@@ -362,9 +372,11 @@ export default function QuestionEditor({
             {form.data.type === 'short_answer' && (
                 <FormField
                     id="q-accepted"
-                    label="Accepted answers"
+                    label={t('Accepted answers')}
                     error={errors.accepted_answers}
-                    description="Separate with commas; matching ignores capitals. Leave empty to mark by hand."
+                    description={t(
+                        'Separate with commas; matching ignores capitals. Leave empty to mark by hand.',
+                    )}
                 >
                     <Input
                         id="q-accepted"
@@ -372,20 +384,22 @@ export default function QuestionEditor({
                         onChange={(event) =>
                             form.setData('accepted_answers', event.target.value)
                         }
-                        placeholder="e.g. photosynthesis, photo-synthesis"
+                        placeholder={t('e.g. photosynthesis, photo-synthesis')}
                     />
                 </FormField>
             )}
 
             {form.data.type === 'essay' && (
                 <p className="text-sm text-muted-foreground">
-                    Essay answers are marked by you after students hand in.
+                    {t(
+                        'Essay answers are marked by you after students hand in.',
+                    )}
                 </p>
             )}
 
             <FormField
                 id="q-explanation"
-                label="Explanation shown after marking"
+                label={t('Explanation shown after marking')}
                 error={errors.explanation}
             >
                 <Input
@@ -402,10 +416,10 @@ export default function QuestionEditor({
             <div className="flex gap-2">
                 <Button type="submit" disabled={form.processing}>
                     {form.processing && <Spinner />}
-                    {question ? 'Save question' : 'Add question'}
+                    {question ? t('Save question') : t('Add question')}
                 </Button>
                 <Button type="button" variant="ghost" onClick={onDone}>
-                    Cancel
+                    {t('Cancel')}
                 </Button>
             </div>
         </form>

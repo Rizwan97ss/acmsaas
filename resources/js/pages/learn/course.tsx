@@ -2,6 +2,8 @@ import { Link } from '@inertiajs/react';
 import { CheckCircle2, Circle, Clock } from 'lucide-react';
 import ProgressBar from '@/components/learning/progress-bar';
 import PageHeader from '@/components/page-header';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index } from '@/routes/learn';
 import { show as showLesson } from '@/routes/learn/lessons';
 import type { Progress, SubjectBadge } from '@/types/learning';
@@ -31,6 +33,8 @@ type Props = {
 };
 
 export default function LearnCourse({ learner, course, chapters }: Props) {
+    const { t } = useTranslation();
+
     const query = learner.is_self ? undefined : { student: learner.id };
     const next = chapters
         .flatMap((chapter) => chapter.lessons)
@@ -56,20 +60,26 @@ export default function LearnCourse({ learner, course, chapters }: Props) {
                             className="mt-3 inline-flex items-center rounded-lg bg-navy-900 px-4 py-2 text-sm font-semibold text-white shadow-[3px_3px_0_var(--color-gold-400)] hover:bg-navy-800"
                         >
                             {course.progress.completed === 0
-                                ? 'Start the course'
-                                : `Next: ${next.title}`}
+                                ? t('Start the course')
+                                : t('Next: {next}', { next: next.title })}
                         </Link>
                     )}
                 </div>
                 <ProgressBar
                     percent={course.progress.percent}
-                    label={`${course.progress.completed} of ${course.progress.total} lessons done`}
+                    label={t(
+                        '{total, plural, one {{completed} of # lesson done} other {{completed} of # lessons done}}',
+                        {
+                            completed: course.progress.completed,
+                            total: course.progress.total,
+                        },
+                    )}
                 />
             </div>
 
             {chapters.length === 0 ? (
                 <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                    No lessons have been published yet.
+                    {t('No lessons have been published yet.')}
                 </p>
             ) : (
                 <ol className="grid gap-4">
@@ -80,7 +90,9 @@ export default function LearnCourse({ learner, course, chapters }: Props) {
                         >
                             <header className="border-b bg-muted/40 px-5 py-3">
                                 <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                                    Chapter {position + 1}
+                                    {t('Chapter {number}', {
+                                        number: position + 1,
+                                    })}
                                 </p>
                                 <h2 className="font-semibold">
                                     {chapter.title}
@@ -103,12 +115,14 @@ export default function LearnCourse({ learner, course, chapters }: Props) {
                                             {lesson.completed ? (
                                                 <CheckCircle2
                                                     className="mt-0.5 size-5 shrink-0 text-emerald-600"
-                                                    aria-label="Completed"
+                                                    aria-label={t('Completed')}
                                                 />
                                             ) : (
                                                 <Circle
                                                     className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-                                                    aria-label="Not completed"
+                                                    aria-label={t(
+                                                        'Not completed',
+                                                    )}
                                                 />
                                             )}
                                             <div className="min-w-0 flex-1">
@@ -127,8 +141,13 @@ export default function LearnCourse({ learner, course, chapters }: Props) {
                                                         className="size-3.5"
                                                         aria-hidden
                                                     />
-                                                    {lesson.estimated_minutes}{' '}
-                                                    min
+                                                    {t(
+                                                        '{estimatedMinutes} min',
+                                                        {
+                                                            estimatedMinutes:
+                                                                lesson.estimated_minutes,
+                                                        },
+                                                    )}
                                                 </span>
                                             )}
                                         </Link>
@@ -144,5 +163,5 @@ export default function LearnCourse({ learner, course, chapters }: Props) {
 }
 
 LearnCourse.layout = {
-    breadcrumbs: [{ title: 'My learning', href: index() }],
+    breadcrumbs: [{ title: msg('My learning'), href: index() }],
 };

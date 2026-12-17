@@ -3,6 +3,7 @@ import { Building2, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { LanguageMenu } from '@/components/locale/language-menu';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
 import { logout } from '@/routes/central';
 import { show as security } from '@/routes/central/security';
 import { index as tenants } from '@/routes/central/tenants';
@@ -27,6 +28,8 @@ export default function PlatformLayout({
     actions?: ReactNode;
     children: ReactNode;
 }) {
+    const { t } = useTranslation();
+
     const { platform } = usePage<PlatformProps>().props;
 
     return (
@@ -41,7 +44,7 @@ export default function PlatformLayout({
                         <span className="flex size-8 items-center justify-center rounded-lg bg-gold-400 text-navy-950">
                             <ShieldCheck className="size-5" aria-hidden />
                         </span>
-                        ACM SaaS · Platform console
+                        {t('ACM SaaS · Platform console')}
                     </Link>
                     <nav className="flex items-center gap-1 text-sm">
                         <Link
@@ -49,13 +52,14 @@ export default function PlatformLayout({
                             className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10 hover:text-white"
                         >
                             <Building2 className="size-4" aria-hidden />{' '}
-                            Institutes
+                            {t('Institutes')}
                         </Link>
                         <Link
                             href={security()}
                             className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-white/80 hover:bg-white/10 hover:text-white"
                         >
-                            <KeyRound className="size-4" aria-hidden /> Security
+                            <KeyRound className="size-4" aria-hidden />{' '}
+                            {t('Security')}
                         </Link>
                     </nav>
                     <LanguageMenu className="ms-auto hover:bg-white/10 hover:text-white" />
@@ -69,7 +73,7 @@ export default function PlatformLayout({
                                 variant="secondary"
                                 onClick={() => router.post(logout.url())}
                             >
-                                <LogOut aria-hidden /> Sign out
+                                <LogOut aria-hidden /> {t('Sign out')}
                             </Button>
                         </div>
                     )}

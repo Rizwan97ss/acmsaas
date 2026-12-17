@@ -17,6 +17,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { fileSize } from '@/components/learning/format';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import {
     destroy,
     edit,
@@ -83,6 +85,8 @@ function GradeForm({
     assignment: AssignmentSummary;
     submission: Submission;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         marks: submission.marks === null ? '' : String(submission.marks),
         feedback: submission.feedback ?? '',
@@ -103,7 +107,9 @@ function GradeForm({
             {assignment.max_marks !== null && (
                 <FormField
                     id={`marks-${submission.id}`}
-                    label={`Marks /${assignment.max_marks}`}
+                    label={t('Marks /{maxMarks}', {
+                        maxMarks: assignment.max_marks,
+                    })}
                     error={form.errors.marks}
                 >
                     <Input
@@ -119,7 +125,7 @@ function GradeForm({
             )}
             <FormField
                 id={`feedback-${submission.id}`}
-                label="Feedback"
+                label={t('Feedback')}
                 error={form.errors.feedback}
                 className={
                     assignment.max_marks === null ? 'sm:col-span-2' : undefined
@@ -132,7 +138,7 @@ function GradeForm({
                 />
             </FormField>
             <Button type="submit" size="sm" disabled={form.processing}>
-                Save
+                {t('Save')}
             </Button>
         </form>
     );
@@ -145,6 +151,8 @@ function SubmitForm({
     assignment: AssignmentSummary;
     existing: Submission | null;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         content: existing?.content ?? '',
         files: [] as File[],
@@ -163,7 +171,7 @@ function SubmitForm({
         <form onSubmit={send} className="space-y-3">
             <FormField
                 id="content"
-                label="Your answer"
+                label={t('Your answer')}
                 error={form.errors.content}
                 required
             >
@@ -176,12 +184,14 @@ function SubmitForm({
             </FormField>
             <FormField
                 id="submission-files"
-                label="Attach your work"
+                label={t('Attach your work')}
                 error={
                     form.errors.files ??
                     (form.errors as Record<string, string>)['files.0']
                 }
-                description="Optional: photos of written work, documents or recordings (up to 5 files)."
+                description={t(
+                    'Optional: photos of written work, documents or recordings (up to 5 files).',
+                )}
             >
                 <Input
                     id="submission-files"
@@ -203,13 +213,15 @@ function SubmitForm({
                 disabled={form.processing}
                 className="bg-gradient-to-r from-navy-600 to-royal-600 text-white"
             >
-                {existing ? 'Update submission' : 'Submit'}
+                {existing ? t('Update submission') : t('Submit')}
             </Button>
         </form>
     );
 }
 
 export default function ShowAssignment({ assignment, students, can }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const submittedCount = students.filter(
         (student) => student.submission !== null,
@@ -220,19 +232,29 @@ export default function ShowAssignment({ assignment, students, can }: Props) {
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
                 title={assignment.title}
-                description={`${assignment.subject?.name} · ${assignment.section} · set by ${assignment.author ?? 'staff'}`}
+                description={[
+                    assignment.subject?.name,
+                    assignment.section,
+                    assignment.author
+                        ? t('set by {author}', { author: assignment.author })
+                        : t('set by staff'),
+                ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 actions={
                     can.update && (
                         <>
                             <Button variant="outline" asChild>
                                 <Link href={edit(assignment.id)}>
-                                    <Pencil aria-hidden /> Edit
+                                    <Pencil aria-hidden /> {t('Edit')}
                                 </Link>
                             </Button>
                             <ConfirmDelete
                                 action={destroy(assignment.id)}
-                                title="Delete this assignment?"
-                                description="Submissions and feedback are deleted too."
+                                title={t('Delete this assignment?')}
+                                description={t(
+                                    'Submissions and feedback are deleted too.',
+                                )}
                             />
                         </>
                     )
@@ -250,12 +272,17 @@ export default function ShowAssignment({ assignment, students, can }: Props) {
                 <CardHeader className="flex flex-row flex-wrap items-center gap-2">
                     <TonePill tone="info">{assignment.type_label}</TonePill>
                     <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <CalendarClock className="size-4" aria-hidden /> Due{' '}
-                        {format.date(`${assignment.due_on}T12:00:00Z`)}
+                        <CalendarClock className="size-4" aria-hidden />{' '}
+                        {t('Due {date}', {
+                            date: format.date(`${assignment.due_on}T12:00:00Z`),
+                        })}
                     </span>
                     {assignment.max_marks !== null && (
                         <span className="text-sm text-muted-foreground">
-                            · marked out of {assignment.max_marks}
+                            {'· '}
+                            {t('marked out of {maxMarks}', {
+                                maxMarks: assignment.max_marks,
+                            })}
                         </span>
                     )}
                 </CardHeader>
@@ -271,7 +298,7 @@ export default function ShowAssignment({ assignment, students, can }: Props) {
                         )}
                     {assignment.for_chosen_students && !can.submit && (
                         <p className="mt-3 text-xs text-muted-foreground">
-                            Set for selected students only.
+                            {t('Set for selected students only.')}
                         </p>
                     )}
                 </CardContent>
@@ -280,12 +307,20 @@ export default function ShowAssignment({ assignment, students, can }: Props) {
             {can.submit && own && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>Your work</CardTitle>
+                        <CardTitle>{t('Your work')}</CardTitle>
                         {own.submission && (
                             <CardDescription>
-                                Submitted{' '}
-                                {format.dateTime(own.submission.submitted_at)}
-                                {own.submission.late && ' (late)'}
+                                {own.submission.late
+                                    ? t('Submitted {date} (late)', {
+                                          date: format.dateTime(
+                                              own.submission.submitted_at,
+                                          ),
+                                      })
+                                    : t('Submitted {date}', {
+                                          date: format.dateTime(
+                                              own.submission.submitted_at,
+                                          ),
+                                      })}
                             </CardDescription>
                         )}
                     </CardHeader>
@@ -293,9 +328,13 @@ export default function ShowAssignment({ assignment, students, can }: Props) {
                         {own.submission?.graded ? (
                             <div className="rounded-xl bg-emerald-50 p-4 text-sm dark:bg-emerald-500/10">
                                 <p className="font-semibold">
-                                    Graded
-                                    {own.submission.marks !== null &&
-                                        `: ${own.submission.marks}/${assignment.max_marks}`}
+                                    {own.submission.marks !== null
+                                        ? t('Graded: {marks}/{maxMarks}', {
+                                              marks: own.submission.marks,
+                                              maxMarks:
+                                                  assignment.max_marks ?? '—',
+                                          })
+                                        : t('Graded')}
                                 </p>
                                 {own.submission.feedback && (
                                     <p className="mt-1">
@@ -316,9 +355,12 @@ export default function ShowAssignment({ assignment, students, can }: Props) {
             {!can.submit && (
                 <Card>
                     <CardHeader>
-                        <CardTitle>Submissions</CardTitle>
+                        <CardTitle>{t('Submissions')}</CardTitle>
                         <CardDescription>
-                            {submittedCount} of {students.length} submitted
+                            {t('{submittedCount} of {count} submitted', {
+                                submittedCount,
+                                count: students.length,
+                            })}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -331,15 +373,17 @@ export default function ShowAssignment({ assignment, students, can }: Props) {
                                         </span>
                                         {student.submission === null ? (
                                             <TonePill tone="warning">
-                                                Not submitted
+                                                {t('Not submitted')}
                                             </TonePill>
                                         ) : student.submission.graded ? (
                                             <TonePill tone="success">
-                                                Graded
                                                 {student.submission.marks !==
                                                 null
-                                                    ? ` · ${student.submission.marks}`
-                                                    : ''}
+                                                    ? t('Graded · {marks}', {
+                                                          marks: student
+                                                              .submission.marks,
+                                                      })
+                                                    : t('Graded')}
                                             </TonePill>
                                         ) : (
                                             <TonePill
@@ -350,8 +394,8 @@ export default function ShowAssignment({ assignment, students, can }: Props) {
                                                 }
                                             >
                                                 {student.submission.late
-                                                    ? 'Submitted late'
-                                                    : 'Submitted'}
+                                                    ? t('Submitted late')
+                                                    : t('Submitted')}
                                             </TonePill>
                                         )}
                                     </div>
@@ -378,11 +422,15 @@ export default function ShowAssignment({ assignment, students, can }: Props) {
                                             ) : (
                                                 student.submission.feedback && (
                                                     <p className="text-sm text-muted-foreground">
-                                                        Feedback:{' '}
-                                                        {
-                                                            student.submission
-                                                                .feedback
-                                                        }
+                                                        {t(
+                                                            'Feedback: {feedback}',
+                                                            {
+                                                                feedback:
+                                                                    student
+                                                                        .submission
+                                                                        .feedback,
+                                                            },
+                                                        )}
                                                     </p>
                                                 )
                                             )}
@@ -399,5 +447,5 @@ export default function ShowAssignment({ assignment, students, can }: Props) {
 }
 
 ShowAssignment.layout = {
-    breadcrumbs: [{ title: 'Assignments', href: index() }],
+    breadcrumbs: [{ title: msg('Assignments'), href: index() }],
 };

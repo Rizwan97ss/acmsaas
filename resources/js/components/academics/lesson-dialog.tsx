@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useTranslation } from '@/hooks/use-translation';
 import { destroy, store, update } from '@/routes/academics/timetable/entries';
 import type { Option, SubjectAllocation, TimetableLesson } from '@/types';
 
@@ -43,6 +44,8 @@ export default function LessonDialog({
     teachers,
     onClose,
 }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm({
         academic_year_id: academicYearId,
         section_id: sectionId,
@@ -80,7 +83,7 @@ export default function LessonDialog({
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
                 <DialogTitle>
-                    {slot.lesson ? 'Edit lesson' : 'Add lesson'}
+                    {slot.lesson ? t('Edit lesson') : t('Add lesson')}
                 </DialogTitle>
                 <DialogDescription>
                     {slot.dayLabel}, {slot.periodLabel}
@@ -88,7 +91,7 @@ export default function LessonDialog({
                 <form onSubmit={submit} className="space-y-4">
                     <FormField
                         id="lesson-subject"
-                        label="Subject"
+                        label={t('Subject')}
                         error={form.errors.subject_id}
                         required
                     >
@@ -113,7 +116,7 @@ export default function LessonDialog({
                     </FormField>
                     <FormField
                         id="lesson-teacher"
-                        label="Teacher"
+                        label={t('Teacher')}
                         error={form.errors.teacher_id}
                     >
                         <NativeSelect
@@ -128,7 +131,7 @@ export default function LessonDialog({
                                 )
                             }
                         >
-                            <option value="">Not assigned</option>
+                            <option value="">{t('Not assigned')}</option>
                             {teachers.map((teacher) => (
                                 <option key={teacher.id} value={teacher.id}>
                                     {teacher.name}
@@ -138,9 +141,11 @@ export default function LessonDialog({
                     </FormField>
                     <FormField
                         id="lesson-room"
-                        label="Room"
+                        label={t('Room')}
                         error={form.errors.room}
-                        description="Leave empty to use the section's room."
+                        description={t(
+                            "Leave empty to use the section's room.",
+                        )}
                     >
                         <Input
                             id="lesson-room"
@@ -164,13 +169,13 @@ export default function LessonDialog({
                                 className="text-destructive"
                                 onClick={remove}
                             >
-                                Remove lesson
+                                {t('Remove lesson')}
                             </Button>
                         ) : (
                             <span />
                         )}
                         <Button type="submit" disabled={form.processing}>
-                            Save
+                            {t('Save')}
                         </Button>
                     </DialogFooter>
                 </form>

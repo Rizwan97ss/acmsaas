@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { edit, update } from '@/routes/academics/periods';
 import type { PeriodData } from '@/types';
 
@@ -29,6 +31,8 @@ const addMinutes = (time: string, minutes: number): string => {
 };
 
 export default function PeriodsEdit({ periods, canEdit }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm<{ periods: PeriodData[] }>({ periods });
     const errors = form.errors as Record<string, string | undefined>;
     const rows = form.data.periods;
@@ -56,7 +60,7 @@ export default function PeriodsEdit({ periods, canEdit }: Props) {
             ...rows,
             {
                 id: null,
-                name: `Period ${lessonCount + 1}`,
+                name: t('Period {number}', { number: lessonCount + 1 }),
                 starts_at: startsAt,
                 ends_at: addMinutes(startsAt, 45),
                 is_break: false,
@@ -72,22 +76,25 @@ export default function PeriodsEdit({ periods, canEdit }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Bell schedule"
-                description="The daily periods every timetable is built on."
+                title={t('Bell schedule')}
+                description={t(
+                    'The daily periods every timetable is built on.',
+                )}
             />
             <form onSubmit={submit} className="max-w-3xl">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Periods</CardTitle>
+                        <CardTitle>{t('Periods')}</CardTitle>
                         <CardDescription>
-                            List periods in time order. Breaks appear on
-                            timetables but cannot hold lessons.
+                            {t(
+                                'List periods in time order. Breaks appear on timetables but cannot hold lessons.',
+                            )}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
                         {rows.length === 0 && (
                             <p className="text-sm text-muted-foreground">
-                                No periods defined yet.
+                                {t('No periods defined yet.')}
                             </p>
                         )}
                         {rows.map((row, i) => (
@@ -104,7 +111,9 @@ export default function PeriodsEdit({ periods, canEdit }: Props) {
                                         size="icon"
                                         className="size-7"
                                         disabled={i === 0}
-                                        aria-label={`Move ${row.name} up`}
+                                        aria-label={t('Move {name} up', {
+                                            name: row.name,
+                                        })}
                                         onClick={() => move(i, -1)}
                                     >
                                         <ArrowUp aria-hidden />
@@ -115,7 +124,9 @@ export default function PeriodsEdit({ periods, canEdit }: Props) {
                                         size="icon"
                                         className="size-7"
                                         disabled={i === rows.length - 1}
-                                        aria-label={`Move ${row.name} down`}
+                                        aria-label={t('Move {name} down', {
+                                            name: row.name,
+                                        })}
                                         onClick={() => move(i, 1)}
                                     >
                                         <ArrowDown aria-hidden />
@@ -123,7 +134,7 @@ export default function PeriodsEdit({ periods, canEdit }: Props) {
                                 </div>
                                 <div>
                                     <Input
-                                        aria-label="Name"
+                                        aria-label={t('Name')}
                                         value={row.name}
                                         onChange={(e) =>
                                             updateRow(i, {
@@ -139,7 +150,7 @@ export default function PeriodsEdit({ periods, canEdit }: Props) {
                                 <div>
                                     <Input
                                         type="time"
-                                        aria-label="Starts at"
+                                        aria-label={t('Starts at')}
                                         value={row.starts_at}
                                         onChange={(e) =>
                                             updateRow(i, {
@@ -157,7 +168,7 @@ export default function PeriodsEdit({ periods, canEdit }: Props) {
                                 <div>
                                     <Input
                                         type="time"
-                                        aria-label="Ends at"
+                                        aria-label={t('Ends at')}
                                         value={row.ends_at}
                                         onChange={(e) =>
                                             updateRow(i, {
@@ -179,13 +190,15 @@ export default function PeriodsEdit({ periods, canEdit }: Props) {
                                             })
                                         }
                                     />
-                                    Break
+                                    {t('Break')}
                                 </label>
                                 <Button
                                     type="button"
                                     variant="ghost"
                                     size="icon"
-                                    aria-label={`Remove ${row.name}`}
+                                    aria-label={t('Remove {name}', {
+                                        name: row.name,
+                                    })}
                                     onClick={() =>
                                         form.setData(
                                             'periods',
@@ -208,13 +221,13 @@ export default function PeriodsEdit({ periods, canEdit }: Props) {
                                     onClick={addRow}
                                     disabled={rows.length >= 20}
                                 >
-                                    <Plus aria-hidden /> Add period
+                                    <Plus aria-hidden /> {t('Add period')}
                                 </Button>
                                 <Button
                                     type="submit"
                                     disabled={form.processing}
                                 >
-                                    Save schedule
+                                    {t('Save schedule')}
                                 </Button>
                             </div>
                         )}
@@ -226,5 +239,5 @@ export default function PeriodsEdit({ periods, canEdit }: Props) {
 }
 
 PeriodsEdit.layout = {
-    breadcrumbs: [{ title: 'Bell schedule', href: edit() }],
+    breadcrumbs: [{ title: msg('Bell schedule'), href: edit() }],
 };

@@ -11,6 +11,7 @@ import {
     Timer,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import RichText from '@/components/locale/rich-text';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -24,6 +25,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { save, show, submit } from '@/routes/exams/my';
 import type { Answer } from '@/types/exams';
@@ -102,19 +104,21 @@ function AnswerInput({
     value: Answer | null;
     onChange: (value: Answer | null) => void;
 }) {
+    const { t } = useTranslation();
+
     if (question.type === 'single_choice' || question.type === 'true_false') {
         const options =
             question.type === 'true_false'
                 ? [
-                      { id: 'true', text: 'True' },
-                      { id: 'false', text: 'False' },
+                      { id: 'true', text: t('True') },
+                      { id: 'false', text: t('False') },
                   ]
                 : question.options;
 
         return (
             <div
                 role="radiogroup"
-                aria-label="Choose one answer"
+                aria-label={t('Choose one answer')}
                 className={cn(
                     'grid gap-2',
                     question.type === 'true_false' && 'sm:grid-cols-2',
@@ -165,7 +169,7 @@ function AnswerInput({
         return (
             <fieldset className="grid gap-2">
                 <legend className="mb-2 text-sm text-muted-foreground">
-                    Choose every correct answer.
+                    {t('Choose every correct answer.')}
                 </legend>
                 {question.options.map((option, position) => {
                     const checked = chosen.includes(option.id);
@@ -209,11 +213,11 @@ function AnswerInput({
     if (question.type === 'short_answer') {
         return (
             <Input
-                aria-label="Your answer"
+                aria-label={t('Your answer')}
                 value={text}
                 maxLength={500}
                 onChange={(event) => onChange(event.target.value || null)}
-                placeholder="Type your answer"
+                placeholder={t('Type your answer')}
                 className="h-12 text-base"
             />
         );
@@ -224,16 +228,18 @@ function AnswerInput({
     return (
         <div className="space-y-1">
             <Textarea
-                aria-label="Your answer"
+                aria-label={t('Your answer')}
                 rows={12}
                 value={text}
                 maxLength={20000}
                 onChange={(event) => onChange(event.target.value || null)}
-                placeholder="Write your answer"
+                placeholder={t('Write your answer')}
                 className="text-base leading-relaxed"
             />
             <p className="text-right text-xs text-muted-foreground">
-                {words} {words === 1 ? 'word' : 'words'}
+                {t('{count, plural, one {# word} other {# words}}', {
+                    count: words,
+                })}
             </p>
         </div>
     );
@@ -251,6 +257,8 @@ export default function ExamPaper({
     student,
     questions,
 }: Props) {
+    const { t } = useTranslation();
+
     const [answers, setAnswers] = useState<Record<number, Answer | null>>(() =>
         Object.fromEntries(
             questions.map((question) => [question.id, question.answer]),
@@ -458,8 +466,15 @@ export default function ExamPaper({
                     <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                         <h1 className="truncate font-semibold">{exam.title}</h1>
                         <p className="truncate text-xs text-muted-foreground">
-                            {exam.subject} · {student} · attempt{' '}
-                            {attempt.attempt_no}
+                            {[
+                                exam.subject,
+                                student,
+                                t('attempt {number}', {
+                                    number: attempt.attempt_no,
+                                }),
+                            ]
+                                .filter(Boolean)
+                                .join(' · ')}
                         </p>
                     </div>
                     <p
@@ -472,7 +487,7 @@ export default function ExamPaper({
                                     className="size-3.5 animate-spin"
                                     aria-hidden
                                 />
-                                Saving…
+                                {t('Saving…')}
                             </>
                         )}
                         {saveState === 'saved' && (
@@ -481,20 +496,20 @@ export default function ExamPaper({
                                     className="size-3.5 text-emerald-600"
                                     aria-hidden
                                 />
-                                {savedAt ? 'All answers saved' : 'Ready'}
+                                {savedAt ? t('All answers saved') : t('Ready')}
                             </>
                         )}
-                        {saveState === 'unsaved' && 'Unsaved changes'}
+                        {saveState === 'unsaved' && t('Unsaved changes')}
                         {saveState === 'offline' && (
                             <span className="flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-300">
                                 <CloudOff className="size-3.5" aria-hidden />
-                                Not saved: check your connection
+                                {t('Not saved: check your connection')}
                             </span>
                         )}
                     </p>
                     <div
                         role="timer"
-                        aria-label="Time left"
+                        aria-label={t('Time left')}
                         className={cn(
                             'flex items-center gap-2 rounded-xl px-3 py-1.5 font-mono text-lg font-bold tabular-nums',
                             urgent
@@ -511,13 +526,13 @@ export default function ExamPaper({
                         onClick={() => setConfirming(true)}
                         disabled={submitting}
                     >
-                        <Send aria-hidden /> Hand in
+                        <Send aria-hidden /> {t('Hand in')}
                     </Button>
                 </div>
                 <div
                     className="h-1 bg-muted"
                     role="progressbar"
-                    aria-label="Questions answered"
+                    aria-label={t('Questions answered')}
                     aria-valuemin={0}
                     aria-valuemax={questions.length}
                     aria-valuenow={answeredCount}
@@ -534,8 +549,9 @@ export default function ExamPaper({
             {warning && !urgent && (
                 <p className="mx-auto mt-4 flex max-w-6xl items-center gap-2 px-4 text-sm font-medium text-amber-800 dark:text-amber-200">
                     <AlertTriangle className="size-4" aria-hidden />
-                    Less than five minutes left. Your exam is handed in
-                    automatically when time runs out.
+                    {t(
+                        'Less than five minutes left. Your exam is handed in automatically when time runs out.',
+                    )}
                 </p>
             )}
 
@@ -550,14 +566,31 @@ export default function ExamPaper({
                                 id="question-title"
                                 className="text-sm font-semibold text-primary"
                             >
-                                Question {current + 1} of {questions.length}
+                                {t('Question {number} of {count}', {
+                                    number: current + 1,
+                                    count: questions.length,
+                                })}
                             </p>
                             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                {mark(question.marks)}{' '}
-                                {question.marks === 1 ? 'mark' : 'marks'}
                                 {exam.negative_marking &&
-                                    question.negative_marks > 0 &&
-                                    ` · −${mark(question.negative_marks)} if wrong`}
+                                question.negative_marks > 0
+                                    ? t(
+                                          '{count, plural, one {{marks} mark · −{negativeMarks} if wrong} other {{marks} marks · −{negativeMarks} if wrong}}',
+                                          {
+                                              count: question.marks,
+                                              marks: mark(question.marks),
+                                              negativeMarks: mark(
+                                                  question.negative_marks,
+                                              ),
+                                          },
+                                      )
+                                    : t(
+                                          '{count, plural, one {{marks} mark} other {{marks} marks}}',
+                                          {
+                                              count: question.marks,
+                                              marks: mark(question.marks),
+                                          },
+                                      )}
                                 <Button
                                     type="button"
                                     size="sm"
@@ -586,8 +619,8 @@ export default function ExamPaper({
                                         )}
                                     />
                                     {flags.includes(question.id)
-                                        ? 'Flagged'
-                                        : 'Flag for review'}
+                                        ? t('Flagged')
+                                        : t('Flag for review')}
                                 </Button>
                             </div>
                         </div>
@@ -608,7 +641,7 @@ export default function ExamPaper({
                                 disabled={current === 0}
                                 onClick={() => setCurrent((index) => index - 1)}
                             >
-                                <ChevronLeft aria-hidden /> Previous
+                                <ChevronLeft aria-hidden /> {t('Previous')}
                             </Button>
                             {current < questions.length - 1 ? (
                                 <Button
@@ -616,11 +649,12 @@ export default function ExamPaper({
                                         setCurrent((index) => index + 1)
                                     }
                                 >
-                                    Next <ChevronRight aria-hidden />
+                                    {t('Next')} <ChevronRight aria-hidden />
                                 </Button>
                             ) : (
                                 <Button onClick={() => setConfirming(true)}>
-                                    <Send aria-hidden /> Review and hand in
+                                    <Send aria-hidden />{' '}
+                                    {t('Review and hand in')}
                                 </Button>
                             )}
                         </div>
@@ -629,11 +663,14 @@ export default function ExamPaper({
 
                 <aside className="h-fit space-y-4 lg:sticky lg:top-24">
                     <nav
-                        aria-label="Questions"
+                        aria-label={t('Questions')}
                         className="rounded-2xl border bg-card p-4 shadow-sm"
                     >
                         <p className="text-sm font-semibold">
-                            {answeredCount} of {questions.length} answered
+                            {t('{answeredCount} of {count} answered', {
+                                answeredCount,
+                                count: questions.length,
+                            })}
                         </p>
                         <ol className="mt-3 grid grid-cols-6 gap-1.5 lg:grid-cols-5">
                             {questions.map((item, position) => {
@@ -650,7 +687,43 @@ export default function ExamPaper({
                                                     ? 'step'
                                                     : undefined
                                             }
-                                            aria-label={`Question ${position + 1}${done ? ', answered' : ', not answered'}${isFlagged ? ', flagged' : ''}`}
+                                            aria-label={
+                                                done
+                                                    ? isFlagged
+                                                        ? t(
+                                                              'Question {number}, answered, flagged',
+                                                              {
+                                                                  number:
+                                                                      position +
+                                                                      1,
+                                                              },
+                                                          )
+                                                        : t(
+                                                              'Question {number}, answered',
+                                                              {
+                                                                  number:
+                                                                      position +
+                                                                      1,
+                                                              },
+                                                          )
+                                                    : isFlagged
+                                                      ? t(
+                                                            'Question {number}, not answered, flagged',
+                                                            {
+                                                                number:
+                                                                    position +
+                                                                    1,
+                                                            },
+                                                        )
+                                                      : t(
+                                                            'Question {number}, not answered',
+                                                            {
+                                                                number:
+                                                                    position +
+                                                                    1,
+                                                            },
+                                                        )
+                                            }
                                             className={cn(
                                                 'relative flex aspect-square w-full items-center justify-center rounded-lg border text-xs font-semibold transition',
                                                 done
@@ -678,28 +751,28 @@ export default function ExamPaper({
                                     className="size-3 rounded bg-primary"
                                     aria-hidden
                                 />
-                                Answered
+                                {t('Answered')}
                             </li>
                             <li className="flex items-center gap-2">
                                 <span
                                     className="size-3 rounded border bg-background"
                                     aria-hidden
                                 />
-                                Not answered
+                                {t('Not answered')}
                             </li>
                             <li className="flex items-center gap-2">
                                 <span
                                     className="size-3 rounded-full bg-gold-500"
                                     aria-hidden
                                 />
-                                Flagged for review
+                                {t('Flagged for review')}
                             </li>
                         </ul>
                     </nav>
                     {exam.instructions && (
                         <details className="rounded-2xl border bg-card p-4 text-sm shadow-sm">
                             <summary className="cursor-pointer font-semibold">
-                                Instructions
+                                {t('Instructions')}
                             </summary>
                             <p className="mt-2 whitespace-pre-line text-muted-foreground">
                                 {exam.instructions}
@@ -712,28 +785,40 @@ export default function ExamPaper({
             <Dialog open={confirming} onOpenChange={setConfirming}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Hand in your exam?</DialogTitle>
+                        <DialogTitle>{t('Hand in your exam?')}</DialogTitle>
                         <DialogDescription>
-                            You cannot change your answers after handing in.
+                            {t(
+                                'You cannot change your answers after handing in.',
+                            )}
                         </DialogDescription>
                     </DialogHeader>
                     <ul className="space-y-1 text-sm">
                         <li>
-                            <strong>{answeredCount}</strong> of{' '}
-                            {questions.length} questions answered
+                            <RichText
+                                text={t(
+                                    '<strong>{answered}</strong> of {total} questions answered',
+                                    {
+                                        answered: answeredCount,
+                                        total: questions.length,
+                                    },
+                                )}
+                                tags={{
+                                    strong: (words) => <strong>{words}</strong>,
+                                }}
+                            />
                         </li>
                         {unanswered > 0 && (
                             <li className="text-amber-700 dark:text-amber-300">
-                                {unanswered} not answered
+                                {t('{unanswered} not answered', { unanswered })}
                             </li>
                         )}
                         {flagged > 0 && (
                             <li className="text-amber-700 dark:text-amber-300">
-                                {flagged} flagged for review
+                                {t('{flagged} flagged for review', { flagged })}
                             </li>
                         )}
                         <li className="text-muted-foreground">
-                            Time left: {formatLeft(left)}
+                            {t('Time left: {time}', { time: formatLeft(left) })}
                         </li>
                     </ul>
                     <DialogFooter>
@@ -741,13 +826,13 @@ export default function ExamPaper({
                             variant="ghost"
                             onClick={() => setConfirming(false)}
                         >
-                            Keep working
+                            {t('Keep working')}
                         </Button>
                         <Button
                             onClick={() => finish(false)}
                             disabled={submitting}
                         >
-                            {submitting && <Spinner />} Hand in now
+                            {submitting && <Spinner />} {t('Hand in now')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -759,7 +844,7 @@ export default function ExamPaper({
                     role="status"
                 >
                     <p className="flex items-center gap-2 rounded-xl border bg-card px-5 py-3 font-medium shadow-lg">
-                        <Spinner /> Handing in…
+                        <Spinner /> {t('Handing in…')}
                     </p>
                 </div>
             )}

@@ -1,5 +1,6 @@
 import FormField from '@/components/form-field';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useTranslation } from '@/hooks/use-translation';
 import type { Option } from '@/types';
 import type { EnumOption } from '@/types/people';
 
@@ -28,13 +29,15 @@ export default function AudienceFields({
     onAudienceChange,
     onClassChange,
 }: AudienceFieldsProps) {
+    const { t } = useTranslation();
+
     const classAllowed = audience === 'students' || audience === 'guardians';
 
     return (
         <>
             <FormField
                 id={`${idPrefix}-audience`}
-                label="Audience"
+                label={t('Audience')}
                 error={errors.audience}
                 required
             >
@@ -61,10 +64,12 @@ export default function AudienceFields({
             </FormField>
             <FormField
                 id={`${idPrefix}-class`}
-                label="Class"
+                label={t('Class')}
                 error={errors.school_class_id}
                 description={
-                    classAllowed ? undefined : 'Only for students or guardians.'
+                    classAllowed
+                        ? undefined
+                        : t('Only for students or guardians.')
                 }
             >
                 <NativeSelect
@@ -77,7 +82,7 @@ export default function AudienceFields({
                         )
                     }
                 >
-                    <option value="">Every class</option>
+                    <option value="">{t('Every class')}</option>
                     {classes.map((schoolClass) => (
                         <option key={schoolClass.id} value={schoolClass.id}>
                             {schoolClass.name}

@@ -24,6 +24,8 @@ import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
     bank as saveToBank,
@@ -94,36 +96,49 @@ function ResultsPanel({
     summary,
     can,
 }: Pick<Props, 'exam' | 'summary' | 'can'>) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const steps = [
         {
             key: 'pending',
-            title: 'Mark',
+            title: t('Mark|verb'),
             done: exam.results_status !== 'pending',
             text:
                 summary.to_mark > 0
-                    ? `${summary.to_mark} attempt${summary.to_mark === 1 ? '' : 's'} need written answers marked.`
+                    ? t(
+                          '{count, plural, one {# attempt needs written answers marked.} other {# attempts need written answers marked.}}',
+                          { count: summary.to_mark },
+                      )
                     : summary.sat > 0
-                      ? 'Everything handed in is marked.'
-                      : 'Nobody has handed in yet.',
+                      ? t('Everything handed in is marked.')
+                      : t('Nobody has handed in yet.'),
         },
         {
             key: 'approved',
-            title: 'Approve',
+            title: t('Approve'),
             done:
                 exam.results_status === 'approved' ||
                 exam.results_status === 'published',
             text: exam.results_approved_at
-                ? `Approved ${dateTime(exam.results_approved_at)}; marks are locked.`
-                : 'Locks the marks once the exam has ended and every attempt is marked.',
+                ? t('Approved {date}; marks are locked.', {
+                      date: dateTime(exam.results_approved_at),
+                  })
+                : t(
+                      'Locks the marks once the exam has ended and every attempt is marked.',
+                  ),
         },
         {
             key: 'published',
-            title: 'Publish',
+            title: t('Publish'),
             done: exam.results_status === 'published',
             text: exam.results_published_at
-                ? `Students and parents can see results since ${dateTime(exam.results_published_at)}.`
-                : 'Students and parents are told and can see their marks, answers and feedback.',
+                ? t('Students and parents can see results since {date}.', {
+                      date: dateTime(exam.results_published_at),
+                  })
+                : t(
+                      'Students and parents are told and can see their marks, answers and feedback.',
+                  ),
         },
     ];
 
@@ -135,11 +150,12 @@ function ResultsPanel({
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 id="results-workflow" className="text-lg font-semibold">
-                        Results
+                        {t('Results')}
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                        Students see nothing of their marks until results are
-                        published.
+                        {t(
+                            'Students see nothing of their marks until results are published.',
+                        )}
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -152,15 +168,15 @@ function ResultsPanel({
                             }
                             title={
                                 exam.state !== 'completed'
-                                    ? 'Available once the exam has ended'
+                                    ? t('Available once the exam has ended')
                                     : summary.to_mark > 0
-                                      ? 'Mark every written answer first'
+                                      ? t('Mark every written answer first')
                                       : undefined
                             }
                             size="sm"
                             onClick={() => post(approve.url(exam.id))}
                         >
-                            <Lock aria-hidden /> Approve results
+                            <Lock aria-hidden /> {t('Approve results')}
                         </Button>
                     )}
                     {exam.results_status === 'approved' && (
@@ -171,7 +187,8 @@ function ResultsPanel({
                                     variant="outline"
                                     onClick={() => remove(reopen.url(exam.id))}
                                 >
-                                    <LockOpen aria-hidden /> Reopen marking
+                                    <LockOpen aria-hidden />{' '}
+                                    {t('Reopen marking')}
                                 </Button>
                             )}
                             {can.publish_results && (
@@ -181,7 +198,7 @@ function ResultsPanel({
                                         post(publishResults.url(exam.id))
                                     }
                                 >
-                                    <Eye aria-hidden /> Publish results
+                                    <Eye aria-hidden /> {t('Publish results')}
                                 </Button>
                             )}
                         </>
@@ -193,7 +210,7 @@ function ResultsPanel({
                                 variant="outline"
                                 onClick={() => remove(withdraw.url(exam.id))}
                             >
-                                <EyeOff aria-hidden /> Withdraw results
+                                <EyeOff aria-hidden /> {t('Withdraw results')}
                             </Button>
                         )}
                 </div>
@@ -212,7 +229,7 @@ function ResultsPanel({
                             {step.done ? (
                                 <CheckCircle2
                                     className="size-4 text-emerald-600"
-                                    aria-label="Done"
+                                    aria-label={t('Done')}
                                 />
                             ) : (
                                 <span className="flex size-4 items-center justify-center rounded-full bg-muted text-[10px]">
@@ -239,6 +256,8 @@ export default function OnlineExamShow({
     questionTypes,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const [editing, setEditing] = useState<number | 'new' | null>(
         questions.length === 0 && can.edit_questions ? 'new' : null,
@@ -257,7 +276,7 @@ export default function OnlineExamShow({
                                 onClick={() => post(publish.url(exam.id))}
                                 disabled={questions.length === 0}
                             >
-                                <Send aria-hidden /> Publish exam
+                                <Send aria-hidden /> {t('Publish exam')}
                             </Button>
                         )}
                         {exam.status === 'published' &&
@@ -269,26 +288,28 @@ export default function OnlineExamShow({
                                         remove(unpublish.url(exam.id))
                                     }
                                 >
-                                    <Undo2 aria-hidden /> Back to draft
+                                    <Undo2 aria-hidden /> {t('Back to draft')}
                                 </Button>
                             )}
                         <Button asChild variant="outline">
                             <Link href={report(exam.id)}>
-                                <BarChart3 aria-hidden /> Report
+                                <BarChart3 aria-hidden /> {t('Report')}
                             </Link>
                         </Button>
                         {can.edit && (
                             <Button asChild variant="outline">
                                 <Link href={edit(exam.id)}>
-                                    <Pencil aria-hidden /> Settings
+                                    <Pencil aria-hidden /> {t('Settings')}
                                 </Link>
                             </Button>
                         )}
                         {can.delete && (
                             <ConfirmDelete
                                 action={destroy(exam.id)}
-                                title="Delete this exam?"
-                                description="The exam and its questions are removed. This cannot be undone."
+                                title={t('Delete this exam?')}
+                                description={t(
+                                    'The exam and its questions are removed. This cannot be undone.',
+                                )}
                             />
                         )}
                     </>
@@ -300,26 +321,39 @@ export default function OnlineExamShow({
                     {exam.state_label}
                 </TonePill>
                 <TonePill tone={balanced ? 'info' : 'warning'}>
-                    {questions.length} questions · {mark(exam.questions_total)}{' '}
-                    of {mark(exam.total_marks)} marks
+                    {t(
+                        '{count, plural, one {# question} other {# questions}} · {questionsTotal} of {totalMarks} marks',
+                        {
+                            count: questions.length,
+                            questionsTotal: mark(exam.questions_total),
+                            totalMarks: mark(exam.total_marks),
+                        },
+                    )}
                 </TonePill>
                 <TonePill tone="neutral">
-                    Pass mark {mark(exam.passing_marks)}
+                    {t('Pass mark {passingMarks}', {
+                        passingMarks: mark(exam.passing_marks),
+                    })}
                 </TonePill>
                 <TonePill tone="neutral">
-                    {exam.duration_minutes} min ·{' '}
-                    {exam.max_attempts === 1
-                        ? 'one attempt'
-                        : `${exam.max_attempts} attempts`}
+                    {t(
+                        '{count, plural, one {{durationMinutes} min · one attempt} other {{durationMinutes} min · # attempts}}',
+                        {
+                            count: exam.max_attempts,
+                            durationMinutes: exam.duration_minutes,
+                        },
+                    )}
                 </TonePill>
                 <TonePill tone="neutral">
                     {dateTime(exam.starts_at)} – {dateTime(exam.ends_at)}
                 </TonePill>
                 {exam.negative_marking && (
-                    <TonePill tone="warning">Negative marking</TonePill>
+                    <TonePill tone="warning">{t('Negative marking')}</TonePill>
                 )}
                 {(exam.shuffle_questions || exam.shuffle_options) && (
-                    <TonePill tone="neutral">Shuffled per student</TonePill>
+                    <TonePill tone="neutral">
+                        {t('Shuffled per student')}
+                    </TonePill>
                 )}
             </div>
 
@@ -331,14 +365,19 @@ export default function OnlineExamShow({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 id="paper-title" className="text-lg font-semibold">
-                            Question paper
+                            {t('Question paper')}
                         </h2>
                         {!balanced && questions.length > 0 && (
                             <p className="text-sm text-amber-700 dark:text-amber-300">
-                                The questions add up to{' '}
-                                {mark(exam.questions_total)} marks; the exam is
-                                out of {mark(exam.total_marks)}. They must match
-                                before you publish.
+                                {t(
+                                    'The questions add up to {questionsTotal} marks; the exam is out of {totalMarks}. They must match before you publish.',
+                                    {
+                                        questionsTotal: mark(
+                                            exam.questions_total,
+                                        ),
+                                        totalMarks: mark(exam.total_marks),
+                                    },
+                                )}
                             </p>
                         )}
                     </div>
@@ -350,15 +389,16 @@ export default function OnlineExamShow({
                                 variant="outline"
                                 onClick={() => setEditing('new')}
                             >
-                                <Plus aria-hidden /> Add question
+                                <Plus aria-hidden /> {t('Add question')}
                             </Button>
                         </div>
                     )}
                 </div>
                 {exam.locked && (
                     <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
-                        Students have started this exam, so the paper is locked
-                        and every student is marked against the same questions.
+                        {t(
+                            'Students have started this exam, so the paper is locked and every student is marked against the same questions.',
+                        )}
                     </p>
                 )}
 
@@ -391,7 +431,7 @@ export default function OnlineExamShow({
                             options={question.options}
                             answerKey={question.answer_key}
                             meta={
-                                question.from_bank ? ' · from the bank' : null
+                                question.from_bank ? t('from the bank') : null
                             }
                             actions={
                                 <>
@@ -401,8 +441,12 @@ export default function OnlineExamShow({
                                                 size="icon"
                                                 variant="ghost"
                                                 className="size-8"
-                                                aria-label="Save to question bank"
-                                                title="Save to question bank"
+                                                aria-label={t(
+                                                    'Save to question bank',
+                                                )}
+                                                title={t(
+                                                    'Save to question bank',
+                                                )}
                                                 onClick={() =>
                                                     post(
                                                         saveToBank.url(
@@ -420,7 +464,7 @@ export default function OnlineExamShow({
                                                 size="icon"
                                                 variant="ghost"
                                                 className="size-8"
-                                                aria-label="Move up"
+                                                aria-label={t('Move up')}
                                                 disabled={position === 0}
                                                 onClick={() =>
                                                     router.post(
@@ -440,7 +484,7 @@ export default function OnlineExamShow({
                                                 size="icon"
                                                 variant="ghost"
                                                 className="size-8"
-                                                aria-label="Move down"
+                                                aria-label={t('Move down')}
                                                 disabled={
                                                     position ===
                                                     questions.length - 1
@@ -463,7 +507,7 @@ export default function OnlineExamShow({
                                                 size="icon"
                                                 variant="ghost"
                                                 className="size-8"
-                                                aria-label="Edit question"
+                                                aria-label={t('Edit question')}
                                                 onClick={() =>
                                                     setEditing(question.id)
                                                 }
@@ -474,7 +518,9 @@ export default function OnlineExamShow({
                                                 size="icon"
                                                 variant="ghost"
                                                 className="size-8 text-destructive"
-                                                aria-label="Delete question"
+                                                aria-label={t(
+                                                    'Delete question',
+                                                )}
                                                 onClick={() =>
                                                     remove(
                                                         destroyQuestion.url(
@@ -507,7 +553,7 @@ export default function OnlineExamShow({
                 )}
                 {questions.length === 0 && editing === null && (
                     <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                        No questions yet.
+                        {t('No questions yet.')}
                     </p>
                 )}
             </section>
@@ -519,37 +565,48 @@ export default function OnlineExamShow({
                             id="students-title"
                             className="text-lg font-semibold"
                         >
-                            Students
+                            {t('Students')}
                         </h2>
                         <p className="text-sm text-muted-foreground">
-                            {summary.sat} of {summary.eligible} handed in
-                            {summary.in_progress > 0 &&
-                                ` · ${summary.in_progress} sitting now`}
-                            {summary.average !== null &&
-                                ` · average ${summary.average}%`}
+                            {[
+                                t('{sat} of {eligible} handed in', {
+                                    sat: summary.sat,
+                                    eligible: summary.eligible,
+                                }),
+                                summary.in_progress > 0 &&
+                                    t('{count} sitting now', {
+                                        count: summary.in_progress,
+                                    }),
+                                summary.average !== null &&
+                                    t('average {average}%', {
+                                        average: summary.average,
+                                    }),
+                            ]
+                                .filter(Boolean)
+                                .join(' · ')}
                         </p>
                     </div>
                     <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                         <table className="w-full text-sm">
                             <caption className="sr-only">
-                                Students and their results
+                                {t('Students and their results')}
                             </caption>
                             <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="px-4 py-2">
-                                        Rank
+                                        {t('Rank')}
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Student
+                                        {t('Student')}
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Status
+                                        {t('Status')}
                                     </th>
                                     <th
                                         scope="col"
                                         className="px-4 py-2 text-right"
                                     >
-                                        Score
+                                        {t('Score')}
                                     </th>
                                     <th
                                         scope="col"
@@ -558,10 +615,10 @@ export default function OnlineExamShow({
                                         %
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Grade
+                                        {t('Grade')}
                                     </th>
                                     <th scope="col" className="px-4 py-2">
-                                        Handed in
+                                        {t('Handed in')}
                                     </th>
                                 </tr>
                             </thead>
@@ -601,7 +658,7 @@ export default function OnlineExamShow({
                                             </TonePill>
                                             {row.submitted_by === 'timeout' && (
                                                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                                                    Time ran out
+                                                    {t('Time ran out')}
                                                 </span>
                                             )}
                                         </td>
@@ -627,8 +684,8 @@ export default function OnlineExamShow({
                                                     )}
                                                 >
                                                     {row.passed
-                                                        ? 'Pass'
-                                                        : 'Fail'}
+                                                        ? t('Pass')
+                                                        : t('Fail')}
                                                 </span>
                                             )}
                                         </td>
@@ -643,8 +700,9 @@ export default function OnlineExamShow({
                                             colSpan={7}
                                             className="px-4 py-6 text-center text-muted-foreground"
                                         >
-                                            No students are enrolled for this
-                                            exam.
+                                            {t(
+                                                'No students are enrolled for this exam.',
+                                            )}
                                         </td>
                                     </tr>
                                 )}
@@ -658,5 +716,5 @@ export default function OnlineExamShow({
 }
 
 OnlineExamShow.layout = {
-    breadcrumbs: [{ title: 'Online exams', href: index() }],
+    breadcrumbs: [{ title: msg('Online exams'), href: index() }],
 };

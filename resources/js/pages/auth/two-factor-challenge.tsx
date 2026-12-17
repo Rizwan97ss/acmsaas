@@ -13,6 +13,7 @@ import {
     InputOTPSlot,
 } from '@/components/ui/input-otp';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { login } from '@/routes';
 import { store } from '@/routes/two-factor/login';
@@ -20,20 +21,24 @@ import { store } from '@/routes/two-factor/login';
 const HALF = OTP_MAX_LENGTH / 2;
 
 export default function TwoFactorChallenge() {
+    const { t } = useTranslation();
+
     const [useRecovery, setUseRecovery] = useState(false);
     const [code, setCode] = useState('');
 
     setLayoutProps(
         useRecovery
             ? {
-                  title: 'Use a recovery code',
-                  description:
+                  title: t('Use a recovery code'),
+                  description: t(
                       'Enter one of the emergency recovery codes you saved when you turned on two-factor authentication. Each code works once.',
+                  ),
               }
             : {
-                  title: 'Two-factor authentication',
-                  description:
+                  title: t('Two-factor authentication'),
+                  description: t(
                       'Open your authenticator app and enter the 6-digit code for this account.',
+                  ),
               },
     );
 
@@ -45,7 +50,7 @@ export default function TwoFactorChallenge() {
 
     return (
         <>
-            <Head title="Two-factor authentication" />
+            <Head title={t('Two-factor authentication')} />
 
             <div className="mb-6 flex size-12 items-center justify-center rounded-xl bg-navy-50 text-navy-700 ring-1 ring-navy-100 dark:bg-navy-950 dark:text-navy-200 dark:ring-navy-800">
                 {useRecovery ? (
@@ -124,8 +129,9 @@ export default function TwoFactorChallenge() {
                                 />
                                 <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                                     <Smartphone className="size-3.5" />
-                                    Google Authenticator, Microsoft
-                                    Authenticator, 1Password, Authy…
+                                    {t(
+                                        'Google Authenticator, Microsoft Authenticator, 1Password, Authy…',
+                                    )}
                                 </p>
                             </div>
                         )}
@@ -137,27 +143,29 @@ export default function TwoFactorChallenge() {
                             disabled={processing}
                         >
                             {processing && <Spinner />}
-                            Verify and continue
+                            {t('Verify and continue')}
                         </Button>
 
                         <div className="space-y-2 text-center text-sm text-muted-foreground">
                             <p>
                                 {useRecovery
-                                    ? 'Have your phone again?'
-                                    : 'Lost access to your authenticator app?'}{' '}
+                                    ? t('Have your phone again?')
+                                    : t(
+                                          'Lost access to your authenticator app?',
+                                      )}{' '}
                                 <button
                                     type="button"
                                     className="font-medium text-foreground underline decoration-neutral-300 underline-offset-4 hover:decoration-current dark:decoration-neutral-500"
                                     onClick={() => toggleMode(clearErrors)}
                                 >
                                     {useRecovery
-                                        ? 'Use an authentication code'
-                                        : 'Use a recovery code'}
+                                        ? t('Use an authentication code')
+                                        : t('Use a recovery code')}
                                 </button>
                             </p>
                             <p>
                                 <TextLink href={login()}>
-                                    Back to log in
+                                    {t('Back to log in')}
                                 </TextLink>
                             </p>
                         </div>

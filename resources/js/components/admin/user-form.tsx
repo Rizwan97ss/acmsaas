@@ -15,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/admin/users';
 import type { Option } from '@/types';
 
@@ -58,6 +59,8 @@ export default function UserForm({
     method,
     submitLabel,
 }: UserFormProps) {
+    const { t } = useTranslation();
+
     const isEditing = method === 'put';
     const canChooseSchool = schools.length > 0;
 
@@ -122,15 +125,15 @@ export default function UserForm({
         <form onSubmit={submit} className="grid gap-6 lg:grid-cols-3">
             <Card className="lg:col-span-2">
                 <CardHeader>
-                    <CardTitle>Account</CardTitle>
+                    <CardTitle>{t('Account')}</CardTitle>
                     <CardDescription>
-                        Contact details are encrypted at rest.
+                        {t('Contact details are encrypted at rest.')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-5 sm:grid-cols-2">
                     <FormField
                         id="name"
-                        label="Full name"
+                        label={t('Full name')}
                         error={form.errors.name}
                         required
                     >
@@ -146,7 +149,7 @@ export default function UserForm({
                     </FormField>
                     <FormField
                         id="email"
-                        label="Email"
+                        label={t('Email')}
                         error={form.errors.email}
                         required
                     >
@@ -163,7 +166,7 @@ export default function UserForm({
                     </FormField>
                     <FormField
                         id="phone"
-                        label="Phone"
+                        label={t('Phone')}
                         error={form.errors.phone}
                     >
                         <Input
@@ -179,16 +182,20 @@ export default function UserForm({
                     {canChooseSchool && (
                         <FormField
                             id="school_id"
-                            label="School"
+                            label={t('School')}
                             error={form.errors.school_id}
-                            description="Leave empty for a platform account."
+                            description={t(
+                                'Leave empty for a platform account.',
+                            )}
                         >
                             <NativeSelect
                                 id="school_id"
                                 value={form.data.school_id ?? ''}
                                 onChange={(e) => changeSchool(e.target.value)}
                             >
-                                <option value="">Platform (no school)</option>
+                                <option value="">
+                                    {t('Platform (no school)')}
+                                </option>
                                 {schools.map((school) => (
                                     <option key={school.id} value={school.id}>
                                         {school.name}
@@ -199,12 +206,12 @@ export default function UserForm({
                     )}
                     <FormField
                         id="password"
-                        label={isEditing ? 'New password' : 'Password'}
+                        label={isEditing ? t('New password') : t('Password')}
                         error={form.errors.password}
                         required={!isEditing}
                         description={
                             isEditing
-                                ? 'Leave blank to keep the current password.'
+                                ? t('Leave blank to keep the current password.')
                                 : undefined
                         }
                     >
@@ -221,7 +228,7 @@ export default function UserForm({
                     </FormField>
                     <FormField
                         id="password_confirmation"
-                        label="Confirm password"
+                        label={t('Confirm password')}
                         error={form.errors.password_confirmation}
                         required={!isEditing}
                     >
@@ -246,7 +253,9 @@ export default function UserForm({
                                 form.setData('is_active', checked === true)
                             }
                         />
-                        <Label htmlFor="is_active">Account is active</Label>
+                        <Label htmlFor="is_active">
+                            {t('Account is active')}
+                        </Label>
                         <InputError message={form.errors.is_active} />
                     </div>
                 </CardContent>
@@ -254,14 +263,16 @@ export default function UserForm({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Roles</CardTitle>
+                    <CardTitle>{t('Roles')}</CardTitle>
                     <CardDescription>
-                        You can only assign roles whose permissions you hold.
+                        {t(
+                            'You can only assign roles whose permissions you hold.',
+                        )}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
                     <fieldset className="space-y-3">
-                        <legend className="sr-only">Roles</legend>
+                        <legend className="sr-only">{t('Roles')}</legend>
                         {availableRoles.map((role) => (
                             <div
                                 key={role.id}
@@ -292,7 +303,7 @@ export default function UserForm({
                         ))}
                         {availableRoles.length === 0 && (
                             <p className="text-sm text-muted-foreground">
-                                No roles available.
+                                {t('No roles available.')}
                             </p>
                         )}
                     </fieldset>
@@ -305,7 +316,7 @@ export default function UserForm({
                     {submitLabel}
                 </Button>
                 <Button variant="ghost" asChild>
-                    <Link href={index()}>Cancel</Link>
+                    <Link href={index()}>{t('Cancel')}</Link>
                 </Button>
             </div>
         </form>

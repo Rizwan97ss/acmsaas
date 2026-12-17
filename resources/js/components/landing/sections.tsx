@@ -1,5 +1,6 @@
 import { CheckCircle2 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import {
     audiences,
@@ -68,20 +69,22 @@ export function Container({
 }
 
 export function About() {
+    const { t } = useTranslation();
+
     return (
         <section aria-labelledby="about-title" className="py-20 md:py-28">
             <Container className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
                 <SectionHeading
                     id="about-title"
-                    eyebrow="Why we built it"
-                    title="Schools deserve software as thoughtful as their teaching."
+                    eyebrow={t('Why we built it')}
+                    title={t(
+                        'Schools deserve software as thoughtful as their teaching.',
+                    )}
                     align="left"
                 >
-                    Most schools juggle separate spreadsheets, registers and
-                    ledgers that never quite agree. This ERP replaces them with
-                    one connected system, so leaders see the whole picture,
-                    staff spend their time on students, and families always know
-                    where they stand.
+                    {t(
+                        'Most schools juggle separate spreadsheets, registers and ledgers that never quite agree. This ERP replaces them with one connected system, so leaders see the whole picture, staff spend their time on students, and families always know where they stand.',
+                    )}
                 </SectionHeading>
                 <div className="grid gap-4">
                     {values.map((value, index) => (
@@ -99,9 +102,11 @@ export function About() {
                                 <value.icon className="size-5" aria-hidden />
                             </span>
                             <div>
-                                <h3 className="font-semibold">{value.title}</h3>
+                                <h3 className="font-semibold">
+                                    {t(value.title)}
+                                </h3>
                                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                                    {value.text}
+                                    {t(value.text)}
                                 </p>
                             </div>
                         </Reveal>
@@ -113,6 +118,8 @@ export function About() {
 }
 
 export function Modules({ count }: { count: number }) {
+    const { t } = useTranslation();
+
     return (
         <section
             id="modules"
@@ -122,13 +129,15 @@ export function Modules({ count }: { count: number }) {
             <Container>
                 <SectionHeading
                     id="modules-title"
-                    eyebrow="Modules"
-                    title="Everything your school runs on, already connected."
+                    eyebrow={t('Modules')}
+                    title={t(
+                        'Everything your school runs on, already connected.',
+                    )}
                 >
-                    {count} permission-controlled modules share one set of
-                    records, so an admission becomes an enrolment, a fee becomes
-                    a ledger entry, and an absence reaches the right parent
-                    automatically.
+                    {t(
+                        '{count} permission-controlled modules share one set of records, so an admission becomes an enrolment, a fee becomes a ledger entry, and an absence reaches the right parent automatically.',
+                        { count },
+                    )}
                 </SectionHeading>
                 <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {modules.map((module, index) => (
@@ -151,10 +160,10 @@ export function Modules({ count }: { count: number }) {
                                 <module.icon className="size-5" aria-hidden />
                             </span>
                             <h3 className="relative mt-5 text-lg font-semibold">
-                                {module.title}
+                                {t(module.title)}
                             </h3>
                             <p className="relative mt-1 text-sm text-muted-foreground">
-                                {module.text}
+                                {t(module.text)}
                             </p>
                             <ul className="relative mt-4 space-y-2 text-sm">
                                 {module.points.map((point) => (
@@ -163,7 +172,7 @@ export function Modules({ count }: { count: number }) {
                                             className="mt-0.5 size-4 shrink-0 text-emerald-500"
                                             aria-hidden
                                         />
-                                        <span>{point}</span>
+                                        <span>{t(point)}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -176,16 +185,19 @@ export function Modules({ count }: { count: number }) {
 }
 
 export function WhyUs() {
+    const { t } = useTranslation();
+
     return (
         <section aria-labelledby="why-title" className="py-20 md:py-28">
             <Container>
                 <SectionHeading
                     id="why-title"
-                    eyebrow="Why choose us"
-                    title="Designed around how schools actually work."
+                    eyebrow={t('Why choose us')}
+                    title={t('Designed around how schools actually work.')}
                 >
-                    Approvals, privacy and the people involved in every task are
-                    built in from the start, not added later.
+                    {t(
+                        'Approvals, privacy and the people involved in every task are built in from the start, not added later.',
+                    )}
                 </SectionHeading>
                 <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                     {reasons.map((reason, index) => (
@@ -197,9 +209,9 @@ export function WhyUs() {
                             <span className="absolute top-0 left-0 flex size-10 items-center justify-center rounded-xl bg-navy-50 text-navy-700 ring-1 ring-navy-100 dark:bg-navy-500/15 dark:text-navy-200 dark:ring-navy-500/20">
                                 <reason.icon className="size-5" aria-hidden />
                             </span>
-                            <h3 className="font-semibold">{reason.title}</h3>
+                            <h3 className="font-semibold">{t(reason.title)}</h3>
                             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                                {reason.text}
+                                {t(reason.text)}
                             </p>
                         </Reveal>
                     ))}
@@ -210,6 +222,8 @@ export function WhyUs() {
 }
 
 export function HowItWorks() {
+    const { t } = useTranslation();
+
     return (
         <section
             id="how-it-works"
@@ -223,17 +237,18 @@ export function HowItWorks() {
             <Container className="relative">
                 <Reveal className="mx-auto max-w-3xl text-center">
                     <p className="text-sm font-semibold tracking-wider text-gold-300 uppercase">
-                        How it works
+                        {t('How it works')}
                     </p>
                     <h2
                         id="how-title"
                         className="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl"
                     >
-                        Up and running in four clear steps.
+                        {t('Up and running in four clear steps.')}
                     </h2>
                     <p className="mt-4 text-lg text-white/75">
-                        A built-in setup checklist tracks your progress, so
-                        nothing important is missed.
+                        {t(
+                            'A built-in setup checklist tracks your progress, so nothing important is missed.',
+                        )}
                     </p>
                 </Reveal>
                 <ol className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -257,12 +272,14 @@ export function HowItWorks() {
                             </div>
                             <h3 className="mt-5 font-semibold">
                                 <span className="sr-only">
-                                    Step {index + 1}:{' '}
+                                    {t('Step {number}:', {
+                                        number: index + 1,
+                                    })}{' '}
                                 </span>
-                                {step.title}
+                                {t(step.title)}
                             </h3>
                             <p className="mt-2 text-sm leading-relaxed text-white/70">
-                                {step.text}
+                                {t(step.text)}
                             </p>
                         </Reveal>
                     ))}
@@ -273,6 +290,8 @@ export function HowItWorks() {
 }
 
 export function UseCases() {
+    const { t } = useTranslation();
+
     return (
         <section
             id="use-cases"
@@ -282,8 +301,10 @@ export function UseCases() {
             <Container>
                 <SectionHeading
                     id="use-cases-title"
-                    eyebrow="Who it’s for"
-                    title="One system, shaped to every school and every role."
+                    eyebrow={t('Who it’s for')}
+                    title={t(
+                        'One system, shaped to every school and every role.',
+                    )}
                 />
                 <div className="mt-14 grid gap-5 md:grid-cols-3">
                     {useCases.map((useCase, index) => (
@@ -301,10 +322,10 @@ export function UseCases() {
                                 <useCase.icon className="size-5" aria-hidden />
                             </span>
                             <h3 className="mt-4 text-lg font-semibold">
-                                {useCase.title}
+                                {t(useCase.title)}
                             </h3>
                             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                                {useCase.text}
+                                {t(useCase.text)}
                             </p>
                         </Reveal>
                     ))}
@@ -312,15 +333,15 @@ export function UseCases() {
                 <Reveal className="mt-8 overflow-hidden rounded-3xl border bg-card shadow-sm">
                     <table className="w-full text-left text-sm">
                         <caption className="sr-only">
-                            What each role gets
+                            {t('What each role gets')}
                         </caption>
                         <thead className="bg-gradient-to-r from-navy-50 via-royal-50 to-gold-50 text-xs tracking-wider text-navy-900/70 uppercase dark:from-navy-500/10 dark:via-royal-500/10 dark:to-gold-500/10 dark:text-navy-100/80">
                             <tr>
                                 <th scope="col" className="px-6 py-3">
-                                    Role
+                                    {t('Role')}
                                 </th>
                                 <th scope="col" className="px-6 py-3">
-                                    What they get
+                                    {t('What they get')}
                                 </th>
                             </tr>
                         </thead>
@@ -331,10 +352,10 @@ export function UseCases() {
                                         scope="row"
                                         className="px-6 py-4 font-semibold whitespace-nowrap"
                                     >
-                                        {audience.role}
+                                        {t(audience.role)}
                                     </th>
                                     <td className="px-6 py-4 text-muted-foreground">
-                                        {audience.gets}
+                                        {t(audience.gets)}
                                     </td>
                                 </tr>
                             ))}

@@ -1,7 +1,10 @@
 import { Head } from '@inertiajs/react';
 import { Printer } from 'lucide-react';
 import type { ReactNode } from 'react';
+import RichText from '@/components/locale/rich-text';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 
 type Props = {
     certificate: {
@@ -25,10 +28,10 @@ type Props = {
 };
 
 const eyebrow: Record<string, string> = {
-    bonafide: 'Bonafide Certificate',
-    character: 'Character Certificate',
-    transfer: 'Transfer Certificate',
-    achievement: 'Award of Excellence',
+    bonafide: msg('Bonafide Certificate'),
+    character: msg('Character Certificate'),
+    transfer: msg('Transfer Certificate'),
+    achievement: msg('Award of Excellence'),
 };
 
 /** Decorative corner flourish, rotated into each corner. */
@@ -63,6 +66,8 @@ function Corner({ className }: { className: string }) {
 
 /** A gold rosette seal with the school's initials. */
 function Seal({ school }: { school: string }) {
+    const { t } = useTranslation();
+
     const initials = school
         .split(/\s+/)
         .filter(Boolean)
@@ -118,7 +123,9 @@ function Seal({ school }: { school: string }) {
                 fill="#78350f"
             >
                 <textPath href="#seal-ring" startOffset="2%">
-                    OFFICIAL SEAL ★ {school.toUpperCase().slice(0, 34)} ★
+                    {t('OFFICIAL SEAL ★ {school} ★', {
+                        school: school.toUpperCase().slice(0, 34),
+                    })}
                 </textPath>
             </text>
             <text
@@ -161,6 +168,8 @@ function emphasise(body: string, name: string): ReactNode[] {
  * watermark; the QR code opens the public verification page.
  */
 export default function CertificatePrint({ certificate, school }: Props) {
+    const { t } = useTranslation();
+
     const watermark =
         certificate.status === 'draft'
             ? 'DRAFT'
@@ -183,11 +192,12 @@ export default function CertificatePrint({ certificate, school }: Props) {
             `}</style>
             <div className="mx-auto mb-4 flex max-w-[297mm] items-center justify-between gap-3 px-4 print:hidden">
                 <p className="text-sm text-slate-600">
-                    Print on A4, landscape, margins None, Background graphics
-                    on.
+                    {t(
+                        'Print on A4, landscape, margins None, Background graphics on.',
+                    )}
                 </p>
                 <Button onClick={() => window.print()}>
-                    <Printer aria-hidden /> Print
+                    <Printer aria-hidden /> {t('Print')}
                 </Button>
             </div>
 
@@ -238,7 +248,7 @@ export default function CertificatePrint({ certificate, school }: Props) {
                     </header>
 
                     <p className="mt-[7mm] text-[9pt] font-semibold tracking-[0.4em] text-gold-700 uppercase">
-                        {eyebrow[certificate.type] ?? 'Certificate'}
+                        {t(eyebrow[certificate.type] ?? msg('Certificate'))}
                     </p>
                     <h1 className="mt-[1.5mm] font-display text-[40pt] leading-none text-navy-950">
                         {certificate.title}
@@ -253,7 +263,7 @@ export default function CertificatePrint({ certificate, school }: Props) {
                     </div>
 
                     <p className="mt-[6mm] text-[9pt] tracking-[0.3em] text-navy-700 uppercase">
-                        Presented to
+                        {t('Presented to')}
                     </p>
                     <p className="mt-[1mm] border-b-2 border-gold-400 px-[10mm] pb-[1mm] font-display text-[32pt] leading-tight text-navy-900 italic">
                         {certificate.student}
@@ -273,14 +283,27 @@ export default function CertificatePrint({ certificate, school }: Props) {
                             />
                             <div className="text-[8pt] leading-snug text-navy-800">
                                 <p>
-                                    Serial no.{' '}
-                                    <span className="font-mono font-semibold">
-                                        {certificate.serial_no}
-                                    </span>
+                                    <RichText
+                                        text={t(
+                                            'Serial no. <code>{number}</code>',
+                                            { number: certificate.serial_no },
+                                        )}
+                                        tags={{
+                                            code: (words) => (
+                                                <span className="font-mono font-semibold">
+                                                    {words}
+                                                </span>
+                                            ),
+                                        }}
+                                    />
                                 </p>
-                                <p>Date of issue: {issued}</p>
+                                <p>
+                                    {t('Date of issue: {issued}', { issued })}
+                                </p>
                                 <p className="mt-[1mm] text-[7pt] text-navy-600">
-                                    Scan the code to verify this certificate
+                                    {t(
+                                        'Scan the code to verify this certificate',
+                                    )}
                                 </p>
                             </div>
                         </div>
@@ -288,11 +311,15 @@ export default function CertificatePrint({ certificate, school }: Props) {
                         <div className="grid grid-cols-2 gap-[8mm] text-[9pt]">
                             <div className="text-center">
                                 <div className="mb-[1.5mm] h-px bg-navy-800/70" />
-                                <p className="font-semibold">Class Teacher</p>
+                                <p className="font-semibold">
+                                    {t('Class Teacher')}
+                                </p>
                             </div>
                             <div className="text-center">
                                 <div className="mb-[1.5mm] h-px bg-navy-800/70" />
-                                <p className="font-semibold">Principal</p>
+                                <p className="font-semibold">
+                                    {t('Principal')}
+                                </p>
                             </div>
                         </div>
                     </footer>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/hooks/use-translation';
 import { roster } from '@/routes/learning';
 
 type Student = { id: number; name: string; section_id: number };
@@ -24,6 +25,8 @@ export default function StudentChooser({
     /** Where to load the class roster from (defaults to the learning roster). */
     rosterUrl?: (query: Record<string, string>) => string;
 }) {
+    const { t } = useTranslation();
+
     const [restrict, setRestrict] = useState(value.length > 0);
     const [students, setStudents] = useState<Student[] | null>(null);
 
@@ -73,18 +76,18 @@ export default function StudentChooser({
                     }}
                 />
                 <Label htmlFor="restrict-students">
-                    Only selected students
+                    {t('Only selected students')}
                 </Label>
             </div>
             {restrict && (
                 <div className="max-h-60 overflow-y-auto rounded-xl border p-3">
                     {students === null ? (
                         <p className="text-sm text-muted-foreground">
-                            Loading students…
+                            {t('Loading students…')}
                         </p>
                     ) : students.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                            No students are enrolled here yet.
+                            {t('No students are enrolled here yet.')}
                         </p>
                     ) : (
                         <ul className="grid gap-2 sm:grid-cols-2">

@@ -28,6 +28,8 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { activate, destroy, suspend, update } from '@/routes/central/tenants';
 import {
     destroy as destroyDomain,
@@ -58,15 +60,17 @@ type Props = {
 };
 
 const eventText: Record<string, string> = {
-    'tenant.created': 'Created',
-    'tenant.updated': 'Details changed',
-    'tenant.suspended': 'Suspended',
-    'tenant.activated': 'Reactivated',
-    'tenant.domain_added': 'Domain added',
-    'tenant.domain_removed': 'Domain removed',
+    'tenant.created': msg('Created'),
+    'tenant.updated': msg('Details changed'),
+    'tenant.suspended': msg('Suspended'),
+    'tenant.activated': msg('Reactivated'),
+    'tenant.domain_added': msg('Domain added'),
+    'tenant.domain_removed': msg('Domain removed'),
 };
 
 export default function TenantShow({ tenant, stats, audit }: Props) {
+    const { t } = useTranslation();
+
     const { dateTime } = useFormat();
     const [deleting, setDeleting] = useState(false);
     const details = useForm({
@@ -91,7 +95,7 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                 <>
                     <Button asChild variant="outline">
                         <a href={tenant.url} target="_blank" rel="noreferrer">
-                            <ExternalLink aria-hidden /> Open
+                            <ExternalLink aria-hidden /> {t('Open|verb')}
                         </a>
                     </Button>
                     {tenant.status === 'active' && (
@@ -105,7 +109,7 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                                 )
                             }
                         >
-                            <Ban aria-hidden /> Suspend
+                            <Ban aria-hidden /> {t('Suspend')}
                         </Button>
                     )}
                     {tenant.status === 'suspended' && (
@@ -118,14 +122,14 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                                 )
                             }
                         >
-                            <Play aria-hidden /> Reactivate
+                            <Play aria-hidden /> {t('Reactivate')}
                         </Button>
                     )}
                     <Button
                         variant="destructive"
                         onClick={() => setDeleting(true)}
                     >
-                        <Trash2 aria-hidden /> Delete
+                        <Trash2 aria-hidden /> {t('Delete')}
                     </Button>
                 </>
             }
@@ -135,12 +139,16 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                     {tenant.status_label}
                 </TonePill>
                 <TonePill tone="neutral">
-                    <Database className="size-3" aria-hidden /> Own database
-                    {tenant.dedicated_db_user && ' · own database user'}
+                    <Database className="size-3" aria-hidden />{' '}
+                    {tenant.dedicated_db_user
+                        ? t('Own database · own database user')
+                        : t('Own database')}
                 </TonePill>
                 {tenant.suspended_at && (
                     <span className="text-muted-foreground">
-                        Suspended {dateTime(tenant.suspended_at)}
+                        {t('Suspended {date}', {
+                            date: dateTime(tenant.suspended_at),
+                        })}
                     </span>
                 )}
             </div>
@@ -148,18 +156,18 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
             {stats && (
                 <div className="grid gap-4 sm:grid-cols-3">
                     <StatCard
-                        label="User accounts"
+                        label={t('User accounts')}
                         value={stats.users}
                         icon={Users}
                         tone="violet"
                     />
                     <StatCard
-                        label="Students"
+                        label={t('Students')}
                         value={stats.students}
                         tone="sky"
                     />
                     <StatCard
-                        label="Branches"
+                        label={t('Branches')}
                         value={stats.branches}
                         tone="emerald"
                     />
@@ -171,10 +179,10 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                     onSubmit={saveDetails}
                     className="grid gap-4 rounded-2xl border bg-card p-5 shadow-sm"
                 >
-                    <h2 className="font-semibold">Details</h2>
+                    <h2 className="font-semibold">{t('Details')}</h2>
                     <FormField
                         id="name"
-                        label="Name"
+                        label={t('Name')}
                         required
                         error={details.errors.name}
                     >
@@ -188,7 +196,7 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                     </FormField>
                     <FormField
                         id="branches_mode"
-                        label="Campuses"
+                        label={t('Campuses')}
                         error={details.errors.branches_mode}
                     >
                         <NativeSelect
@@ -201,14 +209,16 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                                 )
                             }
                         >
-                            <option value="single">One campus</option>
-                            <option value="multi">Several branches</option>
+                            <option value="single">{t('One campus')}</option>
+                            <option value="multi">
+                                {t('Several branches')}
+                            </option>
                         </NativeSelect>
                     </FormField>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <FormField
                             id="contact_name"
-                            label="Contact person"
+                            label={t('Contact person')}
                             error={details.errors.contact_name}
                         >
                             <Input
@@ -224,7 +234,7 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                         </FormField>
                         <FormField
                             id="contact_email"
-                            label="Contact email"
+                            label={t('Contact email')}
                             error={details.errors.contact_email}
                         >
                             <Input
@@ -242,7 +252,7 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                     </div>
                     <FormField
                         id="notes"
-                        label="Internal notes"
+                        label={t('Internal notes')}
                         error={details.errors.notes}
                     >
                         <Textarea
@@ -256,13 +266,13 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                     </FormField>
                     <div>
                         <Button type="submit" disabled={details.processing}>
-                            {details.processing && <Spinner />} Save
+                            {details.processing && <Spinner />} {t('Save')}
                         </Button>
                     </div>
                 </form>
 
                 <section className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
-                    <h2 className="font-semibold">Addresses</h2>
+                    <h2 className="font-semibold">{t('Addresses')}</h2>
                     <ul className="space-y-2">
                         {tenant.domains.map((item) => (
                             <li
@@ -278,7 +288,9 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                                         {item.domain}
                                     </span>
                                     {item.is_primary && (
-                                        <TonePill tone="info">Main</TonePill>
+                                        <TonePill tone="info">
+                                            {t('Main|address')}
+                                        </TonePill>
                                     )}
                                 </span>
                                 {!item.is_primary && (
@@ -286,7 +298,9 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                                         size="icon"
                                         variant="ghost"
                                         className="size-8 text-destructive"
-                                        aria-label={`Remove ${item.domain}`}
+                                        aria-label={t('Remove {domain}', {
+                                            domain: item.domain,
+                                        })}
                                         onClick={() =>
                                             router.delete(
                                                 destroyDomain.url({
@@ -315,9 +329,11 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                     >
                         <FormField
                             id="domain"
-                            label="Add a custom domain"
+                            label={t('Add a custom domain')}
                             error={domain.errors.domain}
-                            description="Point its DNS at this server first."
+                            description={t(
+                                'Point its DNS at this server first.',
+                            )}
                             className="flex-1"
                         >
                             <Input
@@ -335,18 +351,18 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                             className="sm:mt-6"
                             disabled={domain.processing}
                         >
-                            Add
+                            {t('Add')}
                         </Button>
                     </form>
 
                     <div>
                         <h3 className="text-sm font-semibold">
-                            Recent activity
+                            {t('Recent activity')}
                         </h3>
                         <ul className="mt-2 space-y-1 text-sm">
                             {audit.length === 0 && (
                                 <li className="text-muted-foreground">
-                                    Nothing yet.
+                                    {t('Nothing yet.')}
                                 </li>
                             )}
                             {audit.map((entry) => (
@@ -355,7 +371,10 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                                     className="flex justify-between gap-3"
                                 >
                                     <span>
-                                        {eventText[entry.event] ?? entry.event}
+                                        {t(
+                                            eventText[entry.event] ??
+                                                entry.event,
+                                        )}
                                         {entry.admin && (
                                             <span className="text-muted-foreground">
                                                 {' '}
@@ -376,16 +395,20 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
             <Dialog open={deleting} onOpenChange={setDeleting}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Delete {tenant.name}?</DialogTitle>
+                        <DialogTitle>
+                            {t('Delete {tenant}?', { tenant: tenant.name })}
+                        </DialogTitle>
                         <DialogDescription>
-                            This drops the institute’s database, its database
-                            user and all its files. Every student, mark and
-                            invoice is gone for good. This cannot be undone.
+                            {t(
+                                'This drops the institute’s database, its database user and all its files. Every student, mark and invoice is gone for good. This cannot be undone.',
+                            )}
                         </DialogDescription>
                     </DialogHeader>
                     <FormField
                         id="confirm"
-                        label={`Type ${tenant.slug} to confirm`}
+                        label={t('Type {slug} to confirm', {
+                            slug: tenant.slug,
+                        })}
                         error={removal.errors.confirm}
                     >
                         <Input
@@ -399,7 +422,7 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                     </FormField>
                     <FormField
                         id="delete-password"
-                        label="Your password"
+                        label={t('Your password')}
                         error={removal.errors.password}
                     >
                         <Input
@@ -417,7 +440,7 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                             variant="ghost"
                             onClick={() => setDeleting(false)}
                         >
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button
                             variant="destructive"
@@ -432,7 +455,8 @@ export default function TenantShow({ tenant, stats, audit }: Props) {
                                 })
                             }
                         >
-                            {removal.processing && <Spinner />} Delete for good
+                            {removal.processing && <Spinner />}{' '}
+                            {t('Delete for good')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

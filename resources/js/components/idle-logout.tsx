@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { LogOut, TimerReset } from 'lucide-react';
+import RichText from '@/components/locale/rich-text';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -9,6 +10,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { IDLE_WARNING_SECONDS, useIdleLogout } from '@/hooks/use-idle-logout';
+import { useTranslation } from '@/hooks/use-translation';
 import { logout } from '@/routes';
 
 /**
@@ -16,6 +18,8 @@ import { logout } from '@/routes';
  * Any activity, or "Stay signed in", keeps the session alive.
  */
 export default function IdleLogout() {
+    const { t } = useTranslation();
+
     const { secondsLeft, staySignedIn } = useIdleLogout();
     const open = secondsLeft !== null;
     const seconds = secondsLeft ?? IDLE_WARNING_SECONDS;
@@ -64,17 +68,28 @@ export default function IdleLogout() {
                         </span>
                     </div>
                     <div className="space-y-1.5">
-                        <DialogTitle>Are you still there?</DialogTitle>
+                        <DialogTitle>{t('Are you still there?')}</DialogTitle>
                         <DialogDescription>
-                            For your security you’ll be signed out in{' '}
-                            <strong className="text-foreground tabular-nums">
-                                {seconds} {seconds === 1 ? 'second' : 'seconds'}
-                            </strong>{' '}
-                            because there has been no activity.
+                            <RichText
+                                text={t(
+                                    '{count, plural, one {For your security you’ll be signed out in <strong># second</strong> because there has been no activity.} other {For your security you’ll be signed out in <strong># seconds</strong> because there has been no activity.}}',
+                                    { count: seconds },
+                                )}
+                                tags={{
+                                    strong: (words) => (
+                                        <strong className="text-foreground tabular-nums">
+                                            {words}
+                                        </strong>
+                                    ),
+                                }}
+                            />
                         </DialogDescription>
                         <p className="sr-only" aria-live="assertive">
                             {seconds % 15 === 0 || seconds <= 10
-                                ? `${seconds} seconds until sign-out`
+                                ? t(
+                                      '{count, plural, one {# second until sign-out} other {# seconds until sign-out}}',
+                                      { count: seconds },
+                                  )
                                 : ''}
                         </p>
                     </div>
@@ -85,11 +100,11 @@ export default function IdleLogout() {
                         onClick={() => router.post(logout())}
                     >
                         <LogOut aria-hidden />
-                        Sign out now
+                        {t('Sign out now')}
                     </Button>
                     <Button onClick={staySignedIn} autoFocus>
                         <TimerReset aria-hidden />
-                        Stay signed in
+                        {t('Stay signed in')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

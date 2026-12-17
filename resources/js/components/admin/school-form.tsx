@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/admin/schools';
 import type { Option, School } from '@/types';
 import type { RouteFormDefinition } from '@/wayfinder';
@@ -22,6 +23,8 @@ export default function SchoolForm({
     action,
     submitLabel,
 }: SchoolFormProps) {
+    const { t } = useTranslation();
+
     return (
         <Form
             {...action}
@@ -32,12 +35,12 @@ export default function SchoolForm({
                 <>
                     <Card>
                         <CardHeader>
-                            <CardTitle>School details</CardTitle>
+                            <CardTitle>{t('School details')}</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-5 md:grid-cols-2">
                             <FormField
                                 id="name"
-                                label="Name"
+                                label={t('Name')}
                                 error={errors.name}
                                 required
                             >
@@ -51,10 +54,12 @@ export default function SchoolForm({
                             </FormField>
                             <FormField
                                 id="code"
-                                label="Code"
+                                label={t('Code')}
                                 error={errors.code}
                                 required
-                                description="Short unique identifier, e.g. GHS."
+                                description={t(
+                                    'Short unique identifier, e.g. GHS.',
+                                )}
                             >
                                 <Input
                                     id="code"
@@ -67,7 +72,7 @@ export default function SchoolForm({
                             </FormField>
                             <FormField
                                 id="email"
-                                label="Email"
+                                label={t('Email')}
                                 error={errors.email}
                             >
                                 <Input
@@ -79,7 +84,7 @@ export default function SchoolForm({
                             </FormField>
                             <FormField
                                 id="phone"
-                                label="Phone"
+                                label={t('Phone')}
                                 error={errors.phone}
                             >
                                 <Input
@@ -91,7 +96,7 @@ export default function SchoolForm({
                             </FormField>
                             <FormField
                                 id="address"
-                                label="Address"
+                                label={t('Address')}
                                 error={errors.address}
                                 className="md:col-span-2"
                             >
@@ -105,9 +110,11 @@ export default function SchoolForm({
                             {parents.length > 0 && (
                                 <FormField
                                     id="parent_id"
-                                    label="Branch of"
+                                    label={t('Branch of')}
                                     error={errors.parent_id}
-                                    description="Leave empty for an independent school."
+                                    description={t(
+                                        'Leave empty for an independent school.',
+                                    )}
                                 >
                                     <NativeSelect
                                         id="parent_id"
@@ -115,7 +122,7 @@ export default function SchoolForm({
                                         defaultValue={school?.parent_id ?? ''}
                                     >
                                         <option value="">
-                                            Independent school
+                                            {t('Independent school')}
                                         </option>
                                         {parents.map((parent) => (
                                             <option
@@ -146,7 +153,7 @@ export default function SchoolForm({
                                     htmlFor="is_active"
                                     className="text-sm font-medium"
                                 >
-                                    School is active
+                                    {t('School is active')}
                                 </label>
                             </div>
                         </CardContent>
@@ -154,21 +161,23 @@ export default function SchoolForm({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Logo</CardTitle>
+                            <CardTitle>{t('Logo')}</CardTitle>
                         </CardHeader>
                         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
                             {school?.logo_url && (
                                 <img
                                     src={school.logo_url}
-                                    alt={`${school.name} logo`}
+                                    alt={t('{school} logo', {
+                                        school: school.name,
+                                    })}
                                     className="size-16 rounded-lg border object-cover"
                                 />
                             )}
                             <FormField
                                 id="logo"
-                                label="Upload"
+                                label={t('Upload')}
                                 error={errors.logo}
-                                description="PNG, JPG or WebP, up to 1 MB."
+                                description={t('PNG, JPG or WebP, up to 1 MB.')}
                                 className="flex-1"
                             >
                                 <Input
@@ -191,7 +200,7 @@ export default function SchoolForm({
                                         value="1"
                                         className="size-4 accent-primary"
                                     />
-                                    Remove current logo
+                                    {t('Remove current logo')}
                                 </label>
                             )}
                         </CardContent>
@@ -215,7 +224,7 @@ export default function SchoolForm({
                             {submitLabel}
                         </Button>
                         <Button variant="ghost" asChild>
-                            <Link href={index()}>Cancel</Link>
+                            <Link href={index()}>{t('Cancel')}</Link>
                         </Button>
                     </div>
                 </>

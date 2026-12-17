@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
 import { useTableFilters } from '@/hooks/use-table-filters';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index } from '@/routes/admin/audit-logs';
 import type { AuditLog, Paginated } from '@/types';
 
@@ -19,6 +21,8 @@ type Props = {
 };
 
 function Changes({ log }: { log: AuditLog }) {
+    const { t } = useTranslation();
+
     const keys = [
         ...new Set([
             ...Object.keys(log.old_values ?? {}),
@@ -45,7 +49,9 @@ function Changes({ log }: { log: AuditLog }) {
                     className="size-3 transition-transform group-open:rotate-90"
                     aria-hidden
                 />
-                {keys.length} {keys.length === 1 ? 'field' : 'fields'}
+                {t('{count, plural, one {# field} other {# fields}}', {
+                    count: keys.length,
+                })}
             </summary>
             <dl className="mt-2 grid gap-1 text-xs">
                 {keys.map((key) => (
@@ -72,6 +78,8 @@ function Changes({ log }: { log: AuditLog }) {
 }
 
 export default function AuditLogsIndex({ logs, filters, events }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const { values, update } = useTableFilters(index.url(), {
         search: filters.search ?? '',
@@ -83,25 +91,25 @@ export default function AuditLogsIndex({ logs, filters, events }: Props) {
     const columns: Column<AuditLog>[] = [
         {
             key: 'when',
-            header: 'When',
+            header: t('When'),
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (log) => format.dateTime(log.created_at),
         },
         {
             key: 'who',
-            header: 'Who',
+            header: t('Who'),
             cell: (log) =>
                 log.user ? (
                     <span title={log.user.email}>{log.user.name}</span>
                 ) : (
                     <span className="text-muted-foreground">
-                        System / guest
+                        {t('System / guest')}
                     </span>
                 ),
         },
         {
             key: 'event',
-            header: 'Event',
+            header: t('Event'),
             cell: (log) => (
                 <Badge variant="outline" className="font-mono">
                     {log.event}
@@ -110,7 +118,7 @@ export default function AuditLogsIndex({ logs, filters, events }: Props) {
         },
         {
             key: 'subject',
-            header: 'Subject',
+            header: t('Subject'),
             cell: (log) =>
                 log.auditable_type
                     ? `${log.auditable_type} #${log.auditable_id}`
@@ -118,12 +126,12 @@ export default function AuditLogsIndex({ logs, filters, events }: Props) {
         },
         {
             key: 'changes',
-            header: 'Changes',
+            header: t('Changes'),
             cell: (log) => <Changes log={log} />,
         },
         {
             key: 'ip',
-            header: 'IP',
+            header: t('IP'),
             className: 'font-mono text-xs text-muted-foreground',
             cell: (log) => log.ip_address ?? '—',
         },
@@ -132,8 +140,10 @@ export default function AuditLogsIndex({ logs, filters, events }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Audit log"
-                description="Every sign-in, permission change and record change. Sensitive values are masked."
+                title={t('Audit log')}
+                description={t(
+                    'Every sign-in, permission change and record change. Sensitive values are masked.',
+                )}
             />
             <div className="flex flex-col gap-2 md:flex-row md:items-center">
                 <SearchInput
@@ -141,15 +151,15 @@ export default function AuditLogsIndex({ logs, filters, events }: Props) {
                     onChange={(search) =>
                         update({ search }, { debounce: true })
                     }
-                    placeholder="User name or email"
+                    placeholder={t('User name or email')}
                 />
                 <NativeSelect
-                    aria-label="Filter by event"
+                    aria-label={t('Filter by event')}
                     value={values.event}
                     onChange={(event) => update({ event: event.target.value })}
                     className="md:w-56"
                 >
-                    <option value="">All events</option>
+                    <option value="">{t('All events')}</option>
                     {events.map((event) => (
                         <option key={event} value={event}>
                             {event}
@@ -158,25 +168,25 @@ export default function AuditLogsIndex({ logs, filters, events }: Props) {
                 </NativeSelect>
                 <Input
                     type="date"
-                    aria-label="From date"
+                    aria-label={t('From date')}
                     value={values.from}
                     onChange={(event) => update({ from: event.target.value })}
                     className="md:w-40"
                 />
                 <Input
                     type="date"
-                    aria-label="To date"
+                    aria-label={t('To date')}
                     value={values.to}
                     onChange={(event) => update({ to: event.target.value })}
                     className="md:w-40"
                 />
             </div>
             <DataTable
-                caption="Audit log"
+                caption={t('Audit log')}
                 rows={logs.data}
                 columns={columns}
                 rowKey={(log) => log.id}
-                empty="No activity matches these filters."
+                empty={t('No activity matches these filters.')}
             />
             <Pagination meta={logs.meta} />
         </div>
@@ -184,5 +194,5 @@ export default function AuditLogsIndex({ logs, filters, events }: Props) {
 }
 
 AuditLogsIndex.layout = {
-    breadcrumbs: [{ title: 'Audit log', href: index() }],
+    breadcrumbs: [{ title: msg('Audit log'), href: index() }],
 };

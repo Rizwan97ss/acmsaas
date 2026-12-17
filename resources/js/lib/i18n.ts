@@ -84,6 +84,9 @@ export function createI18n(chain: string[]): I18n {
 
 export type TranslationValues = Record<string, string | number>;
 
+/** The t() of useTranslation(), for functions outside a component that are given it. */
+export type Translate = (key: string, values?: TranslationValues) => string;
+
 /** The English text of a key: without its context ("Mark|verb" is "Mark"). */
 export const sourceText = (key: string): string =>
     key.replace(/(?<=\S)\|[a-z][a-z ]*$/, '');

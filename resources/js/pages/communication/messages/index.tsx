@@ -15,6 +15,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useFormat } from '@/hooks/use-format';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
     destroy,
@@ -43,6 +45,8 @@ function ComposeDialog({
     contacts: Option[];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const [filter, setFilter] = useState('');
     const form = useForm({
         recipient_ids: [] as number[],
@@ -68,27 +72,31 @@ function ComposeDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-xl">
-                <DialogTitle>New message</DialogTitle>
+                <DialogTitle>{t('New message')}</DialogTitle>
                 <DialogDescription>
-                    Messages are private to the people in the conversation.
+                    {t(
+                        'Messages are private to the people in the conversation.',
+                    )}
                 </DialogDescription>
                 <form onSubmit={submit} className="grid gap-4">
                     <FormField
                         id="message-to"
-                        label={`To (${form.data.recipient_ids.length} selected)`}
+                        label={t('To ({count} selected)', {
+                            count: form.data.recipient_ids.length,
+                        })}
                         error={form.errors.recipient_ids}
                         required
                     >
                         <Input
                             id="message-to"
                             type="search"
-                            placeholder="Find a person…"
+                            placeholder={t('Find a person…')}
                             value={filter}
                             onChange={(e) => setFilter(e.target.value)}
                         />
                         <ul
                             className="max-h-40 overflow-y-auto rounded-md border p-1"
-                            aria-label="People you can message"
+                            aria-label={t('People you can message')}
                         >
                             {visible.map((contact) => {
                                 const checked =
@@ -114,14 +122,14 @@ function ComposeDialog({
                             })}
                             {visible.length === 0 && (
                                 <li className="px-2 py-1.5 text-sm text-muted-foreground">
-                                    No matches.
+                                    {t('No matches.')}
                                 </li>
                             )}
                         </ul>
                     </FormField>
                     <FormField
                         id="message-subject"
-                        label="Subject"
+                        label={t('Subject')}
                         error={form.errors.subject}
                         required
                     >
@@ -137,7 +145,7 @@ function ComposeDialog({
                     </FormField>
                     <FormField
                         id="message-body"
-                        label="Message"
+                        label={t('Message')}
                         error={form.errors.body}
                         required
                     >
@@ -160,7 +168,7 @@ function ComposeDialog({
                                 form.data.recipient_ids.length === 0
                             }
                         >
-                            <Send aria-hidden /> Send
+                            <Send aria-hidden /> {t('Send')}
                         </Button>
                     </div>
                 </form>
@@ -176,6 +184,8 @@ function Thread({
     conversation: ConversationDetail;
     canReply: boolean;
 }) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const bottom = useRef<HTMLDivElement>(null);
     const form = useForm({ body: '' });
@@ -203,7 +213,7 @@ function Thread({
                         asChild
                     >
                         <Link href={index()}>
-                            <ArrowLeft aria-hidden /> Inbox
+                            <ArrowLeft aria-hidden /> {t('Inbox')}
                         </Link>
                     </Button>
                     <h2 className="truncate font-semibold">
@@ -220,12 +230,12 @@ function Thread({
                     size="sm"
                     onClick={() => router.delete(destroy.url(conversation.id))}
                 >
-                    <LogOut aria-hidden /> Leave
+                    <LogOut aria-hidden /> {t('Leave|conversation')}
                 </Button>
             </div>
             <ol
                 className="flex-1 space-y-3 overflow-y-auto p-4"
-                aria-label="Messages"
+                aria-label={t('Messages')}
             >
                 {conversation.messages.map((message) => (
                     <li
@@ -246,7 +256,7 @@ function Thread({
                             {message.body}
                         </div>
                         <span className="text-[11px] text-muted-foreground">
-                            {message.mine ? 'You' : message.sender} ·{' '}
+                            {message.mine ? t('You') : message.sender} ·{' '}
                             {format.dateTime(message.sent_at)}
                         </span>
                     </li>
@@ -256,7 +266,7 @@ function Thread({
             {canReply ? (
                 <form onSubmit={submit} className="flex gap-2 border-t p-3">
                     <label htmlFor="reply-body" className="sr-only">
-                        Reply
+                        {t('Reply')}
                     </label>
                     <Textarea
                         id="reply-body"
@@ -264,21 +274,21 @@ function Thread({
                         onChange={(e) => form.setData('body', e.target.value)}
                         rows={2}
                         maxLength={5000}
-                        placeholder="Write a reply…"
+                        placeholder={t('Write a reply…')}
                         className="min-h-0 flex-1 resize-none"
                         required
                     />
                     <Button
                         type="submit"
                         disabled={form.processing || !form.data.body.trim()}
-                        aria-label="Send reply"
+                        aria-label={t('Send reply')}
                     >
                         <Send aria-hidden />
                     </Button>
                 </form>
             ) : (
                 <p className="border-t p-3 text-center text-xs text-muted-foreground">
-                    You can read messages but not reply.
+                    {t('You can read messages but not reply.')}
                 </p>
             )}
         </div>
@@ -291,25 +301,29 @@ export default function Messages({
     contacts,
     can,
 }: Props) {
+    const { t } = useTranslation();
+
     const format = useFormat();
     const [composing, setComposing] = useState(false);
 
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Messages"
-                description="Private conversations between staff and families."
+                title={t('Messages')}
+                description={t(
+                    'Private conversations between staff and families.',
+                )}
                 actions={
                     can.create ? (
                         <Button onClick={() => setComposing(true)}>
-                            <PenSquare aria-hidden /> New message
+                            <PenSquare aria-hidden /> {t('New message')}
                         </Button>
                     ) : null
                 }
             />
             <Card className="grid gap-0 overflow-hidden p-0 md:grid-cols-[18rem_1fr]">
                 <nav
-                    aria-label="Conversations"
+                    aria-label={t('Conversations')}
                     className={cn(
                         'border-b md:border-r md:border-b-0',
                         selected && 'hidden md:block',
@@ -321,7 +335,7 @@ export default function Messages({
                                 className="size-8 text-primary"
                                 aria-hidden
                             />
-                            No conversations yet.
+                            {t('No conversations yet.')}
                         </div>
                     ) : (
                         <ul className="max-h-[36rem] divide-y overflow-y-auto">
@@ -350,12 +364,12 @@ export default function Messages({
                                             >
                                                 {conversation.participants.join(
                                                     ', ',
-                                                ) || 'Only you'}
+                                                ) || t('Only you')}
                                             </span>
                                             {conversation.unread && (
                                                 <span
                                                     className="size-2 shrink-0 rounded-full bg-rose-500"
-                                                    aria-label="Unread"
+                                                    aria-label={t('Unread')}
                                                 />
                                             )}
                                         </div>
@@ -375,7 +389,7 @@ export default function Messages({
                     )}
                 </nav>
                 <section
-                    aria-label="Conversation"
+                    aria-label={t('Conversation')}
                     className={cn(!selected && 'hidden md:block')}
                 >
                     {selected ? (
@@ -386,7 +400,7 @@ export default function Messages({
                         />
                     ) : (
                         <div className="flex h-full min-h-[20rem] items-center justify-center p-8 text-sm text-muted-foreground">
-                            Choose a conversation to read it.
+                            {t('Choose a conversation to read it.')}
                         </div>
                     )}
                 </section>
@@ -402,5 +416,5 @@ export default function Messages({
 }
 
 Messages.layout = {
-    breadcrumbs: [{ title: 'Messages', href: index() }],
+    breadcrumbs: [{ title: msg('Messages'), href: index() }],
 };

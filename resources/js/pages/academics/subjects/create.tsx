@@ -1,5 +1,7 @@
 import SubjectForm from '@/components/academics/subject-form';
 import PageHeader from '@/components/page-header';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { create, index, store } from '@/routes/academics/subjects';
 
 export default function CreateSubject({
@@ -7,13 +9,15 @@ export default function CreateSubject({
 }: {
     types: { value: string; label: string }[];
 }) {
+    const { t } = useTranslation();
+
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-            <PageHeader title="New subject" />
+            <PageHeader title={t('New subject')} />
             <SubjectForm
                 types={types}
                 action={store.form()}
-                submitLabel="Create subject"
+                submitLabel={t('Create subject')}
             />
         </div>
     );
@@ -21,7 +25,7 @@ export default function CreateSubject({
 
 CreateSubject.layout = {
     breadcrumbs: [
-        { title: 'Subjects', href: index() },
-        { title: 'New', href: create() },
+        { title: msg('Subjects'), href: index() },
+        { title: msg('New'), href: create() },
     ],
 };

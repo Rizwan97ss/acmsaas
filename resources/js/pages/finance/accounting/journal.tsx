@@ -18,6 +18,8 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useFormat } from '@/hooks/use-format';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { journal, overview } from '@/routes/finance/accounting';
 import { store } from '@/routes/finance/accounting/journal';
 import type { Paginated } from '@/types';
@@ -45,6 +47,8 @@ function JournalDialog({
     accounts: Props['accounts'];
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
+
     const form = useForm({
         entry_date: new Date().toISOString().slice(0, 10),
         memo: '',
@@ -83,16 +87,17 @@ function JournalDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-2xl">
-                <DialogTitle>Manual journal entry</DialogTitle>
+                <DialogTitle>{t('Manual journal entry')}</DialogTitle>
                 <DialogDescription>
-                    For opening balances, donations and corrections. Debits must
-                    equal credits.
+                    {t(
+                        'For opening balances, donations and corrections. Debits must equal credits.',
+                    )}
                 </DialogDescription>
                 <form onSubmit={submit} className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
                         <FormField
                             id="je-date"
-                            label="Date"
+                            label={t('Date')}
                             error={form.errors.entry_date}
                             required
                         >
@@ -108,7 +113,7 @@ function JournalDialog({
                         </FormField>
                         <FormField
                             id="je-memo"
-                            label="Memo"
+                            label={t('Memo')}
                             error={form.errors.memo}
                             required
                         >
@@ -128,7 +133,7 @@ function JournalDialog({
                             className="grid items-start gap-2 sm:grid-cols-[1fr_8rem_8rem_auto]"
                         >
                             <NativeSelect
-                                aria-label="Account"
+                                aria-label={t('Account')}
                                 value={line.account_id}
                                 onChange={(e) =>
                                     setLine(i, {
@@ -144,11 +149,11 @@ function JournalDialog({
                             </NativeSelect>
                             <div>
                                 <Input
-                                    aria-label="Debit"
+                                    aria-label={t('Debit')}
                                     type="number"
                                     min={0}
                                     step="0.01"
-                                    placeholder="Debit"
+                                    placeholder={t('Debit')}
                                     value={line.debit}
                                     onChange={(e) =>
                                         setLine(i, {
@@ -164,11 +169,11 @@ function JournalDialog({
                                 />
                             </div>
                             <Input
-                                aria-label="Credit"
+                                aria-label={t('Credit')}
                                 type="number"
                                 min={0}
                                 step="0.01"
-                                placeholder="Credit"
+                                placeholder={t('Credit')}
                                 value={line.credit}
                                 onChange={(e) =>
                                     setLine(i, {
@@ -181,7 +186,7 @@ function JournalDialog({
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                aria-label="Remove line"
+                                aria-label={t('Remove line')}
                                 disabled={form.data.lines.length <= 2}
                                 onClick={() =>
                                     form.setData(
@@ -213,13 +218,15 @@ function JournalDialog({
                                 ])
                             }
                         >
-                            <Plus aria-hidden /> Add line
+                            <Plus aria-hidden /> {t('Add line')}
                         </Button>
                         <span
                             className={`text-sm tabular-nums ${balanced ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600'}`}
                         >
-                            Debits {debits.toFixed(2)} · Credits{' '}
-                            {credits.toFixed(2)}
+                            {t('Debits {debits} · Credits {credits}', {
+                                debits: debits.toFixed(2),
+                                credits: credits.toFixed(2),
+                            })}
                         </span>
                     </div>
                     <div className="flex justify-end">
@@ -227,7 +234,7 @@ function JournalDialog({
                             type="submit"
                             disabled={form.processing || !balanced}
                         >
-                            Post entry
+                            {t('Post entry')}
                         </Button>
                     </div>
                 </form>
@@ -237,6 +244,8 @@ function JournalDialog({
 }
 
 export default function Journal({ entries, accounts, can }: Props) {
+    const { t } = useTranslation();
+
     const money = useMoney();
     const format = useFormat();
     const [open, setOpen] = useState(false);
@@ -244,12 +253,14 @@ export default function Journal({ entries, accounts, can }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Journal"
-                description="Every posting in the ledger, newest first. Entries are never edited — corrections are reversals."
+                title={t('Journal')}
+                description={t(
+                    'Every posting in the ledger, newest first. Entries are never edited — corrections are reversals.',
+                )}
                 actions={
                     can.create && (
                         <Button onClick={() => setOpen(true)}>
-                            <Plus aria-hidden /> Manual entry
+                            <Plus aria-hidden /> {t('Manual entry')}
                         </Button>
                     )
                 }
@@ -268,12 +279,14 @@ export default function Journal({ entries, accounts, can }: Props) {
                             <TonePill
                                 tone={entry.is_reversal ? 'warning' : 'info'}
                             >
-                                {entry.is_reversal ? 'Reversal' : entry.source}
+                                {entry.is_reversal
+                                    ? t('Reversal')
+                                    : entry.source}
                             </TonePill>
                         </div>
                         <table className="w-full text-sm">
                             <caption className="sr-only">
-                                Lines of {entry.memo}
+                                {t('Lines of {memo}', { memo: entry.memo })}
                             </caption>
                             <tbody>
                                 {entry.lines.map((line, i) => (
@@ -307,7 +320,7 @@ export default function Journal({ entries, accounts, can }: Props) {
                 ))}
                 {entries.data.length === 0 && (
                     <li className="text-sm text-muted-foreground">
-                        No postings yet.
+                        {t('No postings yet.')}
                     </li>
                 )}
             </ul>
@@ -324,7 +337,7 @@ export default function Journal({ entries, accounts, can }: Props) {
 
 Journal.layout = {
     breadcrumbs: [
-        { title: 'Accounting', href: overview() },
-        { title: 'Journal', href: journal() },
+        { title: msg('Accounting'), href: overview() },
+        { title: msg('Journal'), href: journal() },
     ],
 };

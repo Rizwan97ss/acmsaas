@@ -14,6 +14,8 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useMoney } from '@/hooks/use-money';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { index, show } from '@/routes/operations/hostels';
 
 type HostelRow = HostelValues & {
@@ -32,6 +34,8 @@ type Props = {
 };
 
 export default function HostelsIndex({ hostels, types, wardens, can }: Props) {
+    const { t } = useTranslation();
+
     const [adding, setAdding] = useState(false);
     const money = useMoney();
     const beds = hostels.reduce((sum, hostel) => sum + hostel.beds, 0);
@@ -40,12 +44,15 @@ export default function HostelsIndex({ hostels, types, wardens, can }: Props) {
     return (
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <PageHeader
-                title="Hostels"
-                description={`${occupied} of ${beds} beds occupied across ${hostels.length} hostels.`}
+                title={t('Hostels')}
+                description={t(
+                    '{count, plural, one {{occupied} of {beds} beds occupied in # hostel.} other {{occupied} of {beds} beds occupied across # hostels.}}',
+                    { occupied, beds, count: hostels.length },
+                )}
                 actions={
                     can.create && (
                         <Button onClick={() => setAdding(true)}>
-                            <Plus aria-hidden /> Add hostel
+                            <Plus aria-hidden /> {t('Add hostel')}
                         </Button>
                     )
                 }
@@ -57,9 +64,11 @@ export default function HostelsIndex({ hostels, types, wardens, can }: Props) {
                         className="mx-auto size-8 text-muted-foreground"
                         aria-hidden
                     />
-                    <p className="mt-3 font-medium">No hostels yet</p>
+                    <p className="mt-3 font-medium">{t('No hostels yet')}</p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Add a hostel, then its rooms, then move students in.
+                        {t(
+                            'Add a hostel, then its rooms, then move students in.',
+                        )}
                     </p>
                 </div>
             ) : (
@@ -83,7 +92,7 @@ export default function HostelsIndex({ hostels, types, wardens, can }: Props) {
                                         </TonePill>
                                         {!hostel.is_active && (
                                             <TonePill tone="neutral">
-                                                Closed
+                                                {t('Closed')}
                                             </TonePill>
                                         )}
                                     </div>
@@ -96,7 +105,7 @@ export default function HostelsIndex({ hostels, types, wardens, can }: Props) {
                                         className="size-3.5"
                                         aria-hidden
                                     />
-                                    {hostel.warden ?? 'No warden assigned'}
+                                    {hostel.warden ?? t('No warden assigned')}
                                 </p>
                                 <div className="mt-auto pt-4">
                                     <ProgressBar
@@ -107,7 +116,10 @@ export default function HostelsIndex({ hostels, types, wardens, can }: Props) {
                                                   100
                                                 : 0
                                         }
-                                        label={`${hostel.occupied} / ${hostel.beds} beds`}
+                                        label={t('{occupied} / {beds} beds', {
+                                            occupied: hostel.occupied,
+                                            beds: hostel.beds,
+                                        })}
                                     />
                                     <p className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                                         <span className="inline-flex items-center gap-1">
@@ -115,15 +127,22 @@ export default function HostelsIndex({ hostels, types, wardens, can }: Props) {
                                                 className="size-3.5"
                                                 aria-hidden
                                             />{' '}
-                                            {hostel.rooms} rooms
+                                            {t(
+                                                '{rooms, plural, one {# room} other {# rooms}}',
+                                                {
+                                                    rooms: hostel.rooms,
+                                                },
+                                            )}
                                         </span>
                                         <span>
-                                            {money.format(
-                                                Math.round(
-                                                    hostel.monthly_fee * 100,
+                                            {t('{amount} / month', {
+                                                amount: money.format(
+                                                    Math.round(
+                                                        hostel.monthly_fee *
+                                                            100,
+                                                    ),
                                                 ),
-                                            )}{' '}
-                                            / month
+                                            })}
                                         </span>
                                     </p>
                                 </div>
@@ -135,9 +154,9 @@ export default function HostelsIndex({ hostels, types, wardens, can }: Props) {
 
             <Dialog open={adding} onOpenChange={setAdding}>
                 <DialogContent className="sm:max-w-2xl">
-                    <DialogTitle>Add a hostel</DialogTitle>
+                    <DialogTitle>{t('Add a hostel')}</DialogTitle>
                     <DialogDescription>
-                        You can add rooms on the next screen.
+                        {t('You can add rooms on the next screen.')}
                     </DialogDescription>
                     <HostelForm
                         hostel={null}
@@ -152,5 +171,5 @@ export default function HostelsIndex({ hostels, types, wardens, can }: Props) {
 }
 
 HostelsIndex.layout = {
-    breadcrumbs: [{ title: 'Hostels', href: index() }],
+    breadcrumbs: [{ title: msg('Hostels'), href: index() }],
 };

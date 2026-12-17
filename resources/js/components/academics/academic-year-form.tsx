@@ -12,6 +12,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/academics/academic-years';
 import type { Term } from '@/types';
 
@@ -35,6 +36,8 @@ export default function AcademicYearForm({
     method,
     submitLabel,
 }: Props) {
+    const { t } = useTranslation();
+
     const form = useForm<AcademicYearFormData>(
         initial ?? { name: '', starts_on: '', ends_on: '', terms: [] },
     );
@@ -54,7 +57,9 @@ export default function AcademicYearForm({
             ...form.data.terms,
             {
                 id: null,
-                name: `Term ${form.data.terms.length + 1}`,
+                name: t('Term {number}', {
+                    number: form.data.terms.length + 1,
+                }),
                 starts_on: '',
                 ends_on: '',
             },
@@ -70,12 +75,12 @@ export default function AcademicYearForm({
         <form onSubmit={submit} className="max-w-3xl space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Year</CardTitle>
+                    <CardTitle>{t('Year')}</CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-5 sm:grid-cols-3">
                     <FormField
                         id="name"
-                        label="Name"
+                        label={t('Name')}
                         error={errors.name}
                         required
                     >
@@ -91,7 +96,7 @@ export default function AcademicYearForm({
                     </FormField>
                     <FormField
                         id="starts_on"
-                        label="Starts"
+                        label={t('Starts')}
                         error={errors.starts_on}
                         required
                     >
@@ -107,7 +112,7 @@ export default function AcademicYearForm({
                     </FormField>
                     <FormField
                         id="ends_on"
-                        label="Ends"
+                        label={t('Ends')}
                         error={errors.ends_on}
                         required
                     >
@@ -126,9 +131,11 @@ export default function AcademicYearForm({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Terms</CardTitle>
+                    <CardTitle>{t('Terms')}</CardTitle>
                     <CardDescription>
-                        Terms must fall inside the year and must not overlap.
+                        {t(
+                            'Terms must fall inside the year and must not overlap.',
+                        )}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -137,10 +144,12 @@ export default function AcademicYearForm({
                             key={term.id ?? `new-${i}`}
                             className="grid items-start gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_1fr_1fr_auto]"
                         >
-                            <legend className="sr-only">Term {i + 1}</legend>
+                            <legend className="sr-only">
+                                {t('Term {number}', { number: i + 1 })}
+                            </legend>
                             <FormField
                                 id={`term-${i}-name`}
-                                label="Name"
+                                label={t('Name')}
                                 error={errors[`terms.${i}.name`]}
                             >
                                 <Input
@@ -154,7 +163,7 @@ export default function AcademicYearForm({
                             </FormField>
                             <FormField
                                 id={`term-${i}-starts`}
-                                label="Starts"
+                                label={t('Starts')}
                                 error={errors[`terms.${i}.starts_on`]}
                             >
                                 <Input
@@ -171,7 +180,7 @@ export default function AcademicYearForm({
                             </FormField>
                             <FormField
                                 id={`term-${i}-ends`}
-                                label="Ends"
+                                label={t('Ends')}
                                 error={errors[`terms.${i}.ends_on`]}
                             >
                                 <Input
@@ -191,7 +200,9 @@ export default function AcademicYearForm({
                                 variant="ghost"
                                 size="icon"
                                 className="sm:mt-6"
-                                aria-label={`Remove ${term.name}`}
+                                aria-label={t('Remove {term}', {
+                                    term: term.name,
+                                })}
                                 onClick={() =>
                                     form.setData(
                                         'terms',
@@ -212,7 +223,7 @@ export default function AcademicYearForm({
                         onClick={addTerm}
                         disabled={form.data.terms.length >= 6}
                     >
-                        <Plus aria-hidden /> Add term
+                        <Plus aria-hidden /> {t('Add term')}
                     </Button>
                 </CardContent>
             </Card>
@@ -222,7 +233,7 @@ export default function AcademicYearForm({
                     {submitLabel}
                 </Button>
                 <Button variant="ghost" asChild>
-                    <Link href={index()}>Cancel</Link>
+                    <Link href={index()}>{t('Cancel')}</Link>
                 </Button>
             </div>
         </form>

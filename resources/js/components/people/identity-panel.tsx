@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { IdCard, RefreshCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/hooks/use-translation';
 import { print, reissue } from '@/routes/people/id-cards';
 import PhotoUploader from './photo-uploader';
 
@@ -20,12 +21,14 @@ export default function IdentityPanel({
     photoUrl: string | null | undefined;
     canEdit: boolean;
 }) {
+    const { t } = useTranslation();
+
     const photoKind = type === 'parents' ? 'guardians' : type;
 
     return (
         <section
             className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
-            aria-label="Photo and ID card"
+            aria-label={t('Photo and ID card')}
         >
             <PhotoUploader
                 kind={photoKind}
@@ -45,7 +48,7 @@ export default function IdentityPanel({
                         )
                     }
                 >
-                    <IdCard aria-hidden /> Print ID card
+                    <IdCard aria-hidden /> {t('Print ID card')}
                 </Button>
                 {canEdit && (
                     <Button
@@ -53,7 +56,9 @@ export default function IdentityPanel({
                         onClick={() => {
                             if (
                                 window.confirm(
-                                    'Issue a new card? The QR code on the current card will stop working.',
+                                    t(
+                                        'Issue a new card? The QR code on the current card will stop working.',
+                                    ),
                                 )
                             ) {
                                 router.post(
@@ -64,7 +69,7 @@ export default function IdentityPanel({
                             }
                         }}
                     >
-                        <RefreshCcw aria-hidden /> Reissue card
+                        <RefreshCcw aria-hidden /> {t('Reissue card')}
                     </Button>
                 )}
             </div>
