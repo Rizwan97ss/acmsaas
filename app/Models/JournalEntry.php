@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToSchool;
+use App\Concerns\HasCurrency;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  *
  * @property int $id
  * @property int $school_id
+ * @property string $currency
  * @property CarbonImmutable $entry_date
  * @property string $memo
  * @property string|null $source_type
@@ -23,10 +25,10 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['school_id', 'entry_date', 'memo', 'source_type', 'source_id', 'reverses_id', 'created_by'])]
+#[Fillable(['school_id', 'currency', 'entry_date', 'memo', 'source_type', 'source_id', 'reverses_id', 'created_by'])]
 class JournalEntry extends Model
 {
-    use BelongsToSchool;
+    use BelongsToSchool, HasCurrency;
 
     /**
      * @return array<string, string>

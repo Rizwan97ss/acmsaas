@@ -30,6 +30,7 @@ type Expense = {
     category: string;
     expense_category_id: number;
     amount: number;
+    currency: string;
     spent_on: string;
     method: string;
     method_label: string;
@@ -69,7 +70,7 @@ function ExpenseDialog({
     methods: EnumOption[];
     onClose: () => void;
 }) {
-    const money = useMoney();
+    const money = useMoney(expense?.currency);
     const form = useForm({
         expense_category_id:
             expense?.expense_category_id ?? categories[0]?.id ?? '',
@@ -396,7 +397,7 @@ export default function ExpensesIndex({
                             </p>
                         </div>
                         <p className="text-lg font-bold tabular-nums">
-                            {money.format(expense.amount)}
+                            {money.format(expense.amount, expense.currency)}
                         </p>
                         <TonePill
                             tone={

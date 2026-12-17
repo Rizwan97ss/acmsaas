@@ -28,6 +28,7 @@ type Entry = {
     memo: string;
     source: string;
     is_reversal: boolean;
+    currency: string;
     lines: { account: string; debit: number; credit: number }[];
 };
 
@@ -284,12 +285,18 @@ export default function Journal({ entries, accounts, can }: Props) {
                                         </td>
                                         <td className="w-32 py-0.5 text-right tabular-nums">
                                             {line.debit > 0
-                                                ? money.format(line.debit)
+                                                ? money.format(
+                                                      line.debit,
+                                                      entry.currency,
+                                                  )
                                                 : ''}
                                         </td>
                                         <td className="w-32 py-0.5 text-right tabular-nums">
                                             {line.credit > 0
-                                                ? money.format(line.credit)
+                                                ? money.format(
+                                                      line.credit,
+                                                      entry.currency,
+                                                  )
                                                 : ''}
                                         </td>
                                     </tr>

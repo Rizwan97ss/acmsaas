@@ -23,13 +23,14 @@ type Props = {
         gross: number;
         deductions: number;
         net: number;
+        currency: string;
         unpaid_leave_days: number;
     };
 };
 
 export default function Payslip({ payslip }: Props) {
     const { tenant, branding } = usePage().props;
-    const money = useMoney();
+    const money = useMoney(payslip.currency);
     const month = new Date(`${payslip.period}-01T12:00:00Z`).toLocaleDateString(
         undefined,
         { month: 'long', year: 'numeric' },

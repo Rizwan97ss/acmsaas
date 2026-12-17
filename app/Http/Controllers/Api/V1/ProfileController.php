@@ -27,7 +27,7 @@ class ProfileController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'school' => $currentSchool->get()?->only(['id', 'name', 'code']),
-                'roles' => $user->roles()->pluck('name')->values(),
+                'roles' => $user->rolesInEffect()->pluck('name')->values(),
                 'permissions' => $user->permissionNames(),
                 'is_portal_user' => $isPortalUser,
                 'students' => $isPortalUser

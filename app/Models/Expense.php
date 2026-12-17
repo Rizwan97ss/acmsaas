@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\BelongsToSchool;
+use App\Concerns\HasCurrency;
 use App\Enums\ExpenseStatus;
 use App\Enums\PaymentMethod;
 use Carbon\CarbonImmutable;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property int $school_id
+ * @property string $currency
  * @property int $expense_category_id
  * @property string $number
  * @property string $payee
@@ -34,11 +36,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['school_id', 'expense_category_id', 'number', 'payee', 'description', 'amount', 'spent_on', 'method', 'reference', 'submitted_by'])]
+#[Fillable(['school_id', 'currency', 'expense_category_id', 'number', 'payee', 'description', 'amount', 'spent_on', 'method', 'reference', 'submitted_by'])]
 class Expense extends Model
 {
     /** @use HasFactory<ExpenseFactory> */
-    use Auditable, BelongsToSchool, HasFactory;
+    use Auditable, BelongsToSchool, HasCurrency, HasFactory;
 
     /**
      * @return array<string, string>

@@ -3,6 +3,7 @@
 namespace App\Multitenancy;
 
 use App\Enums\TenantStatus;
+use App\Enums\UserScope;
 use App\Models\Central\Tenant;
 use App\Models\Role;
 use App\Models\School;
@@ -70,6 +71,7 @@ class TenantProvisioner
                     'email' => Str::lower($data['owner_email']),
                     'password' => $data['owner_password'],
                     'school_id' => null,
+                    'scope' => UserScope::Platform,
                     'is_active' => true,
                     'email_verified_at' => now(),
                 ])->save();
@@ -85,7 +87,7 @@ class TenantProvisioner
                 $this->databases->drop($tenant);
             }
 
-            $tenant->delete();
+            $tenant->forceDelete();
 
             throw $exception;
         }
@@ -104,7 +106,8 @@ class TenantProvisioner
 
         $this->databases->drop($tenant);
         File::deleteDirectory(rtrim((string) config('multitenancy.storage_root'), '/\\').DIRECTORY_SEPARATOR.$tenant->id);
-        $tenant->delete();
+        // For good: a soft-deleted row would keep the address and domains taken.
+        $tenant->forceDelete();
     }
 
     /**

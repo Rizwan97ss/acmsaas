@@ -43,6 +43,6 @@ abstract class SchoolOwnedPolicy
 
     protected function sameSchool(User $user, Model $record): bool
     {
-        return $user->isPlatformUser() || $user->school_id === $record->getAttribute('school_id');
+        return $user->mayActIn($record->getAttribute('school_id'));
     }
 }

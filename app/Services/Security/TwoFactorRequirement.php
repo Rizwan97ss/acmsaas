@@ -31,7 +31,10 @@ class TwoFactorRequirement
 
     public function isStaff(User $user): bool
     {
-        return $user->roles()->with('parent')->get()->contains(
+        // Roles in additional schools count as well, whichever school is active.
+        $additional = Role::query()->with('parent')->whereKey($user->memberships()->whereNotNull('role_id')->pluck('role_id'))->get();
+
+        return $user->roles()->with('parent')->get()->concat($additional)->contains(
             fn (Role $role): bool => ! in_array($role->slug, self::COMMUNITY_ROLES, true)
                 && ! in_array($role->parent?->slug, self::COMMUNITY_ROLES, true),
         );

@@ -87,6 +87,10 @@ class TenantManager
             throw new RuntimeException("Tenant {$tenant->slug} is not active.");
         }
 
+        if (! $tenant->hasDatabase()) {
+            throw new TenantHasNoDatabase($tenant);
+        }
+
         if ($this->current?->id === $tenant->id) {
             return;
         }
@@ -198,6 +202,10 @@ class TenantManager
         /** @var array<string, mixed> $template */
         $template = $this->baseline['database.connections.tenant'];
 
+        if ($tenant->database === null) {
+            throw new TenantHasNoDatabase($tenant);
+        }
+
         if (config('multitenancy.database.driver') === 'sqlite') {
             return [
                 'driver' => 'sqlite',
@@ -212,6 +220,8 @@ class TenantManager
         return [
             ...$template,
             'driver' => 'mysql',
+            // Tenants moved to another server have their own host; the rest share the central one.
+            'host' => $tenant->db_host ?? $template['host'] ?? $central['host'] ?? null,
             'database' => $tenant->database,
             'username' => $tenant->db_username ?? $central['username'] ?? null,
             'password' => $tenant->db_username !== null ? $tenant->db_password : ($central['password'] ?? null),

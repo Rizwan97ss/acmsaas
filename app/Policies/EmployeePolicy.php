@@ -46,7 +46,7 @@ class EmployeePolicy
 
     private function allows(User $user, Employee $employee, string $action): bool
     {
-        $sameSchool = $user->isPlatformUser() || $user->school_id === $employee->school_id;
+        $sameSchool = $user->mayActIn($employee->school_id);
 
         return $sameSchool && $this->manageKind($user, $employee->is_teaching, $action);
     }

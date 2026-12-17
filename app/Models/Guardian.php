@@ -10,15 +10,20 @@ use Carbon\CarbonImmutable;
 use Database\Factories\GuardianFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 /**
- * A parent or guardian. One guardian may be linked to several students (siblings).
+ * A parent or guardian. One guardian may be linked to several students (siblings), also in
+ * different schools: school_id is the school that created the record, and every school with
+ * a linked student sees it too.
  *
  * @property int $id
  * @property int $school_id
@@ -48,6 +53,35 @@ class Guardian extends Model
      * @var list<string>
      */
     protected array $auditExclude = ['phone_index'];
+
+    /**
+     * @param  Builder<covariant Model>  $builder
+     */
+    protected static function applySchoolScope(Builder $builder, int $schoolId): void
+    {
+        $builder->where(fn (Builder $query) => $query
+            ->where('guardians.school_id', $schoolId)
+            ->orWhereExists(self::linkedIn($schoolId, correlated: true)));
+    }
+
+    public function isVisibleIn(int $schoolId): bool
+    {
+        return $this->school_id === $schoolId
+            || self::linkedIn($schoolId)->where('guardian_student.guardian_id', $this->id)->exists();
+    }
+
+    /**
+     * Links to current students of the school, matched to an outer `guardians` query when
+     * used as a subquery.
+     */
+    public static function linkedIn(int $schoolId, bool $correlated = false): QueryBuilder
+    {
+        return DB::table('guardian_student')
+            ->join('students', 'students.id', '=', 'guardian_student.student_id')
+            ->where('students.school_id', $schoolId)
+            ->whereNull('students.deleted_at')
+            ->when($correlated, fn (QueryBuilder $query) => $query->whereColumn('guardian_student.guardian_id', 'guardians.id'));
+    }
 
     /**
      * @return array<string, string>

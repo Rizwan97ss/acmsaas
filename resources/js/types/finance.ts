@@ -8,6 +8,7 @@ export type InvoiceSummary = {
     total: number;
     paid: number;
     balance: number;
+    currency: string;
     status: string;
     status_label: string;
     overdue: boolean;

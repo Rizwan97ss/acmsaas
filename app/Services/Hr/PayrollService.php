@@ -84,6 +84,7 @@ class PayrollService
 
                 Payslip::query()->create([
                     'school_id' => $schoolId,
+                    'currency' => $run->currency,
                     'payroll_run_id' => $run->id,
                     'employee_id' => $employee->id,
                     'breakdown' => ['basic' => $basic, 'allowances' => $allowances, 'deductions' => $deductions],

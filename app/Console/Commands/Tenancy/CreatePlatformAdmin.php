@@ -49,8 +49,8 @@ class CreatePlatformAdmin extends Command
             return self::FAILURE;
         }
 
-        $admin = PlatformAdmin::query()->firstOrNew(['email' => $email]);
-        $admin->forceFill(['name' => $this->option('name') ?: ($admin->name ?? Str::before($email, '@')), 'password' => $password])->save();
+        $admin = PlatformAdmin::withTrashed()->firstOrNew(['email' => $email]);
+        $admin->forceFill(['name' => $this->option('name') ?: ($admin->name ?? Str::before($email, '@')), 'password' => $password, 'is_active' => true, 'deleted_at' => null])->save();
 
         $this->components->info("Platform admin {$email} is ready.");
 

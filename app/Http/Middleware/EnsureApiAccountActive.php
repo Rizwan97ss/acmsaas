@@ -29,7 +29,7 @@ class EnsureApiAccountActive
 
         $school = $this->currentSchool->get();
 
-        abort_if(! $user->is_active || ($user->school_id !== null && ($school === null || ! $school->is_active)), 403, __('This account has been deactivated.'));
+        abort_if(! $user->is_active || (! $user->isPlatformUser() && ($school === null || ! $school->is_active)), 403, __('This account has been deactivated.'));
         abort_if($school === null, 403, __('This account is not linked to a school.'));
 
         return $next($request);

@@ -177,6 +177,6 @@ class OnlineExamScope
 
     private function sameSchool(User $user, OnlineExam $exam): bool
     {
-        return $user->isPlatformUser() || $user->school_id === $exam->school_id;
+        return $user->mayActIn($exam->school_id);
     }
 }

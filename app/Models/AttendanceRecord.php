@@ -18,13 +18,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $section_id
  * @property int $student_id
  * @property CarbonImmutable $date
+ * @property int|null $period_id
  * @property AttendanceStatus $status
  * @property string|null $remarks
  * @property int|null $marked_by
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['school_id', 'academic_year_id', 'section_id', 'student_id', 'date', 'status', 'remarks', 'marked_by'])]
+#[Fillable(['school_id', 'academic_year_id', 'section_id', 'student_id', 'date', 'period_id', 'status', 'remarks', 'marked_by'])]
 class AttendanceRecord extends Model
 {
     /** @use HasFactory<AttendanceRecordFactory> */

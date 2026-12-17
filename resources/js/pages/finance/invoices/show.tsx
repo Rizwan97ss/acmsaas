@@ -65,7 +65,7 @@ function PaymentDialog({
     methods: EnumOption[];
     onClose: () => void;
 }) {
-    const money = useMoney();
+    const money = useMoney(invoice.currency);
     const form = useForm({
         amount: money.toMajor(invoice.balance),
         method: 'cash',
@@ -248,7 +248,7 @@ function ReasonDialog({
 }
 
 export default function ShowInvoice({ invoice, methods, can }: Props) {
-    const money = useMoney();
+    const money = useMoney(invoice.currency);
     const format = useFormat();
     const day = (value: string): string => format.date(`${value}T12:00:00Z`);
     const [dialog, setDialog] = useState<

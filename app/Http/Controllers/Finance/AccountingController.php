@@ -77,6 +77,7 @@ class AccountingController extends Controller
                     'memo' => $entry->memo,
                     'source' => $entry->source_type ? class_basename($entry->source_type) : 'Manual',
                     'is_reversal' => $entry->reverses_id !== null,
+                    'currency' => $entry->currency,
                     'lines' => $entry->lines->map(fn ($line): array => [
                         'account' => "{$line->account->code} {$line->account->name}",
                         'debit' => $line->debit,

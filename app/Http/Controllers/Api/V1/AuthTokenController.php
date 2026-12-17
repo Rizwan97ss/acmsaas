@@ -69,9 +69,9 @@ class AuthTokenController extends Controller
 
     private function ensureAccountCanSignIn(User $user): void
     {
-        $school = $user->school_id !== null ? $user->school : null;
+        $school = $user->isPlatformUser() ? null : $user->school;
 
-        if (! $user->is_active || ($user->school_id !== null && ($school === null || ! $school->is_active))) {
+        if (! $user->is_active || (! $user->isPlatformUser() && ($school === null || ! $school->is_active))) {
             $this->refuse($user, $user->email, 'account_inactive', 'email', __('This account has been deactivated. Contact your administrator.'));
         }
 

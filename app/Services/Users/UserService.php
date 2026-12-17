@@ -2,6 +2,7 @@
 
 namespace App\Services\Users;
 
+use App\Enums\UserScope;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
@@ -25,6 +26,7 @@ class UserService
     {
         return DB::transaction(function () use ($actor, $data): User {
             $user = new User(Arr::only($data, ['name', 'email', 'phone', 'password', 'school_id', 'is_active']));
+            $user->scope = $this->scopeFor($actor, $user);
             $user->email_verified_at = now();
             $user->save();
 
@@ -52,6 +54,10 @@ class UserService
 
             $user->fill($attributes);
 
+            if ($user->isDirty('school_id')) {
+                $user->scope = $this->scopeFor($actor, $user);
+            }
+
             if ($user->isDirty('email')) {
                 $user->email_verified_at = now();
             }
@@ -68,6 +74,23 @@ class UserService
 
             return $user;
         });
+    }
+
+    /**
+     * Only a platform user can create or make another platform user, by leaving the school
+     * empty on the form.
+     */
+    private function scopeFor(User $actor, User $user): UserScope
+    {
+        if ($user->school_id !== null) {
+            return UserScope::School;
+        }
+
+        if (! $actor->isPlatformUser()) {
+            throw ValidationException::withMessages(['school_id' => __('Choose a school.')]);
+        }
+
+        return UserScope::Platform;
     }
 
     /**

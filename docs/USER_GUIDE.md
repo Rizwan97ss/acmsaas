@@ -123,6 +123,8 @@ Sign in as **Super Admin** or **School Admin**. Each step depends on the ones be
 | Notifications | Email and SMS switches                                                                           |
 | Security      | Password rules, idle sign-out time, **require two-factor login**                                 |
 
+Set the currency before you start: once a school has invoices, expenses, payroll or journal entries it can no longer be changed.
+
 Each user can override some of these for themselves under **Settings → Preferences** (their avatar menu).
 
 ### Step 2 — Academic year and terms

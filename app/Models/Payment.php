@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\BelongsToSchool;
+use App\Concerns\HasCurrency;
 use App\Enums\PaymentMethod;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property int $school_id
+ * @property string $currency
  * @property int $invoice_id
  * @property int $student_id
  * @property string $receipt_no
@@ -30,10 +32,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['school_id', 'invoice_id', 'student_id', 'receipt_no', 'amount', 'method', 'reference', 'paid_on', 'notes', 'received_by'])]
+#[Fillable(['school_id', 'currency', 'invoice_id', 'student_id', 'receipt_no', 'amount', 'method', 'reference', 'paid_on', 'notes', 'received_by'])]
 class Payment extends Model
 {
-    use Auditable, BelongsToSchool;
+    use Auditable, BelongsToSchool, HasCurrency;
 
     /**
      * @return array<string, string>

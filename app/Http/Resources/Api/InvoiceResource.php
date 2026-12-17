@@ -33,6 +33,7 @@ class InvoiceResource extends JsonResource
             'total' => $this->total,
             'paid' => $this->paid,
             'balance' => $this->balance(),
+            'currency' => $this->currency,
             'status' => $this->status->value,
             'overdue' => $this->isOverdue(),
         ];

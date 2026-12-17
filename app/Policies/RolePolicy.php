@@ -36,6 +36,6 @@ class RolePolicy
             return $actor->isSuperAdmin();
         }
 
-        return $actor->isPlatformUser() || $actor->school_id === $role->school_id;
+        return $actor->mayActIn($role->school_id);
     }
 }

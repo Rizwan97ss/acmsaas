@@ -11,6 +11,7 @@ export default function MyPayslips({
         id: number;
         period: string;
         net: number;
+        currency: string;
         status_label: string;
     }[];
 }) {
@@ -46,7 +47,7 @@ export default function MyPayslips({
                             </span>
                         </span>
                         <span className="font-bold tabular-nums">
-                            {money.format(slip.net)}
+                            {money.format(slip.net, slip.currency)}
                         </span>
                     </Link>
                 ))}

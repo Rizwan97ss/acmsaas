@@ -83,7 +83,7 @@ class UserRequest extends FormRequest
             'school_id' => match (true) {
                 app(Tenancy::class)->isSingle() => app(Tenancy::class)->institute()->id,
                 $actor->isPlatformUser() => $this->filled('school_id') ? $this->integer('school_id') : null,
-                default => $actor->school_id,
+                default => $actor->actingSchoolId(),
             },
             'is_active' => $this->boolean('is_active'),
             'roles' => array_values(array_map(intval(...), (array) $this->validated('roles', []))),

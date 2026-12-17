@@ -58,7 +58,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
                 'permissions' => fn (): array => $user?->permissionNames() ?? [],
-                'roles' => fn (): array => $user?->roles()->pluck('name')->all() ?? [],
+                'roles' => fn (): array => $user?->rolesInEffect()->pluck('name')->all() ?? [],
                 'isSuperAdmin' => fn (): bool => $user?->isSuperAdmin() ?? false,
                 'isPortalUser' => fn (): bool => $user !== null && app(PortalScope::class)->isPortalUser($user),
                 'unreadNotifications' => fn (): int => $user?->unreadNotifications()->count() ?? 0,

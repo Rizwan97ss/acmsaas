@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\School;
+use App\Models\User;
 use App\Services\Tenancy\CurrentSchool;
 use App\Services\Tenancy\Tenancy;
 use Closure;
@@ -26,9 +27,10 @@ class ResolveCurrentSchool
     {
         $user = $request->user();
 
-        if ($user !== null) {
+        // A platform console account is never a tenant user.
+        if ($user instanceof User) {
             $school = match (true) {
-                $user->school_id !== null => $user->school,
+                ! $user->isPlatformUser() => $this->memberSchool($request, $user),
                 $this->tenancy->isSingle() => $this->tenancy->institute(),
                 default => $this->switchedSchool($request),
             };
@@ -38,6 +40,25 @@ class ResolveCurrentSchool
         }
 
         return $next($request);
+    }
+
+    /**
+     * School users work in their home school, or in another school they belong to once it is
+     * selected in their session (the switcher for this comes in a later phase).
+     */
+    private function memberSchool(Request $request, User $user): ?School
+    {
+        $selected = $request->hasSession() ? $request->session()->get(self::SESSION_KEY) : null;
+
+        if (is_int($selected) && $selected !== $user->school_id && $user->worksAt($selected)) {
+            $school = School::query()->active()->find($selected);
+
+            if ($school !== null) {
+                return $school;
+            }
+        }
+
+        return $user->school;
     }
 
     /**

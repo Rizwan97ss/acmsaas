@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Central\Domain;
 use App\Models\Central\PlatformAuditLog;
 use App\Models\Central\Tenant;
+use App\Services\Central\DomainService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -18,7 +19,7 @@ use Illuminate\Validation\ValidationException;
  */
 class DomainController extends Controller
 {
-    public function store(Request $request, Tenant $tenant): RedirectResponse
+    public function store(Request $request, Tenant $tenant, DomainService $domains): RedirectResponse
     {
         $request->merge(['domain' => Str::lower(trim((string) $request->input('domain')))]);
         $validated = $request->validate([
@@ -44,7 +45,7 @@ class DomainController extends Controller
             throw ValidationException::withMessages(['domain' => __('That domain overlaps :taken, which belongs to another institute.', ['taken' => $clash])]);
         }
 
-        $tenant->domains()->create(['domain' => $validated['domain'], 'is_primary' => false]);
+        $domains->addVerified($tenant, $validated['domain']);
         PlatformAuditLog::record('tenant.domain_added', $tenant, ['domain' => $validated['domain']]);
 
         return back();

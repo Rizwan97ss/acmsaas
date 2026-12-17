@@ -138,7 +138,7 @@ class UserController extends Controller
     private function formOptions(Request $request): array
     {
         $actor = $request->user();
-        $schoolId = $actor->isPlatformUser() ? null : $actor->school_id;
+        $schoolId = $actor->isPlatformUser() ? null : $actor->actingSchoolId();
 
         $roles = Role::query()
             ->when(! $actor->isPlatformUser(), fn (Builder $query) => $query->availableTo($schoolId))

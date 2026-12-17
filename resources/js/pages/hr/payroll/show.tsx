@@ -19,6 +19,7 @@ type Props = {
         total_gross: number;
         total_deductions: number;
         total_net: number;
+        currency: string;
         paid_on: string | null;
     };
     payslips: {
@@ -35,7 +36,7 @@ type Props = {
 };
 
 export default function PayrollRun({ run, payslips, can }: Props) {
-    const money = useMoney();
+    const money = useMoney(run.currency);
     const payForm = useForm({ paid_on: new Date().toISOString().slice(0, 10) });
     const month = new Date(`${run.period}-01T12:00:00Z`).toLocaleDateString(
         undefined,

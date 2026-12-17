@@ -41,6 +41,12 @@ class AuthController extends Controller
 
         $admin = PlatformAdmin::query()->where('email', $email)->sole();
 
+        if (! $admin->is_active) {
+            PlatformAuditLog::record('platform.login_refused', null, ['email' => $email, 'reason' => 'inactive'], $admin);
+
+            throw ValidationException::withMessages(['email' => __('These credentials do not match our records.')]);
+        }
+
         // With an authenticator app set up, the password alone does not sign in: the
         // admin is remembered as "half signed in" until the code is checked.
         if ($admin->hasEnabledTwoFactorAuthentication()) {

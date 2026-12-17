@@ -47,9 +47,11 @@ class EnforceAccountSecurity
         }
 
         $school = $this->currentSchool->get();
-        $schoolUnavailable = $user->school_id !== null && ($school === null || ! $school->is_active);
+        // Only this tenant's own accounts; never a platform console account.
+        $isTenantUser = Auth::getDefaultDriver() === config('fortify.guard');
+        $schoolUnavailable = $isTenantUser && ! $user->isPlatformUser() && ($school === null || ! $school->is_active);
 
-        if (! $user->is_active || $schoolUnavailable) {
+        if (! $isTenantUser || ! $user->is_active || $schoolUnavailable) {
             return $this->logout($request, __('Your account has been deactivated. Contact your administrator.'));
         }
 

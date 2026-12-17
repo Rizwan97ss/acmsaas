@@ -22,7 +22,7 @@ class GradeScalePolicy
 
     public function update(User $user, GradeScale $scale): bool
     {
-        return $user->hasPermission('grades.approve') && ($user->isPlatformUser() || $user->school_id === $scale->school_id);
+        return $user->hasPermission('grades.approve') && $user->mayActIn($scale->school_id);
     }
 
     public function delete(User $user, GradeScale $scale): bool

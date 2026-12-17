@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserScope;
 use App\Models\Role;
 use App\Models\School;
 use App\Models\User;
@@ -29,6 +30,8 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            // A test user without a school is a platform user, as `forSchool()` makes school users.
+            'scope' => fn (array $attributes): UserScope => ($attributes['school_id'] ?? null) === null ? UserScope::Platform : UserScope::School,
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),

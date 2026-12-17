@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToSchool;
+use App\Concerns\HasCurrency;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property int $school_id
+ * @property string $currency
  * @property int $payroll_run_id
  * @property int $employee_id
  * @property array{basic: int, allowances: list<array{name: string, amount: int}>, deductions: list<array{name: string, amount: int, unpaid_leave?: bool}>} $breakdown
@@ -23,10 +25,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['school_id', 'payroll_run_id', 'employee_id', 'breakdown', 'gross', 'deductions', 'net', 'unpaid_leave_days'])]
+#[Fillable(['school_id', 'currency', 'payroll_run_id', 'employee_id', 'breakdown', 'gross', 'deductions', 'net', 'unpaid_leave_days'])]
 class Payslip extends Model
 {
-    use BelongsToSchool;
+    use BelongsToSchool, HasCurrency;
 
     /**
      * @return array<string, string>

@@ -9,6 +9,7 @@ type Props = {
     payment: {
         receipt_no: string;
         amount: number;
+        currency: string;
         method: string;
         reference: string | null;
         paid_on: string;
@@ -26,7 +27,7 @@ type Props = {
 
 export default function Receipt({ payment }: Props) {
     const { tenant, branding } = usePage().props;
-    const money = useMoney();
+    const money = useMoney(payment.currency);
     const format = useFormat();
 
     return (

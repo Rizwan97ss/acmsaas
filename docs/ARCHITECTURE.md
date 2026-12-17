@@ -93,11 +93,46 @@ analytics/             (phase 6) Python FastAPI service, deployed separately
 
 The data model is multi-tenant in both modes, so moving to multi later only means changing this value. The automated tests run in `multi` mode (set in `phpunit.xml`) to keep cross-school isolation covered, and `SingleInstituteModeTest` covers single mode.
 
-- `users.school_id` is **null for platform users** (super admins, platform support) and set for everyone else.
-- `ResolveCurrentSchool` sets the active school on every request. School-bound users are locked to their own school; platform users choose a school with the sidebar switcher (`session.current_school_id`) or work across all schools.
+- **Scope decides platform access.** `users.scope` is `platform` (super admins; every school) or `school` (`App\Enums\UserScope`). `users.school_id` alone never does: an account that lost its school has access to nothing. An active `school` user must have a school; the `User` model enforces this everywhere, and a CHECK constraint enforces it on MySQL. Deactivated accounts without a school are allowed, because the migration leaves such orphans deactivated until someone assigns a school.
+- `ResolveCurrentSchool` sets the active school on every request. School users work in their home school, or in an additional school they belong to once it is in their session (no switcher for this yet); platform users choose a school with the sidebar switcher (`session.current_school_id`) or work across all schools.
 - **School-owned models use the `BelongsToSchool` trait.** It adds a global scope (`where school_id = current`) and stamps `school_id` on create. Every module table (students, invoices, attendance, …) must have an indexed `school_id` foreign key and use this trait.
 - Policies also check the tenant boundary explicitly, as defence in depth for route-model binding.
 - If a school-bound user's school is missing or inactive, the user is signed out rather than falling back to the unscoped global context.
+
+### People in several schools
+
+- `school_user` lists the schools a user works in. The primary row mirrors `users.school_id` (kept in sync by `User`), and the user's own roles (`role_user`) apply there. In any other school only that row's `role_id` applies, and a super admin role held that way gives nothing. Use `$user->mayActIn($schoolId)` in policies, never `$user->school_id === …`.
+- **Guardians are shared.** A guardian belongs to the school that created them but is visible in every school where they have a child (`Guardian::applySchoolScope`). Trade-off: each of those schools sees and can correct the same contact details, which is what keeps one parent from becoming several records. Only the creating school can delete them.
+- `php artisan guardians:merge {keep} {duplicate} --tenant=<slug>` moves student links and the portal account to one guardian, soft-deletes the other and writes an audit entry. If both have an account, the duplicate's is deactivated. Kept contact details are not changed. `tenants:db-audit` lists candidates.
+
+### Deleting
+
+- **Schools are archived, never deleted.** `School::forceDelete()` throws and the foreign keys refuse. Archiving is a soft delete: its users are signed out and cannot sign in while the school is archived. Deactivate their accounts as well when the school closes for good.
+- Records restrict the deletion of their school, student, employee, year and class. Still cascading from `schools`, because they are configuration or disposable: `roles`, `terms`, `periods`, `grade_scales`, `leave_types`, `webhook_endpoints`, `webhook_deliveries`, `lesson_bookmarks`, `organization_members`.
+- Deleting an assignment, quiz or online exam still removes its submissions and attempts.
+
+### Central database
+
+`tenants`, `domains`, `platform_admins`, `platform_audit_logs`, the queue, and the billing tables. Their models are in `app/Models/Central` and always use the `central` connection. **Central amounts are whole cents with a `currency`**, like tenant finance.
+
+- **Tenant without a database:** `tenants.database` is null until an application is approved. `TenantManager` throws `TenantHasNoDatabase` before changing any state, hosts resolve to 404, and the tenant commands skip it.
+- **`tenants.db_host`:** set it to move a tenant to another MySQL server; null means the central server. Move the data yourself first; creating a tenant always uses the central server. Port and options still come from the `tenant` connection. It is not mass assignable. `db_connection_template` is reserved and unused.
+- **Domains:** only rows with `verified_at` lead to a tenant. Names below the base domain verify themselves, and a custom domain added by a platform admin counts as verified. `DomainService::makePrimary()` keeps exactly one primary.
+- **Platform admins** have a `role` (`super_admin`, `support`, `billing`; not enforced yet) and `is_active`. Deactivating one also ends open sessions.
+- **`platform_audit_logs`** also stores the user agent and what was acted on (`target_type`, `target_id`). `tenant_id` has no foreign key, so entries outlive the tenant.
+
+| Table                      | Columns                                                                                                                                                                                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tenants` (added)          | `plan_id`, `approved_at`, `approved_by`, `rejected_reason`, `trial_ends_at`, `country`, `timezone`, `locale`, `currency`, `data_region`, `db_host`, `db_connection_template`, `signup_ip`, `signup_meta` (not encrypted: no contact details), `last_activity_at`, soft deletes |
+| `plans`                    | `name`, `slug`, `description`, `price_per_student_year`, `minimum_monthly_price`, `currency`, `billing_intervals` (JSON), `trial_days`, `is_public`, `sort_order`                                                                                                              |
+| `plan_features`            | `plan_id`, `feature`, `is_enabled`, `limit_value` (null = unlimited); unique per plan and feature                                                                                                                                                                              |
+| `tenant_feature_overrides` | `tenant_id`, `feature`, `is_enabled` and `limit_value` (null = follow the plan), `reason`, `created_by`, `expires_at`                                                                                                                                                          |
+| `subscriptions`            | `tenant_id`, `plan_id`, `status`, `billing_interval`, `quantity`, `unit_price`, `minimum_price`, `currency`, period, trial and cancel dates, `gateway` and its ids. Prices are copied from the plan when agreed                                                                |
+| `billing_invoices`         | `tenant_id` (null once the tenant is deleted), `tenant_name`, `subscription_id`, `number`, `status`, `currency`, `subtotal`, `discount`, `tax`, `total`, `amount_paid`, period and status dates, `gateway`, `gateway_invoice_id`                                               |
+| `billing_payments`         | `tenant_id`, `billing_invoice_id`, `amount`, `currency`, `method`, `status`, `reference`, `notes`, `recorded_by`, `gateway`, `gateway_payment_id`, `paid_at`                                                                                                                   |
+| `tenant_usage_snapshots`   | `tenant_id`, `captured_on` (unique together), `schools`, `students`, `staff`, `users`, `storage_bytes`, `database_bytes`                                                                                                                                                       |
+
+Plans, billing and usage have tables, models and factories only; nothing reads them yet.
 
 ## 5. RBAC
 
@@ -155,16 +190,23 @@ Super Admin: everything, in every school.
 
 ### Implemented tables
 
-| Table             | Key columns                                                                                                                                         | Notes                       |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `schools`         | `parent_id → schools`, `code` unique, `is_active` idx, soft deletes                                                                                 | Branches are one level deep |
-| `users`           | `school_id → schools` (null = platform), `phone` (encrypted), `phone_index` (HMAC, idx), `is_active`, `last_login_at`, `(school_id, is_active)` idx |                             |
-| `permissions`     | `name` unique, `module` idx                                                                                                                         |                             |
-| `roles`           | `school_id`, `parent_id → roles`, `(school_id, slug)` unique                                                                                        |                             |
-| `permission_role` | PK `(role_id, permission_id)`                                                                                                                       |                             |
-| `role_user`       | PK `(user_id, role_id)`, idx `role_id`                                                                                                              |                             |
-| `settings`        | `(scope, scope_id, key)` unique, `value` JSON                                                                                                       | `scope_id = 0` for global   |
-| `audit_logs`      | `school_id`, `user_id`, `event`, morphs `auditable`, `old_values`/`new_values` JSON, idx `(school_id, created_at)`, `(event, created_at)`           | Append-only                 |
+| Table             | Key columns                                                                                                                                              | Notes                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `schools`         | `parent_id → schools`, `code` unique, `is_active` idx, soft deletes                                                                                      | Branches are one level deep |
+| `users`           | `school_id → schools` (home school), `scope`, `phone` (encrypted), `phone_index` (HMAC, idx), `is_active`, `last_login_at`, `(school_id, is_active)` idx |                             |
+| `permissions`     | `name` unique, `module` idx                                                                                                                              |                             |
+| `roles`           | `school_id`, `parent_id → roles`, `(school_id, slug)` unique                                                                                             |                             |
+| `permission_role` | PK `(role_id, permission_id)`                                                                                                                            |                             |
+| `role_user`       | PK `(user_id, role_id)`, idx `role_id`                                                                                                                   |                             |
+| `settings`        | `(scope, scope_id, key)` unique, `value` JSON                                                                                                            | `scope_id = 0` for global   |
+| `audit_logs`      | `school_id`, `user_id`, `event`, morphs `auditable`, `old_values`/`new_values` JSON, idx `(school_id, created_at)`, `(event, created_at)`                | Append-only                 |
+
+Also worth knowing:
+
+- **Currency:** `invoices`, `payments`, `expenses`, `payroll_runs`, `payslips` and `journal_entries` store the `currency` they were made in (`HasCurrency` fills it). It comes from the school's setting, then the institute's, then `tenants.currency`, then the app default. A school's currency is locked once it has money records (`CurrencyLock`), because balances add up. In React pass the record's currency to `useMoney(currency)` or `money.format(cents, currency)`.
+- **Attendance** is unique per student, day and period. `period_id` is null for daily attendance, and since SQL treats nulls as different, the index uses `coalesce(period_id, 0)`. MySQL 8.0.13+ and SQLite 3.9+ both support this, so tests and production behave the same. Nothing records per-period attendance yet.
+- **`invoice_lines` and `journal_lines`** carry the `school_id` of their parent, filled on create.
+- **Queue tables** exist only in the central database. Tenants keep `cache`, `cache_locks` and `sessions`, which are in use: the database cache and session stores follow the tenant connection.
 
 ### Planned core relationships (later phases)
 
@@ -185,7 +227,7 @@ inventory_items 1─* stock_movements; expenses (approved_by)
 announcements/events/messages (audience polymorphic); documents/certificates (file paths, verify hash)
 ```
 
-**Rules for every new table:** an indexed `school_id` FK (via `BelongsToSchool`), FKs with explicit delete behaviour, composite indexes matching list filters, money as `decimal(12,2)`, and encrypted PII (national IDs, medical notes, bank details) in `text` columns with a blind index only when exact lookup is required. Never encrypt columns used in joins, sorting or ranges.
+**Rules for every new table:** an indexed `school_id` FK (via `BelongsToSchool`), FKs with explicit delete behaviour, composite indexes matching list filters, money as whole cents with a `currency`, and encrypted PII (national IDs, medical notes, bank details) in `text` columns with a blind index only when exact lookup is required. Never encrypt columns used in joins, sorting or ranges.
 
 ## 7. Routes / API structure
 
@@ -253,6 +295,8 @@ Demo accounts (all with the password `password`, local only): `admin@example.com
 
 On every deploy run `php artisan central:migrate`, then `php artisan tenants:migrate --sync-permissions` (migrations and `rbac:sync` in every tenant). Plain `migrate` and `rbac:sync` do not reach the tenants.
 
+`php artisan tenants:db-audit` only reads. It reports users without a school, records pointing at another school's, guardians that look the same across schools, and forgotten tenant queue rows, and exits with an error if it finds any. It also runs on the schema from before phase 0.5, so run it before migrating. Dump with `mysqldump --single-transaction --set-gtid-purged=OFF`; without that flag a dump from a GTID server will not restore onto the same server.
+
 ### Running with Octane
 
 The app runs under [Laravel Octane](https://laravel.com/docs/octane) with the FrankenPHP server (binary in the project root, git-ignored; `php artisan octane:install --server=frankenphp` downloads it on a new machine).
@@ -281,7 +325,7 @@ A worker keeps the application in memory between requests, so request state must
 ## 11. Adding a module (checklist)
 
 1. Declare the module and its actions in `config/rbac.php`, add defaults for the system roles, and run `rbac:sync`.
-2. Create the migration with `school_id` and indexes, and a model using `BelongsToSchool` (plus `Auditable`, and `HasBlindIndexes` if needed), with a factory.
+2. Create the migration with `school_id` and indexes, and a model using `BelongsToSchool` (plus `Auditable`, and `HasBlindIndexes` if needed), with a factory. `SchoolScopeTest` fails if the trait is missing. Validate ids with `existsInSchool()` and add them to `CrossSchoolReferenceTest`.
 3. Write the policy (permission + tenant boundary), the Form Requests (`authorize()` + rules + typed `payload()`), and a service for multi-step writes inside a transaction.
 4. Add a resource controller and API Resource, and routes in the module's route file.
 5. Add pages under `resources/js/pages/{module}/` built from `DataTable`, `Pagination`, `SearchInput`, `FormField` and `ConfirmDelete`, plus a nav item with `permissions` in `app-sidebar.tsx`.

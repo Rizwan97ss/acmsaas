@@ -27,11 +27,16 @@ final class TenantScope
      */
     public static function tenants(array $slugs, bool $activeOnly = false): Collection
     {
-        return Tenant::query()
+        // Deleted tenants are left out here rather than in the query, so that the audit can also
+        // run before the central migration that adds deleted_at.
+        return Tenant::withTrashed()
             ->when($slugs !== [], fn ($query) => $query->whereIn('slug', $slugs))
             ->when($activeOnly, fn ($query) => $query->where('status', TenantStatus::Active))
             ->where('status', '!=', TenantStatus::Provisioning)
+            ->whereNotNull('database')
             ->orderBy('slug')
-            ->get();
+            ->get()
+            ->reject(fn (Tenant $tenant): bool => ($tenant->getAttributes()['deleted_at'] ?? null) !== null)
+            ->values();
     }
 }

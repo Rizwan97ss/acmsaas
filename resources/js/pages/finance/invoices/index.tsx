@@ -95,14 +95,14 @@ export default function InvoicesIndex({
             header: 'Total',
             className: 'text-right tabular-nums',
             headerClassName: 'text-right',
-            cell: (invoice) => money.format(invoice.total),
+            cell: (invoice) => money.format(invoice.total, invoice.currency),
         },
         {
             key: 'balance',
             header: 'Balance',
             className: 'text-right font-semibold tabular-nums',
             headerClassName: 'text-right',
-            cell: (invoice) => money.format(invoice.balance),
+            cell: (invoice) => money.format(invoice.balance, invoice.currency),
         },
         {
             key: 'status',

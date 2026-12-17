@@ -5,6 +5,7 @@ namespace App\Services\Settings;
 use App\Enums\SettingScope;
 use App\Models\Setting;
 use App\Models\User;
+use App\Multitenancy\TenantManager;
 use App\Services\Tenancy\CurrentSchool;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Support\Facades\Auth;
@@ -64,6 +65,20 @@ class SettingsService
     }
 
     /**
+     * The value when nothing is stored. The currency starts as the tenant's own.
+     *
+     * @param  array<string, mixed>  $definition
+     */
+    public function defaultOf(string $key, array $definition): mixed
+    {
+        $default = $definition['default'] ?? null;
+
+        return $key === 'localization.currency'
+            ? (app(TenantManager::class)->current()->currency ?? $default)
+            : $default;
+    }
+
+    /**
      * Resolve a setting for an explicit school and user context.
      */
     public function get(string $key, ?int $schoolId = null, ?int $userId = null): mixed
@@ -88,7 +103,7 @@ class SettingsService
             }
         }
 
-        return $definition['default'] ?? null;
+        return $this->defaultOf($key, $definition);
     }
 
     /**
@@ -125,7 +140,7 @@ class SettingsService
 
         foreach ($this->definitionsFor($group, $scope) as $key => $definition) {
             $inherited = match ($scope) {
-                SettingScope::Global => $definition['default'] ?? null,
+                SettingScope::Global => $this->defaultOf($key, $definition),
                 SettingScope::School => $this->get($key),
                 SettingScope::User => $this->get($key, $schoolId),
             };

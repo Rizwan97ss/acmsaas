@@ -26,7 +26,7 @@ class SchoolPolicy
     public function update(User $actor, School $school): bool
     {
         return $actor->hasPermission('schools.edit')
-            && ($actor->isPlatformUser() || $actor->school_id === $school->id);
+            && $actor->mayActIn($school->id);
     }
 
     public function delete(User $actor, School $school): bool

@@ -22,6 +22,7 @@
 | 11  | Session cookies not encrypted at rest (`SESSION_ENCRYPT=false`)            | Low      | Open — recommendation      |
 | 12  | Trusted proxies not configured                                             | Low      | Fixed, tested              |
 | 13  | Signed storage URLs are host-relative                                      | Low      | Open — accepted risk       |
+| 14  | An account that lost its school became a platform user                     | High     | Fixed, tested              |
 
 No Critical findings: no cross-tenant data access path was found, and tenant isolation tests pass.
 
@@ -136,6 +137,13 @@ No Critical findings: no cross-tenant data access path was found, and tenant iso
 - **Trusted proxies (fixed):** `TRUSTED_PROXIES` (`config/trustedproxy.php`) lists exact proxy IPs or CIDR ranges; `*` and other entries are ignored. Only the forwarded address, port and scheme are trusted, never `X-Forwarded-Host`, because the host decides the tenant. `TrustProxies` runs before tenancy. Set it at deploy time: while empty, client IPs (used for throttling and audit) are the proxy's. Tests: `tests/Tenancy/OctaneReadinessTest.php`.
 - **Signed storage URLs** are relative, so a signature is not bound to a host. A URL signed on tenant A would validate on tenant B, but resolves against B's own disk and random file names. Accepted as low risk.
 
+### 14. `users.school_id` null meant platform access — High (fixed 2026-12-17)
+
+- **Was:** platform access was "has no school", and the foreign key set `school_id` to null when a school was deleted. Deleting a school could turn its staff into users who pass every school check.
+- **Fix:** an explicit `users.scope`; only existing super admins were promoted. The foreign key now restricts, schools cannot be deleted, and an active school user without a school is refused by the model and by a CHECK constraint on MySQL. Existing orphans are deactivated and reported by `tenants:db-audit`.
+- **Also:** records can no longer be deleted through their school, student, year or class, and every form that takes a record id is tested against another school's record.
+- **Tests:** `tests/Feature/Admin/UserScopeTest.php`, `tests/Feature/Academics/CrossSchoolReferenceTest.php`, `tests/Feature/Architecture/SchoolScopeTest.php`, `tests/Tenancy/CentralSchemaTest.php`.
+
 ---
 
 ## Controls reviewed and found adequate
@@ -147,7 +155,7 @@ No Critical findings: no cross-tenant data access path was found, and tenant iso
     - New tests: an API token from tenant A is refused on tenant B even when token ids collide. Tenant accounts cannot use the console, and platform sessions do not authenticate on tenant hosts.
 - **Authorization:**
     - All 425 routes were scanned. Every non-public controller action has a Gate, policy, permission middleware or scoped helper.
-    - `User` and `Role` (the only school-owned models without the global scope) are filtered manually in `UserController` / `UserPolicy::canManage` / `Role::availableTo`.
+    - `User`, `Role` and `SchoolUser` (the only school-owned models without the global scope) are filtered manually in `UserController` / `UserPolicy::canManage` / `Role::availableTo`.
     - Role assignment requires the actor to hold every permission being granted.
 - **Injection / XSS:** All raw SQL is static or uses bound parameters. `dangerouslySetInnerHTML` is used only for server-generated QR SVG. A CSP with nonces is in place. CSV exports guard against formula injection.
 - **Uploads:**

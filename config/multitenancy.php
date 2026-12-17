@@ -45,6 +45,9 @@ return [
         'sqlite_path' => env('TENANCY_SQLITE_PATH', storage_path('tenants/databases')),
     ],
 
+    // Where a tenant's data is kept unless chosen otherwise (a label for now).
+    'default_data_region' => env('TENANCY_DATA_REGION', 'default'),
+
     // Each tenant's private and public files live under {root}/{tenant id}/.
     'storage_root' => env('TENANCY_STORAGE_ROOT', storage_path('app/tenants')),
 

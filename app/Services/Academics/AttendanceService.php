@@ -59,6 +59,7 @@ class AttendanceService
         DB::transaction(function () use ($marker, $section, $year, $date, $entries, &$newlyAbsent): void {
             $existing = AttendanceRecord::query()
                 ->whereDate('date', $date->toDateString())
+                ->whereNull('period_id')
                 ->whereIn('student_id', array_keys($entries))
                 ->get()
                 ->keyBy('student_id');

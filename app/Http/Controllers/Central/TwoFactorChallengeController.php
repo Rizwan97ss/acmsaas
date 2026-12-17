@@ -94,6 +94,6 @@ class TwoFactorChallengeController extends Controller
 
         $admin = PlatformAdmin::query()->find($pending['id']);
 
-        return $admin instanceof PlatformAdmin && $admin->hasEnabledTwoFactorAuthentication() ? $admin : null;
+        return $admin instanceof PlatformAdmin && $admin->is_active && $admin->hasEnabledTwoFactorAuthentication() ? $admin : null;
     }
 }

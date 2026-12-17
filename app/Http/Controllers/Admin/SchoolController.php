@@ -41,7 +41,7 @@ class SchoolController extends Controller
             ->with('parent:id,name')
             ->withCount(['users', 'branches'])
             ->when(! $actor->isPlatformUser(), fn (Builder $query) => $query->where(
-                fn (Builder $query) => $query->whereKey($actor->school_id)->orWhere('parent_id', $actor->school_id),
+                fn (Builder $query) => $query->whereKey($actor->actingSchoolId())->orWhere('parent_id', $actor->actingSchoolId()),
             ))
             ->when($filters['search'] ?? null, function (Builder $query, string $search): void {
                 $escaped = addcslashes($search, '%_\\');

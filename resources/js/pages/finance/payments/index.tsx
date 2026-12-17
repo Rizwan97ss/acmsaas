@@ -21,6 +21,7 @@ type Row = {
     invoice_number: string;
     student: string;
     amount: number;
+    currency: string;
     method: string;
     paid_on: string;
     received_by: string | null;
@@ -83,7 +84,7 @@ export default function PaymentsIndex({
             header: 'Amount',
             className: 'text-right font-semibold tabular-nums',
             headerClassName: 'text-right',
-            cell: (row) => money.format(row.amount),
+            cell: (row) => money.format(row.amount, row.currency),
         },
         {
             key: 'print',

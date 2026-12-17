@@ -62,7 +62,7 @@ class RoleController extends Controller
     public function store(RoleRequest $request): RedirectResponse
     {
         $actor = $request->user();
-        $schoolId = $actor->isPlatformUser() ? $this->currentSchool->id() : $actor->school_id;
+        $schoolId = $actor->isPlatformUser() ? $this->currentSchool->id() : $actor->actingSchoolId();
 
         $this->roles->create($actor, $schoolId, $request->payload());
 

@@ -38,6 +38,7 @@ class PayrollController extends Controller
                 'total_gross' => $run->total_gross,
                 'total_deductions' => $run->total_deductions,
                 'total_net' => $run->total_net,
+                'currency' => $run->currency,
                 'payslips_count' => (int) $run->getAttribute('payslips_count'),
                 'paid_on' => $run->paid_on?->toDateString(),
             ])->values(),
@@ -72,6 +73,7 @@ class PayrollController extends Controller
                 'total_gross' => $run->total_gross,
                 'total_deductions' => $run->total_deductions,
                 'total_net' => $run->total_net,
+                'currency' => $run->currency,
                 'paid_on' => $run->paid_on?->toDateString(),
             ],
             'payslips' => $run->payslips->sortBy(fn (Payslip $payslip): string => $payslip->employee->last_name)->map(fn (Payslip $payslip): array => [
@@ -139,6 +141,7 @@ class PayrollController extends Controller
                 'gross' => (int) $payslip->gross,
                 'deductions' => (int) $payslip->deductions,
                 'net' => (int) $payslip->net,
+                'currency' => $payslip->currency,
                 'unpaid_leave_days' => $payslip->unpaid_leave_days,
             ],
         ]);
@@ -159,6 +162,7 @@ class PayrollController extends Controller
                     'id' => $payslip->id,
                     'period' => $payslip->run->period,
                     'net' => (int) $payslip->net,
+                    'currency' => $payslip->currency,
                     'status_label' => $payslip->run->status->label(),
                 ])->values(),
         ]);

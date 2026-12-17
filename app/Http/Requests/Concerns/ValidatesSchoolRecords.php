@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Concerns;
 
+use App\Models\Guardian;
 use App\Services\Tenancy\CurrentSchool;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Unique;
 
@@ -19,7 +21,12 @@ trait ValidatesSchoolRecords
 
     protected function existsInSchool(string $table, string $column = 'id'): Exists
     {
-        $rule = (new Exists($table, $column))->where('school_id', $this->schoolId());
+        // Guardians are shared: those with a student here count, wherever they were created.
+        $rule = $table === 'guardians'
+            ? (new Exists($table, $column))->where(fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                ->where('school_id', $this->schoolId())
+                ->orWhereExists(Guardian::linkedIn($this->schoolId(), correlated: true))))
+            : (new Exists($table, $column))->where('school_id', $this->schoolId());
 
         return in_array($table, ['students', 'guardians', 'employees'], true)
             ? $rule->whereNull('deleted_at')

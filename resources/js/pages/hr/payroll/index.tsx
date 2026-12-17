@@ -24,6 +24,7 @@ type Run = {
     total_gross: number;
     total_deductions: number;
     total_net: number;
+    currency: string;
     payslips_count: number;
     paid_on: string | null;
 };
@@ -124,11 +125,11 @@ export default function PayrollIndex({
                             </TonePill>
                         </div>
                         <p className="mt-3 text-2xl font-bold tabular-nums">
-                            {money.format(run.total_net)}
+                            {money.format(run.total_net, run.currency)}
                         </p>
                         <p className="text-xs text-muted-foreground">
                             net pay · {run.payslips_count} staff · gross{' '}
-                            {money.format(run.total_gross)}
+                            {money.format(run.total_gross, run.currency)}
                         </p>
                     </Link>
                 ))}

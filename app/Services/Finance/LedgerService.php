@@ -83,6 +83,8 @@ class LedgerService
 
             $entry = JournalEntry::query()->create([
                 'school_id' => $schoolId,
+                // The currency of what is being posted; the school's own for manual entries.
+                'currency' => $source?->getAttribute('currency'),
                 'entry_date' => $date->toDateString(),
                 'memo' => $memo,
                 'source_type' => $source?->getMorphClass(),

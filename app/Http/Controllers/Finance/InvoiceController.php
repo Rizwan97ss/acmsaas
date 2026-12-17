@@ -213,6 +213,7 @@ class InvoiceController extends Controller
             'total' => $invoice->total,
             'paid' => $invoice->paid,
             'balance' => $invoice->balance(),
+            'currency' => $invoice->currency,
             'status' => $invoice->status->value,
             'status_label' => $invoice->status->label(),
             'overdue' => $invoice->isOverdue(),

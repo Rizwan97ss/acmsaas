@@ -7,7 +7,8 @@ use App\Models\Central\Tenant;
 use Illuminate\Support\Str;
 
 /**
- * Finds the tenant a host name belongs to.
+ * Finds the tenant a host name belongs to. Only verified domains count, and tenants without a
+ * database (waiting for approval) or deleted ones cannot be reached.
  */
 class TenantResolver
 {
@@ -18,7 +19,12 @@ class TenantResolver
 
     public function findByHost(string $host): ?Tenant
     {
-        return Domain::query()->with('tenant')->where('domain', $this->normalise($host))->first()?->tenant;
+        $tenant = Domain::query()->with('tenant')
+            ->where('domain', $this->normalise($host))
+            ->whereNotNull('verified_at')
+            ->first()?->tenant;
+
+        return $tenant?->hasDatabase() ? $tenant : null;
     }
 
     public function normalise(string $host): string

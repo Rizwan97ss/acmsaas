@@ -133,3 +133,11 @@ test('platform users must choose a school before opening academic modules', func
         ->get(route('academics.academic-years.index'))
         ->assertRedirect(route('admin.schools.index'));
 });
+
+test('a year with student records cannot be deleted', function () {
+    $setup = teachingSchool();
+    $setup['year']->forceFill(['is_current' => false])->save();
+
+    $this->actingAs($setup['admin'])->delete(route('academics.academic-years.destroy', $setup['year']))->assertSessionHasErrors('academic_year');
+    $this->assertDatabaseHas('academic_years', ['id' => $setup['year']->id]);
+});

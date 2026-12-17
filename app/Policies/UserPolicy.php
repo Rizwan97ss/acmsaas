@@ -47,7 +47,7 @@ class UserPolicy
      */
     private function canManage(User $actor, User $target): bool
     {
-        $sameTenant = $actor->isPlatformUser() || $actor->school_id === $target->school_id;
+        $sameTenant = $actor->mayActIn($target->school_id);
 
         return $sameTenant && $this->resolver->covers($actor, $target);
     }

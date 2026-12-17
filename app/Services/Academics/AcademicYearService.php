@@ -3,6 +3,12 @@
 namespace App\Services\Academics;
 
 use App\Models\AcademicYear;
+use App\Models\AttendanceRecord;
+use App\Models\Enrollment;
+use App\Models\Exam;
+use App\Models\FeeItem;
+use App\Models\Invoice;
+use App\Models\InvoiceBatch;
 use App\Services\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -71,6 +77,12 @@ class AcademicYearService
 
         if ($year->timetableEntries()->exists()) {
             throw ValidationException::withMessages(['academic_year' => __('This year already has a timetable and cannot be deleted.')]);
+        }
+
+        foreach ([Enrollment::class, AttendanceRecord::class, Exam::class, Invoice::class, InvoiceBatch::class, FeeItem::class] as $records) {
+            if ($records::query()->where('academic_year_id', $year->id)->exists()) {
+                throw ValidationException::withMessages(['academic_year' => __('This year already has student, exam or fee records and cannot be deleted.')]);
+            }
         }
 
         $year->delete();

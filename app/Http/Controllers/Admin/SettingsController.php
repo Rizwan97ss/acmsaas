@@ -6,6 +6,7 @@ use App\Enums\SettingScope;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateSettingsRequest;
 use App\Services\Audit\AuditLogger;
+use App\Services\Finance\CurrencyLock;
 use App\Services\Settings\SettingsService;
 use App\Services\Tenancy\CurrentSchool;
 use App\Services\Tenancy\Tenancy;
@@ -63,16 +64,14 @@ class SettingsController extends Controller
         ]);
     }
 
-    public function update(UpdateSettingsRequest $request, string $group, AuditLogger $audit): RedirectResponse
+    public function update(UpdateSettingsRequest $request, string $group, AuditLogger $audit, CurrencyLock $currencyLock): RedirectResponse
     {
         abort_unless(isset($this->availableGroups()[$group]), 404);
 
         $scope = $request->scope();
-        $changes = $this->settings->put(
-            $scope,
-            $this->scopeId(),
-            $this->settings->qualify($group, $scope, $request->validated('values')),
-        );
+        $values = $this->settings->qualify($group, $scope, $request->validated('values'));
+        $currencyLock->guard($scope, $this->scopeId(), $values);
+        $changes = $this->settings->put($scope, $this->scopeId(), $values);
 
         if ($changes['new'] !== [] || $changes['old'] !== []) {
             $audit->log("settings.{$scope->value}.updated", $this->currentSchool->get(), $changes['old'], $changes['new']);

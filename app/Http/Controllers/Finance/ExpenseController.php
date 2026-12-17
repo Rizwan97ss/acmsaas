@@ -62,6 +62,7 @@ class ExpenseController extends Controller
                     'category' => $expense->category->name,
                     'expense_category_id' => $expense->expense_category_id,
                     'amount' => $expense->amount,
+                    'currency' => $expense->currency,
                     'spent_on' => $expense->spent_on->toDateString(),
                     'method' => $expense->method->value,
                     'method_label' => $expense->method->label(),

@@ -19,7 +19,9 @@ class PermissionResolver
     /**
      * Per-request memo of resolved user permissions.
      *
-     * @var array<int, array{super: bool, permissions: array<string, true>}>
+     * Keyed by user and acting school, since roles differ per school.
+     *
+     * @var array<string, array{super: bool, permissions: array<string, true>}>
      */
     private array $resolved = [];
 
@@ -121,10 +123,14 @@ class PermissionResolver
      */
     private function resolve(User $user): array
     {
-        return $this->resolved[$user->id] ??= $this->cache->remember(
-            "rbac:user:{$user->id}:v{$this->version()}",
+        $schoolId = $user->actingSchoolId();
+        $additional = ! $user->isPlatformUser() && $schoolId !== $user->school_id ? $schoolId : null;
+        $key = $user->id.($additional === null ? '' : ":s{$additional}");
+
+        return $this->resolved[$key] ??= $this->cache->remember(
+            "rbac:user:{$key}:v{$this->version()}",
             (int) config('rbac.cache_ttl', 3600),
-            fn (): array => $this->load($user),
+            fn (): array => $additional === null ? $this->load($user) : $this->loadMembership($user, $additional),
         );
     }
 
@@ -150,6 +156,26 @@ class PermissionResolver
         $names = $this->permissionNamesForRoleIds($this->withAncestors($roleIds));
 
         return ['super' => false, 'permissions' => array_fill_keys($names, true)];
+    }
+
+    /**
+     * In an additional school only the role held there counts, and never as a super admin.
+     *
+     * @return array{super: bool, permissions: array<string, true>}
+     */
+    private function loadMembership(User $user, int $schoolId): array
+    {
+        $roleIds = DB::table('school_user')
+            ->join('roles', 'roles.id', '=', 'school_user.role_id')
+            ->where('school_user.user_id', $user->id)
+            ->where('school_user.school_id', $schoolId)
+            ->where(fn ($query) => $query->whereNull('roles.school_id')->orWhere('roles.school_id', $schoolId))
+            ->where(fn ($query) => $query->whereNotNull('roles.school_id')->orWhere('roles.slug', '!=', config('rbac.super_admin_role')))
+            ->pluck('roles.id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+
+        return ['super' => false, 'permissions' => array_fill_keys($this->permissionNamesForRoleIds($this->withAncestors(array_values($roleIds))), true)];
     }
 
     /**

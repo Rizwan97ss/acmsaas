@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\BelongsToSchool;
+use App\Concerns\HasCurrency;
 use App\Enums\InvoiceStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\InvoiceFactory;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property int $school_id
+ * @property string $currency
  * @property int $student_id
  * @property int $academic_year_id
  * @property int|null $invoice_batch_id
@@ -36,11 +38,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['school_id', 'student_id', 'academic_year_id', 'invoice_batch_id', 'number', 'title', 'issued_on', 'due_on', 'subtotal', 'discount', 'total', 'created_by'])]
+#[Fillable(['school_id', 'currency', 'student_id', 'academic_year_id', 'invoice_batch_id', 'number', 'title', 'issued_on', 'due_on', 'subtotal', 'discount', 'total', 'created_by'])]
 class Invoice extends Model
 {
     /** @use HasFactory<InvoiceFactory> */
-    use Auditable, BelongsToSchool, HasFactory;
+    use Auditable, BelongsToSchool, HasCurrency, HasFactory;
 
     /**
      * @return array<string, string>

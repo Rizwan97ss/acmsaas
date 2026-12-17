@@ -158,6 +158,7 @@ class BillingService
 
             $payment = Payment::query()->create([
                 'school_id' => $locked->school_id,
+                'currency' => $locked->currency,
                 'invoice_id' => $locked->id,
                 'student_id' => $locked->student_id,
                 'receipt_no' => $receiptNo,
@@ -177,6 +178,7 @@ class BillingService
                 'invoice_number' => $locked->number,
                 'student_id' => $locked->student_id,
                 'amount' => $amount,
+                'currency' => $payment->currency,
                 'method' => $method->value,
                 'paid_on' => $paidOn->toDateString(),
                 'invoice_balance' => $locked->balance(),

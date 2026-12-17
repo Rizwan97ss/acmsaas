@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\FeeItem;
 use App\Models\SchoolClass;
 use App\Models\Subject;
 use App\Models\TimetableEntry;
@@ -114,4 +115,12 @@ test('the class list only shows the school\'s own classes', function () {
         ->has('classes', 1)
         ->where('classes.0.id', $setup['section']->school_class_id)
     );
+});
+
+test('a class with fees, exams or attendance cannot be deleted', function () {
+    $setup = academicSchool();
+    FeeItem::query()->create(['school_id' => $setup['school']->id, 'academic_year_id' => $setup['year']->id, 'school_class_id' => $setup['section']->school_class_id, 'name' => 'Lab', 'amount' => 100, 'frequency' => 'monthly']);
+
+    $this->actingAs($setup['admin'])->delete(route('academics.classes.destroy', $setup['section']->school_class_id))->assertSessionHasErrors('class');
+    $this->assertDatabaseHas('school_classes', ['id' => $setup['section']->school_class_id]);
 });

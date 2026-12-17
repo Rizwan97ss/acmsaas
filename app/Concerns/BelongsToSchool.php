@@ -23,7 +23,7 @@ trait BelongsToSchool
             $schoolId = app(CurrentSchool::class)->id();
 
             if ($schoolId !== null) {
-                $builder->where($builder->qualifyColumn('school_id'), $schoolId);
+                static::applySchoolScope($builder, $schoolId);
             }
         });
 
@@ -32,6 +32,16 @@ trait BelongsToSchool
                 $model->setAttribute('school_id', app(CurrentSchool::class)->id());
             }
         });
+    }
+
+    /**
+     * Limit a query to what the school may see. Models shared between schools override this.
+     *
+     * @param  Builder<covariant Model>  $builder
+     */
+    protected static function applySchoolScope(Builder $builder, int $schoolId): void
+    {
+        $builder->where($builder->qualifyColumn('school_id'), $schoolId);
     }
 
     /**

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\Gender;
 use App\Enums\GuardianRelationship;
+use App\Enums\UserScope;
 use App\Models\Employee;
 use App\Models\Guardian;
 use App\Models\Role;
@@ -50,13 +51,16 @@ class DemoSeeder extends Seeder
         ];
 
         foreach ($accounts as [$email, $name, $school, $role]) {
-            $user = User::query()->firstOrCreate(['email' => $email], [
+            $user = User::query()->firstOrNew(['email' => $email], [
                 'name' => $name,
                 'password' => 'password',
                 'school_id' => $school?->id,
             ]);
 
-            $user->forceFill(['email_verified_at' => now()])->save();
+            $user->forceFill([
+                'email_verified_at' => now(),
+                'scope' => $user->school_id === null && $role === 'super-admin' ? UserScope::Platform : UserScope::School,
+            ])->save();
             $user->roles()->syncWithoutDetaching([$roles[$role] => ['created_at' => now()]]);
         }
 

@@ -66,6 +66,7 @@ class PaymentController extends Controller
                     'invoice_number' => $payment->invoice->number,
                     'student' => $payment->student->full_name,
                     'amount' => $payment->amount,
+                    'currency' => $payment->currency,
                     'method' => $payment->method->label(),
                     'paid_on' => $payment->paid_on->toDateString(),
                     'received_by' => $payment->receiver?->name,
@@ -163,6 +164,7 @@ class PaymentController extends Controller
             'payment' => [
                 'receipt_no' => $payment->receipt_no,
                 'amount' => $payment->amount,
+                'currency' => $payment->currency,
                 'method' => $payment->method->label(),
                 'reference' => $payment->reference,
                 'paid_on' => $payment->paid_on->toDateString(),

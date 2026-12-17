@@ -2,7 +2,10 @@
 
 namespace App\Services\Academics;
 
+use App\Models\AttendanceRecord;
 use App\Models\Enrollment;
+use App\Models\ExamPaper;
+use App\Models\FeeItem;
 use App\Models\SchoolClass;
 use App\Models\TimetableEntry;
 use Illuminate\Support\Facades\DB;
@@ -42,6 +45,12 @@ class SchoolClassService
             throw ValidationException::withMessages(['class' => __('Students are enrolled in this class and it cannot be deleted.')]);
         }
 
+        if (AttendanceRecord::query()->whereIn('section_id', $class->sections()->select('id'))->exists()
+            || ExamPaper::query()->where('school_class_id', $class->id)->exists()
+            || FeeItem::query()->where('school_class_id', $class->id)->exists()) {
+            throw ValidationException::withMessages(['class' => __('This class has attendance, exams or fees and cannot be deleted.')]);
+        }
+
         $class->delete();
     }
 
@@ -59,6 +68,10 @@ class SchoolClassService
 
         if (Enrollment::query()->whereIn('section_id', (clone $removed)->select('id'))->exists()) {
             throw ValidationException::withMessages(['sections' => __('A section you removed has enrolled students. Move them to another section first.')]);
+        }
+
+        if (AttendanceRecord::query()->whereIn('section_id', (clone $removed)->select('id'))->exists()) {
+            throw ValidationException::withMessages(['sections' => __('A section you removed has attendance records and cannot be deleted.')]);
         }
 
         $removed->delete();

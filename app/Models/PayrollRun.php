@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\BelongsToSchool;
+use App\Concerns\HasCurrency;
 use App\Enums\PayrollStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property int $id
  * @property int $school_id
+ * @property string $currency
  * @property string $period
  * @property PayrollStatus $status
  * @property int $total_gross
@@ -27,10 +29,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['school_id', 'period', 'total_gross', 'total_deductions', 'total_net', 'created_by'])]
+#[Fillable(['school_id', 'currency', 'period', 'total_gross', 'total_deductions', 'total_net', 'created_by'])]
 class PayrollRun extends Model
 {
-    use Auditable, BelongsToSchool;
+    use Auditable, BelongsToSchool, HasCurrency;
 
     /**
      * @return array<string, string>

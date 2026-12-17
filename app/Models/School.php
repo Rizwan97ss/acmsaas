@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
+use LogicException;
 
 /**
  * @property int $id
@@ -44,6 +45,15 @@ class School extends Model
         return [
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Schools are archived (soft-deleted), never erased: their records must survive. The
+     * foreign keys refuse it as well.
+     */
+    public function forceDelete(): never
+    {
+        throw new LogicException('Schools are archived, never permanently deleted.');
     }
 
     /**

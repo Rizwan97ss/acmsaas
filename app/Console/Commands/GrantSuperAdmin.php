@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\UserScope;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
@@ -37,7 +38,7 @@ class GrantSuperAdmin extends Command
             $role = Role::query()->whereNull('school_id')->where('slug', config('rbac.super_admin_role'))->firstOrFail();
         }
 
-        $user->forceFill(['school_id' => null, 'is_active' => true])->save();
+        $user->forceFill(['school_id' => null, 'scope' => UserScope::Platform, 'is_active' => true])->save();
         $user->roles()->syncWithoutDetaching([$role->id => ['created_at' => now()]]);
         $resolver->flush();
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Concerns\Auditable;
 use App\Concerns\HasBlindIndexes;
 use App\Concerns\HasRoles;
+use App\Enums\UserScope;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -19,10 +20,12 @@ use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
+use LogicException;
 
 /**
  * @property int $id
  * @property int|null $school_id
+ * @property UserScope $scope
  * @property string $name
  * @property string $email
  * @property string|null $phone
@@ -58,7 +61,45 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     protected $attributes = [
         'is_active' => true,
+        'scope' => 'school',
     ];
+
+    protected static function booted(): void
+    {
+        // Same rule as the CHECK constraint on MySQL: an active school user has a school.
+        static::saving(function (User $user): void {
+            // Saving something else (a sign-out renews the remember token) must not fail.
+            if (! $user->isDirty(['scope', 'school_id', 'is_active'])) {
+                return;
+            }
+
+            if ($user->scope === UserScope::School && $user->school_id === null && $user->is_active) {
+                throw new LogicException('An active school user needs a school. Platform access must be given explicitly.');
+            }
+        });
+
+        static::saved(function (User $user): void {
+            if ($user->wasRecentlyCreated || $user->wasChanged('school_id')) {
+                $user->syncHomeSchool();
+            }
+        });
+    }
+
+    /**
+     * Keep the primary school_user row equal to the home school.
+     */
+    private function syncHomeSchool(): void
+    {
+        $this->memberships()->where('is_primary', true)
+            ->when($this->school_id !== null, fn ($query) => $query->where('school_id', '!=', $this->school_id))
+            ->delete();
+
+        if ($this->school_id !== null) {
+            $this->memberships()->updateOrCreate(['school_id' => $this->school_id], ['is_primary' => true, 'role_id' => null]);
+        }
+
+        $this->unsetRelation('memberships');
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -72,6 +113,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
             'phone' => 'encrypted',
             'is_active' => 'boolean',
+            'scope' => UserScope::class,
             'last_login_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
         ];

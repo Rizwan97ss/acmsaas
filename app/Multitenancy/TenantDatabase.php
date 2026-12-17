@@ -32,6 +32,10 @@ class TenantDatabase
      */
     public function create(Tenant $tenant): void
     {
+        if ($tenant->database === null) {
+            throw new TenantHasNoDatabase($tenant);
+        }
+
         self::guardName($tenant->database);
 
         if ($this->driver() === 'sqlite') {
@@ -77,6 +81,10 @@ class TenantDatabase
      */
     public function drop(Tenant $tenant): void
     {
+        if ($tenant->database === null) {
+            return;
+        }
+
         self::guardName($tenant->database);
 
         if ($this->driver() === 'sqlite') {

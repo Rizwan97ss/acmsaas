@@ -30,7 +30,7 @@ class ActivityLogController extends Controller
         $date = $filters['date'] ?? $dates[0] ?? now()->format('Y-m-d');
 
         $entries = $reader->entries(CarbonImmutable::createFromFormat('Y-m-d', $date)->startOfDay(), [
-            'school_id' => $request->user()->school_id !== null ? $currentSchool->id() : null,
+            'school_id' => $request->user()->isPlatformUser() ? null : (int) $currentSchool->id(),
             'user_id' => isset($filters['user_id']) ? (int) $filters['user_id'] : null,
             'level' => $filters['level'] ?? null,
             'search' => $filters['search'] ?? null,
