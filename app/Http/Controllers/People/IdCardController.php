@@ -189,7 +189,7 @@ class IdCardController extends Controller
                 'id' => $guardian->id,
                 'name' => $guardian->full_name,
                 'number' => sprintf('P-%06d', $guardian->id),
-                'detail' => trans_choice(':count child|:count children', (int) $guardian->students_count),
+                'detail' => __('{count, plural, one {# child} other {# children}}', ['count' => (int) $guardian->students_count]),
             ])
             ->all());
     }

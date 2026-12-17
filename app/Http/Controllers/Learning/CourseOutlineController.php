@@ -135,7 +135,7 @@ class CourseOutlineController extends LearningController
         $notified = $this->notifier->lessonPublished($lesson->refresh());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $notified > 0
-            ? trans_choice('Lesson published. :count student was notified.|Lesson published. :count students were notified.', $notified, ['count' => $notified])
+            ? __('{count, plural, one {Lesson published. # student was notified.} other {Lesson published. # students were notified.}}', ['count' => $notified])
             : __('Lesson saved.')]);
 
         return back();

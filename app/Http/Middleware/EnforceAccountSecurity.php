@@ -26,7 +26,7 @@ class EnforceAccountSecurity
      */
     private const array TWO_FACTOR_EXEMPT_ROUTES = [
         'security.edit', 'logout', 'password.confirm', 'password.confirmation', 'password.confirm.store',
-        'two-factor.*', 'user-password.update', 'verification.*', 'passkey.*', 'session.heartbeat',
+        'two-factor.*', 'user-password.update', 'verification.*', 'passkey.*', 'session.heartbeat', 'locale.update',
     ];
 
     public function __construct(

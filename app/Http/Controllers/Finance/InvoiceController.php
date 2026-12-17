@@ -126,7 +126,7 @@ class InvoiceController extends Controller
             array_values(array_map(intval(...), $validated['class_ids'])),
         );
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('{0} No new invoices — everyone in those classes is already billed.|{1} 1 invoice issued.|[2,*] :count invoices issued.', $result['created'], ['count' => $result['created']])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{count, plural, =0 {No new invoices — everyone in those classes is already billed.} one {1 invoice issued.} other {# invoices issued.}}', ['count' => $result['created']])]);
 
         return to_route('finance.invoices.index');
     }

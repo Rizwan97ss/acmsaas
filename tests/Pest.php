@@ -16,6 +16,7 @@ use App\Services\Rbac\PermissionRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -206,4 +207,29 @@ function captureLogChannel(string $channel): string
     test()->beforeApplicationDestroyed(fn () => File::delete($path));
 
     return $path;
+}
+
+/**
+ * Use these translation files instead of the project's own, for this test.
+ *
+ * @param  array<string, array<string, string>>  $files  locale => texts
+ */
+function withTranslations(array $files): void
+{
+    $path = storage_path('framework/testing/lang-'.getmypid());
+    File::deleteDirectory($path);
+    File::ensureDirectoryExists($path);
+
+    foreach ($files as $locale => $texts) {
+        File::put("{$path}/{$locale}.json", (string) json_encode($texts, JSON_UNESCAPED_UNICODE));
+    }
+
+    app()->useLangPath($path);
+
+    foreach (['translator', 'translation.loader', 'validator'] as $service) {
+        app()->forgetInstance($service);
+        Facade::clearResolvedInstance($service);
+    }
+
+    test()->beforeApplicationDestroyed(fn () => File::deleteDirectory($path));
 }

@@ -142,7 +142,7 @@ class AnnouncementController extends Controller
     private function published(Announcement $announcement, Request $request): RedirectResponse
     {
         $notified = $this->announcements->publish($announcement, $request->user());
-        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('Published and sent to :count person.|Published and sent to :count people.', $notified, ['count' => $notified])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{count, plural, one {Published and sent to # person.} other {Published and sent to # people.}}', ['count' => $notified])]);
 
         return to_route('communication.announcements.index');
     }

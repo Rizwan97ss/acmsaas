@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\Localization\Locales;
+
 /*
 |--------------------------------------------------------------------------
 | Settings Registry
@@ -55,6 +57,16 @@ return [
             'label' => 'Localization',
             'description' => 'Language, time zone, date formats and currency.',
             'settings' => [
+                'localization.locale' => [
+                    'label' => 'Language',
+                    'type' => 'select',
+                    'default' => null,
+                    'optional' => true,
+                    'options_from' => Locales::class,
+                    'empty_label' => 'No preference',
+                    'scopes' => ['global', 'school', 'user'],
+                    'description' => 'Everyone can choose their own in their account menu. Without a preference, the browser decides.',
+                ],
                 'localization.timezone' => [
                     'label' => 'Time zone',
                     'type' => 'string',

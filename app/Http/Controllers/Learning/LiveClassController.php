@@ -78,7 +78,7 @@ class LiveClassController extends LearningController
 
         $notified = $this->notifier->liveClassScheduled($liveClass);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('Live class scheduled. :count student was notified.|Live class scheduled. :count students were notified.', $notified, ['count' => $notified])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{count, plural, one {Live class scheduled. # student was notified.} other {Live class scheduled. # students were notified.}}', ['count' => $notified])]);
 
         return to_route('learning.live-classes.index');
     }

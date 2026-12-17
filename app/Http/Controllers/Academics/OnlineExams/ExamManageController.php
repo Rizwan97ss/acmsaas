@@ -251,7 +251,7 @@ class ExamManageController extends OnlineExamController
         $this->exams->publish($exam);
         $notified = $this->announce($exam);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('Exam published. :count student was told.|Exam published. :count students were told.', $notified, ['count' => $notified])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{count, plural, one {Exam published. # student was told.} other {Exam published. # students were told.}}', ['count' => $notified])]);
 
         return back();
     }

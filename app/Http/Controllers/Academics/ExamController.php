@@ -157,7 +157,7 @@ class ExamController extends Controller
 
         $created = $this->exams->generatePapers($exam);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('{0} Every class already has its papers.|{1} 1 paper added.|[2,*] :count papers added.', $created, ['count' => $created])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{count, plural, =0 {Every class already has its papers.} one {1 paper added.} other {# papers added.}}', ['count' => $created])]);
 
         return to_route('academics.exams.show', $exam);
     }

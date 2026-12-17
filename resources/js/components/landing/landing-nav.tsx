@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { ChevronDown, Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { LanguageMenu } from '@/components/locale/language-menu';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -117,6 +118,7 @@ export default function LandingNav({ brand }: { brand: string }) {
                 </ul>
 
                 <div className="ml-auto hidden items-center gap-2 lg:flex">
+                    <LanguageMenu />
                     <Button asChild variant="ghost" className="rounded-full">
                         <Link href={account.href}>{account.label}</Link>
                     </Button>
@@ -160,6 +162,7 @@ export default function LandingNav({ brand }: { brand: string }) {
                             ))}
                         </nav>
                         <div className="mt-6 grid gap-2">
+                            <LanguageMenu />
                             <SheetClose asChild>
                                 <Button asChild className="rounded-full">
                                     <a href="#contact">Book a demo</a>

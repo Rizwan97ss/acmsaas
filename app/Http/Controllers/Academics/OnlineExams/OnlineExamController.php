@@ -45,7 +45,7 @@ abstract class OnlineExamController extends Controller
             ? "{$exam->schoolClass->name} – {$exam->section->name}"
             : __(':class (all sections)', ['class' => $exam->schoolClass->name]);
 
-        return $chosen > 0 ? trans_choice(':base · :count chosen student|:base · :count chosen students', $chosen, ['base' => $base, 'count' => $chosen]) : $base;
+        return $chosen > 0 ? __('{count, plural, one {{base} · # chosen student} other {{base} · # chosen students}}', ['base' => $base, 'count' => $chosen]) : $base;
     }
 
     /**

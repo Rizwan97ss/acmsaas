@@ -1,0 +1,66 @@
+import { router } from '@inertiajs/react';
+import { DirectionProvider } from '@radix-ui/react-direction';
+import { createContext, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { createI18n, loadMessages } from '@/lib/i18n';
+import type { LocaleProps } from '@/lib/i18n';
+
+export const LocaleContext = createContext<LocaleProps | null>(null);
+
+const sameLanguage = (a: LocaleProps, b: LocaleProps): boolean =>
+    a.chain.join() === b.chain.join();
+
+/**
+ * Gives the page its language and direction, and follows when a visit changes them: the
+ * language menu, or signing in to an account with another language.
+ */
+export function LocaleProvider({
+    initial,
+    children,
+}: {
+    initial: LocaleProps;
+    children: ReactNode;
+}) {
+    const [state, setState] = useState(() => ({
+        locale: initial,
+        i18n: createI18n(initial.chain),
+    }));
+    const { locale, i18n } = state;
+
+    useEffect(() => {
+        let latest = locale;
+
+        // Not 'navigate': going back shows an old page, whose language may be the previous one.
+        return router.on('success', (event) => {
+            const next = event.detail.page.props.locale as
+                | LocaleProps
+                | undefined;
+
+            if (!next || sameLanguage(latest, next)) {
+                return;
+            }
+
+            latest = next;
+            void loadMessages(next.chain).then(() => {
+                // Someone who switches twice quickly gets the last choice.
+                if (latest === next) {
+                    setState({ locale: next, i18n: createI18n(next.chain) });
+                }
+            });
+        });
+    }, [locale]);
+
+    useEffect(() => {
+        document.documentElement.lang = locale.current;
+        document.documentElement.dir = locale.direction;
+    }, [locale]);
+
+    return (
+        <LocaleContext value={locale}>
+            <DirectionProvider dir={locale.direction}>
+                <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
+            </DirectionProvider>
+        </LocaleContext>
+    );
+}

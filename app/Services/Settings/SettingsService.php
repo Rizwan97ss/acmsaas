@@ -65,7 +65,7 @@ class SettingsService
     }
 
     /**
-     * The value when nothing is stored. The currency starts as the tenant's own.
+     * The value when nothing is stored. Currency and language start as the tenant's own.
      *
      * @param  array<string, mixed>  $definition
      */
@@ -73,9 +73,11 @@ class SettingsService
     {
         $default = $definition['default'] ?? null;
 
-        return $key === 'localization.currency'
-            ? (app(TenantManager::class)->current()->currency ?? $default)
-            : $default;
+        return match ($key) {
+            'localization.currency' => app(TenantManager::class)->current()->currency ?? $default,
+            'localization.locale' => app(TenantManager::class)->current()->locale ?? $default,
+            default => $default,
+        };
     }
 
     /**
@@ -175,7 +177,7 @@ class SettingsService
                 'label' => $definition['label'],
                 'type' => $definition['type'],
                 'description' => $definition['description'] ?? null,
-                'options' => $definition['options'] ?? null,
+                'options' => $this->optionsOf($definition),
                 ...$state,
             ];
         }
@@ -197,7 +199,7 @@ class SettingsService
             $fieldRules = $definition['rules'] ?? match ($definition['type']) {
                 'boolean' => ['required', 'boolean'],
                 'integer' => ['required', 'integer'],
-                'select' => ['required', Rule::in(array_map('strval', array_keys($definition['options'] ?? [])))],
+                'select' => [($definition['optional'] ?? false) ? 'nullable' : 'required', Rule::in(array_map('strval', array_keys($this->optionsOf($definition) ?? [])))],
                 default => ['nullable', 'string', 'max:255'],
             };
 
@@ -209,6 +211,20 @@ class SettingsService
         }
 
         return ['values' => ['required', 'array'], ...$rules];
+    }
+
+    /**
+     * The choices of a select. 'options_from' names a class whose options() lists them, for
+     * choices that are not fixed.
+     *
+     * @param  array<string, mixed>  $definition
+     * @return array<string, string>|null
+     */
+    private function optionsOf(array $definition): ?array
+    {
+        return isset($definition['options_from'])
+            ? ['' => (string) $definition['empty_label'], ...app($definition['options_from'])->options()]
+            : ($definition['options'] ?? null);
     }
 
     /**

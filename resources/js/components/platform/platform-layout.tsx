@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Building2, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { LanguageMenu } from '@/components/locale/language-menu';
 import { Button } from '@/components/ui/button';
 import { logout } from '@/routes/central';
 import { show as security } from '@/routes/central/security';
@@ -57,8 +58,9 @@ export default function PlatformLayout({
                             <KeyRound className="size-4" aria-hidden /> Security
                         </Link>
                     </nav>
+                    <LanguageMenu className="ms-auto hover:bg-white/10 hover:text-white" />
                     {platform.admin && (
-                        <div className="ml-auto flex items-center gap-3 text-sm">
+                        <div className="flex items-center gap-3 text-sm">
                             <span className="hidden text-white/70 sm:inline">
                                 {platform.admin.name}
                             </span>

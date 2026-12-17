@@ -150,7 +150,7 @@ class ExamMarkingController extends OnlineExamController
 
         $notified = $this->results->publish($onlineExam, $request->user());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('Results published. :count student or parent was told.|Results published. :count students and parents were told.', $notified, ['count' => $notified])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{count, plural, one {Results published. # student or parent was told.} other {Results published. # students and parents were told.}}', ['count' => $notified])]);
 
         return back();
     }

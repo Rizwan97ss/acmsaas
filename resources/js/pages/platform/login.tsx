@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import type { FormEvent } from 'react';
 import FormField from '@/components/form-field';
+import { LanguageMenu } from '@/components/locale/language-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
@@ -20,7 +21,7 @@ export default function PlatformLogin() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-royal-800 p-4">
+        <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gradient-to-br from-navy-950 via-navy-900 to-royal-800 p-4">
             <Head title="Platform sign in" />
             <form
                 onSubmit={submit}
@@ -77,6 +78,7 @@ export default function PlatformLogin() {
                     {form.processing && <Spinner />} Sign in
                 </Button>
             </form>
+            <LanguageMenu className="text-white/80 hover:bg-white/10 hover:text-white" />
         </div>
     );
 }

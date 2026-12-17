@@ -47,7 +47,7 @@ class OnlineExamResults
         $toMark = $exam->attempts()->where('status', '!=', QuizAttemptStatus::Graded)->count();
 
         if ($toMark > 0) {
-            throw ValidationException::withMessages(['results' => trans_choice(':count attempt still needs marking.|:count attempts still need marking.', $toMark, ['count' => $toMark])]);
+            throw ValidationException::withMessages(['results' => __('{count, plural, one {# attempt still needs marking.} other {# attempts still need marking.}}', ['count' => $toMark])]);
         }
 
         DB::transaction(fn () => $exam->forceFill([

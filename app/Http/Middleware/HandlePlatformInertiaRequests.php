@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Central\PlatformAdmin;
+use App\Services\Localization\Locales;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -29,6 +30,7 @@ class HandlePlatformInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'locale' => fn (): array => app(Locales::class)->forPage(app()->getLocale(), null),
             'platform' => [
                 'admin' => $admin instanceof PlatformAdmin ? ['id' => $admin->id, 'name' => $admin->name, 'email' => $admin->email] : null,
                 'centralDomain' => config('multitenancy.base_domain'),

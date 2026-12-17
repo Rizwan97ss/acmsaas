@@ -322,7 +322,55 @@ A worker keeps the application in memory between requests, so request state must
 - In service providers, resolve services inside callbacks with `app()`, not `$this->app` (the base application).
 - Tenancy: `InitializeTenancyByDomain` re-enters the tenant on every request and rebuilds the session manager when the cookie differs (`TenantManager::refreshSessionDriver`); every tenant switch also drops the cached default cache store. `config/octane.php` flushes `TenantManager`/`TenantResolver` from the base application after each request and disconnects from databases, so no tenant's connection stays open in a worker.
 
-## 11. Adding a module (checklist)
+## 11. Localization
+
+Phase 0.6 is delivered in steps. Done: the foundation below. Still to come: moving the remaining PHP and React texts into translation calls, left/right styling and fonts per script, dates/numbers/money per language, PDFs, and the translation tools.
+
+**One set of files.** PHP (`__()`) and React (`t()`) both read `lang/{locale}.json`. The English text is the key, so `lang/en.json` only lists which texts exist. PHP needs the `intl` extension.
+
+| Piece                                    | Where                                                                              |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| The languages                            | `config/locales.php`, read through `App\Services\Localization\Locales`             |
+| Choosing one per request                 | `SetLocale` middleware and `LocaleResolver` (web, API and platform console)        |
+| Looking up and formatting texts in PHP   | `App\Services\Localization\Translator` (replaces Laravel's, same `__()`)           |
+| Looking up and formatting texts in React | `@/hooks/use-translation`, `@/lib/i18n`, `LocaleProvider` (react-i18next with ICU) |
+| Language menu                            | `@/components/locale/language-menu`, saved by `LocaleController`                   |
+| Checking the files                       | `php artisan lang:check`, part of `composer ci:check`                              |
+
+**Which language a request gets:** the user's own setting → the school's → the institute's (settings, then the tenant record) → the browser's → English. Visitors can choose with `?lang=ar` or the menu, kept in the `locale` cookie; the cookie never decides for a signed-in user.
+
+**Where a missing text comes from:** the language → its base language (`fr-CA` → `fr`) → the school's language → English. `pt-BR`/`pt-PT` and `zh-Hans`/`zh-Hant` never borrow from each other, so each needs a complete file.
+
+### Adding a language
+
+1. Add an entry to `config/locales.php`: name, native name, direction, script, font, plural rules, status, tier.
+2. Add `lang/{code}.json`. Until it exists, the language is not offered to anyone.
+3. Run `php artisan lang:check --locale={code}` to see what is missing, and `npm run build`.
+
+### Writing texts
+
+- Whole sentences with placeholders, never joined pieces: `t('Welcome to {school}', { school })`.
+- Plurals: `{count, plural, one {# book} other {# books}}`. Do not use `trans_choice()` or `count === 1 ? …`.
+- New texts use `{name}`. Older PHP texts use Laravel's `:name`; a text uses one or the other, never both.
+- One English word with several meanings gets a context: `t('Mark|verb')`, `t('Mark|grade')`. The part after the bar is never shown.
+- Texts must be literals, or `lang:check` cannot find them. In React, mark texts defined outside a component with `msg('…')` and pass them to `t()` where they are shown.
+- After adding or changing a text run `php artisan lang:check --write` and commit `lang/en.json`.
+- Never translate what people typed (names, subjects, announcements).
+
+### Right to left
+
+- `<html dir>` comes from the language's `direction` in the config. Never test for a language code.
+- In new code use logical classes: `ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`/`text-end`, `border-s`/`border-e`.
+
+### Test languages
+
+`lang:check --write` also generates `en-XA` (accented, a third longer) and `ar-XB` (the same, right to left). They show texts that are not translatable yet and layouts that break. They are git-ignored, and offered only when `LOCALES_PSEUDO` is true (by default only with `APP_ENV=local`).
+
+### Octane
+
+`SetLocale` sets the language on every request, also when it is English, and the school's fallback language lives in the scoped `LocaleContext`. Never call PHP's `setlocale()`, and never keep a language in a static property or singleton. `tests/Tenancy/LocalizationTest.php` proves one request's language does not reach the next.
+
+## 12. Adding a module (checklist)
 
 1. Declare the module and its actions in `config/rbac.php`, add defaults for the system roles, and run `rbac:sync`.
 2. Create the migration with `school_id` and indexes, and a model using `BelongsToSchool` (plus `Auditable`, and `HasBlindIndexes` if needed), with a factory. `SchoolScopeTest` fails if the trait is missing. Validate ids with `existsInSchool()` and add them to `CrossSchoolReferenceTest`.
@@ -332,7 +380,7 @@ A worker keeps the application in memory between requests, so request state must
 6. Add dashboard widgets by implementing `DashboardWidget` and registering them in `DashboardService::WIDGETS`.
 7. Write feature tests covering access per role, cross-school isolation, validation, and the happy path.
 
-## 12. Roadmap
+## 13. Roadmap
 
 | Phase | Modules                                                                                                                                  |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------- |

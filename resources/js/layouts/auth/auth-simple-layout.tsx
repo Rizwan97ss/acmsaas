@@ -2,24 +2,31 @@ import { Link, usePage } from '@inertiajs/react';
 import { BookOpenCheck, GraduationCap, ShieldCheck, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { LanguageMenu } from '@/components/locale/language-menu';
+import { useTranslation } from '@/hooks/use-translation';
+import { msg } from '@/lib/i18n';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
 const highlights: { icon: typeof Users; title: string; text: string }[] = [
     {
         icon: GraduationCap,
-        title: 'Students & parents',
-        text: 'Timetables, lessons, results, fees and messages in one place.',
+        title: msg('Students & parents'),
+        text: msg(
+            'Timetables, lessons, results, fees and messages in one place.',
+        ),
     },
     {
         icon: BookOpenCheck,
-        title: 'Teachers & staff',
-        text: 'Attendance, courses, quizzes, grading and HR without the paperwork.',
+        title: msg('Teachers & staff'),
+        text: msg(
+            'Attendance, courses, quizzes, grading and HR without the paperwork.',
+        ),
     },
     {
         icon: ShieldCheck,
-        title: 'Secure by default',
-        text: 'Two-factor authentication, passkeys and audited sign-ins.',
+        title: msg('Secure by default'),
+        text: msg('Two-factor authentication, passkeys and audited sign-ins.'),
     },
 ];
 
@@ -65,6 +72,7 @@ export default function AuthSimpleLayout({
     description,
 }: AuthLayoutProps) {
     const { branding, name } = usePage().props;
+    const { t } = useTranslation();
     const schoolName = branding?.name ?? name;
 
     return (
@@ -89,10 +97,12 @@ export default function AuthSimpleLayout({
 
                 <div className="relative my-auto max-w-md py-12">
                     <p className="mb-3 text-sm font-medium tracking-wide text-gold-300 uppercase">
-                        Welcome to {schoolName}
+                        {t('Welcome to {school}', { school: schoolName })}
                     </p>
                     <h2 className="text-3xl leading-tight font-semibold tracking-tight text-balance xl:text-4xl">
-                        Everything your school runs on, in one secure place.
+                        {t(
+                            'Everything your school runs on, in one secure place.',
+                        )}
                     </h2>
 
                     <ul className="mt-10 space-y-6">
@@ -104,10 +114,10 @@ export default function AuthSimpleLayout({
                                     </span>
                                     <span>
                                         <span className="block font-medium">
-                                            {heading}
+                                            {t(heading)}
                                         </span>
                                         <span className="mt-0.5 block text-sm text-white/70">
-                                            {text}
+                                            {t(text)}
                                         </span>
                                     </span>
                                 </li>
@@ -122,8 +132,11 @@ export default function AuthSimpleLayout({
             </aside>
 
             <main className="flex flex-col px-4 py-8 sm:px-8 lg:px-12">
-                <div className="lg:hidden">
-                    <Brand />
+                <div className="flex items-center justify-between gap-3 lg:justify-end">
+                    <div className="lg:hidden">
+                        <Brand />
+                    </div>
+                    <LanguageMenu />
                 </div>
 
                 <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">

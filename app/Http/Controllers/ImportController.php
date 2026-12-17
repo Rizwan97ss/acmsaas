@@ -137,7 +137,7 @@ class ImportController extends Controller
 
         $this->discardPending($request, $importer);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('{1} :count record imported.|[2,*] :count records imported.', $count, ['count' => $count])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{count, plural, one {# record imported.} other {# records imported.}}', ['count' => $count])]);
 
         return to_route('imports.show', $importer->key());
     }

@@ -122,7 +122,7 @@ class ExamQuestionController extends OnlineExamController
             }
         });
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice(':count question added from the bank.|:count questions added from the bank.', $items->count(), ['count' => $items->count()])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('{count, plural, one {# question added from the bank.} other {# questions added from the bank.}}', ['count' => $items->count()])]);
 
         return back();
     }

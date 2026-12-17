@@ -66,7 +66,7 @@ class LibraryService
             $limit = (int) $this->settings->current('library.max_loans');
 
             if ((clone $open)->count() >= $limit) {
-                throw ValidationException::withMessages(['borrower' => trans_choice('This borrower already has :count book on loan.|This borrower already has :count books on loan.', $limit, ['count' => $limit])]);
+                throw ValidationException::withMessages(['borrower' => __('{count, plural, one {This borrower already has # book on loan.} other {This borrower already has # books on loan.}}', ['count' => $limit])]);
             }
 
             if ((clone $open)->where('library_book_id', $book->id)->exists()) {
@@ -172,7 +172,7 @@ class LibraryService
         $onLoan = $book->loans()->open()->count();
 
         if ($total < $onLoan) {
-            throw ValidationException::withMessages(['copies_total' => trans_choice(':count copy is on loan; the total cannot be lower.|:count copies are on loan; the total cannot be lower.', $onLoan, ['count' => $onLoan])]);
+            throw ValidationException::withMessages(['copies_total' => __('{count, plural, one {# copy is on loan; the total cannot be lower.} other {# copies are on loan; the total cannot be lower.}}', ['count' => $onLoan])]);
         }
 
         $book->forceFill(['copies_total' => $total, 'copies_available' => $total - $onLoan])->save();

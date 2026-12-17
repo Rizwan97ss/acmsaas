@@ -127,6 +127,8 @@ Set the currency before you start: once a school has invoices, expenses, payroll
 
 Each user can override some of these for themselves under **Settings → Preferences** (their avatar menu).
 
+**Language:** set the school's language under the **Localization** settings. Everyone can choose their own from the avatar menu → **Language**, and visitors from the language button on the sign-in page. With no preference set, the app follows the browser. Only languages that have a translation are listed. For now that is English: more languages appear as they are translated, and parts of a page stay in English until then.
+
 ### Step 2 — Academic year and terms
 
 **Academics → Academic years**

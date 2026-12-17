@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use App\Models\School;
 use App\Models\User;
+use App\Services\Localization\LocaleContext;
+use App\Services\Localization\Locales;
 use App\Services\People\PortalScope;
 use App\Services\Security\TwoFactorRequirement;
 use App\Services\Settings\SettingsService;
@@ -55,6 +57,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'locale' => fn (): array => app(Locales::class)->forPage(app()->getLocale(), app(LocaleContext::class)->schoolDefault),
             'auth' => [
                 'user' => $user,
                 'permissions' => fn (): array => $user?->permissionNames() ?? [],

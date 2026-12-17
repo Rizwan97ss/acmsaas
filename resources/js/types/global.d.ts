@@ -1,3 +1,4 @@
+import type { LocaleProps } from '@/lib/i18n';
 import type { Auth } from '@/types/auth';
 import type { Branding, Preferences, Tenant } from '@/types/models';
 
@@ -11,6 +12,7 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            locale: LocaleProps;
             auth: Auth;
             tenant: Tenant;
             branding: Branding;

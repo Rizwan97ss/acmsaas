@@ -143,7 +143,7 @@ class QuizController extends LearningController
         $notified = $this->notifier->quizPublished($quiz->refresh());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $notified > 0
-            ? trans_choice('Published. :count student was notified.|Published. :count students were notified.', $notified, ['count' => $notified])
+            ? __('{count, plural, one {Published. # student was notified.} other {Published. # students were notified.}}', ['count' => $notified])
             : __('Quiz saved.')]);
 
         return to_route('learning.quizzes.show', $quiz);

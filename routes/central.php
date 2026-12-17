@@ -5,6 +5,7 @@ use App\Http\Controllers\Central\DomainController;
 use App\Http\Controllers\Central\SecurityController;
 use App\Http\Controllers\Central\TenantController;
 use App\Http\Controllers\Central\TwoFactorChallengeController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Middleware\EnsurePlatformTwoFactor;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 */
 Route::name('central.')->group(function () {
     Route::get('/', fn () => to_route('central.tenants.index'))->name('home');
+    Route::put('locale', LocaleController::class)->middleware('throttle:30,1')->name('locale.update');
 
     Route::middleware('guest:platform')->group(function () {
         Route::get('login', [AuthController::class, 'create'])->name('login');

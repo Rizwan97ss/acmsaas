@@ -12,6 +12,7 @@ use App\Http\Middleware\HandlePlatformInertiaRequests;
 use App\Http\Middleware\InitializeTenancyByDomain;
 use App\Http\Middleware\LogActivity;
 use App\Http\Middleware\ResolveCurrentSchool;
+use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ThrottleAuthEndpoints;
 use App\Multitenancy\TenantResolver;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -72,6 +73,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AddContentSecurityPolicy::class,
             ThrottleAuthEndpoints::class,
             ResolveCurrentSchool::class,
+            SetLocale::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             EnforceAccountSecurity::class,
@@ -80,6 +82,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->api(prepend: [EnsureTenantContext::class], append: [
             LogActivity::class,
+            SetLocale::class, // after auth:sanctum and ResolveCurrentSchool, by the priority list below
         ]);
 
         $middleware->group('central', [
@@ -90,6 +93,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ShareErrorsFromSession::class,
             ValidateCsrfToken::class,
             SubstituteBindings::class,
+            SetLocale::class,
             AddContentSecurityPolicy::class,
             HandleAppearance::class,
             HandlePlatformInertiaRequests::class,
@@ -106,6 +110,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Resolve the tenant before route-model binding so BelongsToSchool scopes bound models.
         $middleware->prependToPriorityList(SubstituteBindings::class, ResolveCurrentSchool::class);
+
+        // The language depends on the user and their school, so it is set right after both.
+        $middleware->prependToPriorityList(SubstituteBindings::class, SetLocale::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
