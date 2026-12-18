@@ -324,7 +324,7 @@ A worker keeps the application in memory between requests, so request state must
 
 ## 11. Localization
 
-Phase 0.6 is delivered in steps. Done: the foundation below, all PHP texts, all React texts, right to left, fonts per script, dates/numbers/money/phones per language, and PDFs. Still to come: the translation tools.
+Phase 0.6 is delivered in steps. Done: the foundation below, all PHP texts, all React texts, right to left, fonts per script, dates/numbers/money/phones per language, PDFs and the translation tools. Still to come: browser smoke tests per script.
 
 **One set of files.** PHP (`__()`) and React (`t()`) both read `lang/{locale}.json`. The English text is the key, so `lang/en.json` only lists which texts exist. PHP needs the `intl` extension.
 
@@ -418,6 +418,32 @@ Settings in the localization group (global → school, some also per user): time
 - Other printable pages (payslips, receipts, report cards, ID cards, exam papers) are still printed from the browser.
 - `php artisan pdf:sample` renders one line in every supported language to `storage/app/private/pdf-sample.pdf`: open it after setting up a server; every line must show letters, not boxes.
 - Server setup: Node, `npm install puppeteer` (or set `PDF_NODE_MODULES` to where it is installed), and either Puppeteer's Chromium or `PDF_CHROME_PATH`. In a container without user namespaces set `PDF_NO_SANDBOX=true`. Also `PDF_NODE_BINARY`, `PDF_TIMEOUT` (seconds, default 60).
+
+### Translation tools
+
+**An institute's own wording.** Administration → Wording (`admin/translations`, permissions `translations.view` and `translations.edit`) replaces any text in any language for the whole institute: "Pupils" instead of "Students". The new wording must keep the original's placeholders.
+- Stored in the tenant table `translation_overrides`, one row per language and text (`key_hash` is the SHA-256 of the English key, so long keys can be unique).
+- `App\Services\Localization\TranslationOverrides` (scoped) loads them per language from the tenant's cache (`translation-overrides:{locale}`, prefixed per tenant) and returns nothing outside a tenant. `Translator` checks it before the files.
+- The browser gets them in the `locale.overrides` page prop, keyed by language, and lays them over the files.
+- Saving or resetting a wording forgets that language's cache. `tests/Tenancy/TranslationToolsTest.php` proves one institute's wording never shows in another on one worker.
+- New permissions: run `php artisan rbac:sync` (or `tenants:run rbac:sync`). School admins get them through `*`; edit other roles in Roles.
+
+**Suggestions.** A language with `tier` `machine` shows "Beta translation — suggest a fix" in the sidebar. Anyone signed in can send a better wording for a text they see (`POST translation-suggestions`, 10 an hour per person).
+- Suggestions go to the central table `translation_suggestions`, with the tenant, language, the text as shown, its key when it matches one, and the page's path (never the query string).
+- They never reach the screen directly. The platform console's Translations page shows each language's completion (texts its file has) and review (100% for `reviewed` languages; for machine ones, the share of texts with an approved fix), and approves or rejects suggestions (logged in the platform audit log).
+- `php artisan lang:apply-suggestions [--dry-run]` writes approved suggestions into `lang/{locale}.json` and marks them applied. Commit the files to ship them.
+
+**Machine translation**, once, never while serving a page: `php artisan lang:translate es fr ar [--limit=] [--budget=] [--dry-run]` fills only the texts a language's file is missing.
+- `App\Services\Localization\Contracts\MachineTranslator` has two drivers (`TRANSLATION_DRIVER`): `deepl` (`DEEPL_API_KEY`, `DEEPL_API_URL`, free or pro endpoint) and `fake` (tests, CI). Another service can be added behind the same interface.
+- Only the words of a message are sent; ICU syntax stays as it is. `:placeholders` and HTML entities travel as `<x>` tags that the service leaves alone. A result that drops a placeholder or breaks the message is not written.
+- `TRANSLATION_BUDGET` (characters per run, default 200,000) or `--budget` stops a run before the limit; run again to continue. `--dry-run` shows how many characters a language would need. Machine-translated languages keep `tier` `machine` until a native speaker has reviewed them.
+- The fake writes English in the target script's letters, a third longer. It is meaningless, but it shows missing fonts and layouts too narrow for a script.
+
+**A translation platform.** For human translators, use a self-hosted [Weblate](https://weblate.org) connected to the GitHub repository:
+1. Create a project with one component: file format "JSON nested structure file" off, "JSON file" on; file mask `lang/*.json`; monolingual base file `lang/en.json`; source language English; exclude `en-XA` and `ar-XB`.
+2. Give Weblate a deploy key with write access, or push to a `translations` branch and merge it by pull request. Add the repository's webhook to Weblate so new texts arrive after every push to `main`.
+3. Add Weblate's checks "Placeholders" (`\{[^}]+\}` and `:\w+`) and "ICU MessageFormat". `lang:check` in CI still rejects a file whose placeholders differ.
+4. When a language has been reviewed, set its `tier` to `reviewed` in `config/locales.php`.
 
 ### Test languages
 

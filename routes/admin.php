@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SchoolController;
 use App\Http\Controllers\Admin\SchoolSwitchController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserTwoFactorController;
 use App\Http\Controllers\Admin\WebhookController;
@@ -36,6 +37,10 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('activity-logs', [ActivityLogController::class, 'index'])
         ->middleware('can:audit_logs.view')
         ->name('activity-logs.index');
+
+    Route::get('translations', [TranslationController::class, 'index'])->name('translations.index');
+    Route::put('translations', [TranslationController::class, 'update'])->name('translations.update');
+    Route::delete('translations', [TranslationController::class, 'destroy'])->name('translations.destroy');
 
     Route::get('inquiries', [InquiryController::class, 'index'])->name('inquiries.index');
     Route::patch('inquiries/{inquiry}', [InquiryController::class, 'update'])->name('inquiries.update');

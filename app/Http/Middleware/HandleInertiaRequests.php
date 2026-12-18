@@ -7,6 +7,7 @@ use App\Models\School;
 use App\Models\User;
 use App\Services\Localization\LocaleContext;
 use App\Services\Localization\Locales;
+use App\Services\Localization\TranslationOverrides;
 use App\Services\People\PortalScope;
 use App\Services\Security\TwoFactorRequirement;
 use App\Services\Settings\SettingsService;
@@ -59,10 +60,18 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             // Digits too: numbers inside texts ("3 books") are written with the school's.
-            'locale' => fn (): array => [
-                ...app(Locales::class)->forPage(app()->getLocale(), app(LocaleContext::class)->schoolDefault),
-                'digits' => (string) $this->settings->current('localization.digits'),
-            ],
+            'locale' => function (): array {
+                $page = app(Locales::class)->forPage(app()->getLocale(), app(LocaleContext::class)->schoolDefault);
+
+                return [
+                    ...$page,
+                    'digits' => (string) $this->settings->current('localization.digits'),
+                    // The institute's own wordings, laid over the shared files in the browser too.
+                    'overrides' => (object) app(TranslationOverrides::class)->forChain($page['chain']),
+                    // Machine-translated: the page offers "suggest a fix".
+                    'machine' => (app(Locales::class)->all()[app()->getLocale()]['tier'] ?? 'reviewed') === 'machine',
+                ];
+            },
             'auth' => [
                 'user' => $user,
                 'permissions' => fn (): array => $user?->permissionNames() ?? [],

@@ -33,6 +33,7 @@ return [
         'integrations' => ['label' => Text::mark('API & Webhooks'), 'group' => Text::mark('Administration'), 'actions' => ['view', 'create', 'edit', 'delete']],
         'inquiries' => ['label' => Text::mark('Website Enquiries'), 'group' => Text::mark('Administration'), 'actions' => ['view', 'delete']],
         'organization' => ['label' => Text::mark('Management Body'), 'group' => Text::mark('Administration'), 'actions' => ['view', 'create', 'edit', 'delete']],
+        'translations' => ['label' => Text::mark('Wording & Translations'), 'group' => Text::mark('Administration'), 'actions' => ['view', 'edit']],
 
         // Academics
         'academic_years' => ['label' => Text::mark('Academic Years'), 'group' => Text::mark('Academics'), 'actions' => $crud],

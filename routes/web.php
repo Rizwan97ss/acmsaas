@@ -6,6 +6,7 @@ use App\Http\Controllers\HelpController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\SessionHeartbeatController;
 use App\Http\Controllers\TenantFileController;
+use App\Http\Controllers\TranslationSuggestionController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,9 @@ Route::get('session/heartbeat', SessionHeartbeatController::class)
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('help', HelpController::class)->name('help');
+    Route::post('translation-suggestions', [TranslationSuggestionController::class, 'store'])
+        ->middleware('throttle:20,60')
+        ->name('translation-suggestions.store');
 });
 
 require __DIR__.'/settings.php';

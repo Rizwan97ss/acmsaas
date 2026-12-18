@@ -3,52 +3,53 @@ import {
     Activity,
     Award,
     Banknote,
-    CalendarX,
-    Coins,
-    FileSpreadsheet,
-    FileUp,
-    HandCoins,
-    Landmark,
-    LineChart,
-    Megaphone,
-    Library,
-    LifeBuoy,
-    Bus,
-    Webhook,
-    Boxes,
-    FolderOpen,
-    BookMarked,
-    MessagesSquare,
-    Download,
-    Plane,
-    ReceiptText,
-    Wallet,
     Bell,
-    ClipboardCheck,
-    FileQuestion,
-    FileText,
-    NotebookPen,
-    Sparkles,
+    BookMarked,
     BookOpen,
+    BookOpenText,
+    Boxes,
     Briefcase,
+    Building,
     Building2,
+    Bus,
     CalendarDays,
     CalendarRange,
+    CalendarX,
+    ClipboardCheck,
     ClipboardList,
+    Coins,
+    Download,
+    FileQuestion,
+    FileSpreadsheet,
+    FileText,
+    FileUp,
+    FolderOpen,
     GraduationCap,
+    HandCoins,
     HeartHandshake,
     History,
+    IdCard,
     Inbox,
+    Landmark,
+    Languages,
     LayoutGrid,
+    Library,
+    LifeBuoy,
+    LineChart,
+    ListChecks,
+    Megaphone,
+    MessagesSquare,
+    NotebookPen,
+    Plane,
+    ReceiptText,
     Settings2,
     ShieldCheck,
+    Sparkles,
     UserRound,
     Users,
-    BookOpenText,
-    ListChecks,
     Video,
-    IdCard,
-    Building,
+    Wallet,
+    Webhook,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -63,6 +64,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import SuggestFix from '@/components/locale/suggest-fix';
 import { useTranslation } from '@/hooks/use-translation';
 import type { Translate } from '@/lib/i18n';
 import { dashboard, help } from '@/routes';
@@ -108,6 +110,7 @@ import { index as subjects } from '@/routes/academics/subjects';
 import { index as timetable } from '@/routes/academics/timetable';
 import { index as activityLogs } from '@/routes/admin/activity-logs';
 import { index as inquiries } from '@/routes/admin/inquiries';
+import { index as translations } from '@/routes/admin/translations';
 import { index as auditLogs } from '@/routes/admin/audit-logs';
 import { index as roles } from '@/routes/admin/roles';
 import { index as schools } from '@/routes/admin/schools';
@@ -531,6 +534,12 @@ function navGroups(
                     permissions: ['settings.view'],
                 },
                 {
+                    title: t('Wording'),
+                    href: translations(),
+                    icon: Languages,
+                    permissions: ['translations.view'],
+                },
+                {
                     title: t('Management body'),
                     href: organization(),
                     icon: Landmark,
@@ -600,6 +609,7 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
+                <SuggestFix />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

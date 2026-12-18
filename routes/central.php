@@ -4,6 +4,7 @@ use App\Http\Controllers\Central\AuthController;
 use App\Http\Controllers\Central\DomainController;
 use App\Http\Controllers\Central\SecurityController;
 use App\Http\Controllers\Central\TenantController;
+use App\Http\Controllers\Central\TranslationController;
 use App\Http\Controllers\Central\TwoFactorChallengeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Middleware\EnsurePlatformTwoFactor;
@@ -42,5 +43,8 @@ Route::name('central.')->group(function () {
 
         Route::post('tenants/{tenant}/domains', [DomainController::class, 'store'])->name('tenants.domains.store');
         Route::delete('tenants/{tenant}/domains/{domain}', [DomainController::class, 'destroy'])->name('tenants.domains.destroy');
+
+        Route::get('translations', [TranslationController::class, 'index'])->name('translations.index');
+        Route::put('translations/suggestions/{suggestion}', [TranslationController::class, 'update'])->name('translations.suggestions.update');
     });
 });

@@ -3,8 +3,12 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Localization\Contracts\MachineTranslator;
+use App\Services\Localization\DeepLTranslator;
+use App\Services\Localization\FakeMachineTranslator;
 use App\Services\Localization\LocaleContext;
 use App\Services\Localization\NameOrder;
+use App\Services\Localization\TranslationOverrides;
 use App\Services\Localization\Translator;
 use App\Services\Pdf\BrowsershotPdfRenderer;
 use App\Services\Pdf\Contracts\PdfRenderer;
@@ -38,6 +42,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(PermissionResolver::class);
         $this->app->scoped(LocaleContext::class);
         $this->app->scoped(NameOrder::class);
+        $this->app->scoped(TranslationOverrides::class);
+        $this->app->bind(MachineTranslator::class, fn (): MachineTranslator => match (config('services.translation.driver')) {
+            'fake' => new FakeMachineTranslator,
+            default => new DeepLTranslator,
+        });
+
         $this->app->singleton(PdfRenderer::class, fn (): PdfRenderer => match (config('services.pdf.driver')) {
             'fake' => new FakePdfRenderer,
             default => new BrowsershotPdfRenderer,

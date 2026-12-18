@@ -46,6 +46,20 @@ return [
         'timeout' => (int) env('PDF_TIMEOUT', 60),
     ],
 
+    /*
+    | Machine translation (App\Services\Localization\Contracts\MachineTranslator), used only by
+    | php artisan lang:translate to fill missing texts in lang/*.json, never while serving a
+    | page. budget: most characters sent in one run.
+    */
+    'translation' => [
+        'driver' => env('TRANSLATION_DRIVER', 'deepl'),
+        'budget' => (int) env('TRANSLATION_BUDGET', 200000),
+        'deepl' => [
+            'key' => env('DEEPL_API_KEY'),
+            'url' => env('DEEPL_API_URL', 'https://api-free.deepl.com'),
+        ],
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

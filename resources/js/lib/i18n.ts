@@ -7,7 +7,7 @@ import ICU from 'i18next-icu';
  * so English needs no file here. Other languages are downloaded only when used.
  */
 
-type Messages = Record<string, string>;
+export type Messages = Record<string, string>;
 
 export type LocaleOption = {
     code: string;
@@ -24,6 +24,10 @@ export type LocaleProps = {
     font: string;
     /** Intl numbering system for numbers inside texts: latn, arab or arabext. */
     digits?: string;
+    /** The institute's own wordings per language, used before the shared files. */
+    overrides?: Record<string, Messages>;
+    /** The language is machine-translated: offer "suggest a fix". */
+    machine?: boolean;
     /** Where to look for a text, in order. Ends with English. */
     chain: string[];
     available: LocaleOption[];
@@ -62,7 +66,11 @@ export const loadEveryLocale = (): Promise<void> =>
  * A new instance per language rather than a shared one that changes: the server renders
  * pages for many people at once.
  */
-export function createI18n(chain: string[], digits = 'latn'): I18n {
+export function createI18n(
+    chain: string[],
+    digits = 'latn',
+    overrides: Record<string, Messages> = {},
+): I18n {
     const instance = createInstance();
 
     void instance.use(new ICU()).init({
@@ -76,7 +84,12 @@ export function createI18n(chain: string[], digits = 'latn'): I18n {
         resources: Object.fromEntries(
             chain.map((locale) => [
                 locale,
-                { translation: loaded.get(locale) ?? {} },
+                {
+                    translation: {
+                        ...loaded.get(locale),
+                        ...overrides[locale],
+                    },
+                },
             ]),
         ),
         // Keys are sentences, so dots and colons in them mean nothing.

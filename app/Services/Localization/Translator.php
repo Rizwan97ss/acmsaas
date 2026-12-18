@@ -40,7 +40,8 @@ class Translator extends BaseTranslator
 
         foreach ($chain as $candidate) {
             $this->load('*', '*', $candidate);
-            $line = $this->loaded['*']['*'][$candidate][$key] ?? null;
+            // The institute's own wording first. Resolved per call: it is scoped to the request.
+            $line = app(TranslationOverrides::class)->for($candidate)[$key] ?? $this->loaded['*']['*'][$candidate][$key] ?? null;
 
             if (is_string($line) && $line !== '') {
                 return $this->render($line, $replace, $candidate);

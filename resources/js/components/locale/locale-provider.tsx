@@ -16,7 +16,12 @@ export const loadFont = (key: string): Promise<unknown> =>
     fonts[`../../../css/fonts/${key}.css`]?.() ?? Promise.resolve();
 
 const sameLanguage = (a: LocaleProps, b: LocaleProps): boolean =>
-    a.chain.join() === b.chain.join() && a.digits === b.digits;
+    a.chain.join() === b.chain.join() &&
+    a.digits === b.digits &&
+    JSON.stringify(a.overrides) === JSON.stringify(b.overrides);
+
+const i18nFor = (locale: LocaleProps) =>
+    createI18n(locale.chain, locale.digits, locale.overrides);
 
 /**
  * Gives the page its language and direction, and follows when a visit changes them: the
@@ -31,7 +36,7 @@ export function LocaleProvider({
 }) {
     const [state, setState] = useState(() => ({
         locale: initial,
-        i18n: createI18n(initial.chain, initial.digits),
+        i18n: i18nFor(initial),
     }));
     const { locale, i18n } = state;
 
@@ -52,10 +57,7 @@ export function LocaleProvider({
             void loadMessages(next.chain).then(() => {
                 // Someone who switches twice quickly gets the last choice.
                 if (latest === next) {
-                    setState({
-                        locale: next,
-                        i18n: createI18n(next.chain, next.digits),
-                    });
+                    setState({ locale: next, i18n: i18nFor(next) });
                 }
             });
         });
