@@ -285,7 +285,7 @@ export default function Loans({
                 ) : (
                     <table className="w-full text-sm">
                         <caption className="sr-only">{t('Loans')}</caption>
-                        <thead className="border-b text-left text-xs text-muted-foreground uppercase">
+                        <thead className="border-b text-start text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th
                                     scope="col"
@@ -419,7 +419,7 @@ export default function Loans({
                                     </td>
                                     {can.receive &&
                                         filters.status !== 'returned' && (
-                                            <td className="px-4 py-3 text-right">
+                                            <td className="px-4 py-3 text-end">
                                                 {!loan.returned_on && (
                                                     <Button
                                                         size="sm"

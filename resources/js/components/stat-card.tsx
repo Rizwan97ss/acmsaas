@@ -38,11 +38,11 @@ export default function StatCard({
             )}
         >
             <div
-                className="pointer-events-none absolute -top-8 -right-8 size-28 rounded-full bg-white/10"
+                className="pointer-events-none absolute -end-8 -top-8 size-28 rounded-full bg-white/10"
                 aria-hidden
             />
             <div
-                className="pointer-events-none absolute -right-2 -bottom-10 size-20 rounded-full bg-white/10"
+                className="pointer-events-none absolute -end-2 -bottom-10 size-20 rounded-full bg-white/10"
                 aria-hidden
             />
             <div className="relative flex items-start justify-between gap-4">

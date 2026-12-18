@@ -85,7 +85,7 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
                     <caption className="sr-only">
                         {t('Results for {section}', { section: section.name })}
                     </caption>
-                    <thead className="bg-gradient-to-r from-navy-50 to-crimson-50 text-left text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:to-crimson-500/10 dark:text-navy-100/80">
+                    <thead className="bg-gradient-to-r from-navy-50 to-crimson-50 text-start text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:to-crimson-500/10 dark:text-navy-100/80">
                         <tr>
                             <th scope="col" className="px-3 py-3 font-medium">
                                 {t('Rank')}
@@ -108,13 +108,13 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
                             ))}
                             <th
                                 scope="col"
-                                className="px-3 py-3 text-right font-medium"
+                                className="px-3 py-3 text-end font-medium"
                             >
                                 {t('Total')}
                             </th>
                             <th
                                 scope="col"
-                                className="px-3 py-3 text-right font-medium"
+                                className="px-3 py-3 text-end font-medium"
                             >
                                 %
                             </th>
@@ -159,7 +159,7 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
                                     <span className="font-medium">
                                         {row.student.name}
                                     </span>
-                                    <span className="ml-1.5 text-xs text-muted-foreground">
+                                    <span className="ms-1.5 text-xs text-muted-foreground">
                                         #{row.student.roll_number ?? '–'}
                                     </span>
                                 </td>
@@ -184,10 +184,10 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
                                         </td>
                                     );
                                 })}
-                                <td className="px-3 py-2 text-right tabular-nums">
+                                <td className="px-3 py-2 text-end tabular-nums">
                                     {row.total}/{row.max_total}
                                 </td>
-                                <td className="px-3 py-2 text-right font-semibold tabular-nums">
+                                <td className="px-3 py-2 text-end font-semibold tabular-nums">
                                     {row.percentage ?? '—'}
                                 </td>
                                 <td className="px-3 py-2 font-semibold">
@@ -208,7 +208,7 @@ export default function SectionResults({ exam, section, papers, rows }: Props) {
                                         </TonePill>
                                     )}
                                 </td>
-                                <td className="px-3 py-2 text-right">
+                                <td className="px-3 py-2 text-end">
                                     <Button variant="ghost" size="sm" asChild>
                                         <Link
                                             href={reportCard([

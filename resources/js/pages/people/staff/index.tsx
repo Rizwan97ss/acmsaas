@@ -104,7 +104,7 @@ export default function StaffIndex({
         {
             key: 'actions',
             header: '',
-            className: 'text-right',
+            className: 'text-end',
             cell: (employee) => (
                 <div className="flex justify-end gap-1">
                     {employee.can.update && (

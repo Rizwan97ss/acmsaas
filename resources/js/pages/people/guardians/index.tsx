@@ -74,7 +74,7 @@ export default function GuardiansIndex({ guardians, filters, can }: Props) {
         {
             key: 'actions',
             header: '',
-            className: 'text-right',
+            className: 'text-end',
             cell: (guardian) => (
                 <div className="flex justify-end gap-1">
                     {guardian.can.update && (

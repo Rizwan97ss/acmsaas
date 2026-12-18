@@ -424,7 +424,7 @@ export default function Events({
                                         type="button"
                                         onClick={() => setSelectedDay(date)}
                                         className={cn(
-                                            'flex min-h-20 flex-col items-stretch gap-1 bg-card p-1.5 text-left transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                            'flex min-h-20 flex-col items-stretch gap-1 bg-card p-1.5 text-start transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                                             !inMonth &&
                                                 'bg-muted/40 text-muted-foreground',
                                             selectedDay === date &&

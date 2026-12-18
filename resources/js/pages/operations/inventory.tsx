@@ -379,7 +379,7 @@ export default function Inventory({
                                 <caption className="sr-only">
                                     {t('Inventory items')}
                                 </caption>
-                                <thead className="border-b text-left text-xs text-muted-foreground uppercase">
+                                <thead className="border-b text-start text-xs text-muted-foreground uppercase">
                                     <tr>
                                         <th
                                             scope="col"
@@ -395,7 +395,7 @@ export default function Inventory({
                                         </th>
                                         <th
                                             scope="col"
-                                            className="px-4 py-3 text-right font-medium"
+                                            className="px-4 py-3 text-end font-medium"
                                         >
                                             {t('In stock')}
                                         </th>
@@ -427,7 +427,7 @@ export default function Inventory({
                                             <td className="px-4 py-3">
                                                 {item.location ?? '—'}
                                             </td>
-                                            <td className="px-4 py-3 text-right">
+                                            <td className="px-4 py-3 text-end">
                                                 <TonePill
                                                     tone={
                                                         item.quantity === 0

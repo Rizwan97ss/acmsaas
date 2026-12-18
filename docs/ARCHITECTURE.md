@@ -324,7 +324,7 @@ A worker keeps the application in memory between requests, so request state must
 
 ## 11. Localization
 
-Phase 0.6 is delivered in steps. Done: the foundation below, all PHP texts and all React texts. Still to come: left/right styling and fonts per script, dates/numbers/money per language, PDFs, and the translation tools.
+Phase 0.6 is delivered in steps. Done: the foundation below, all PHP texts, all React texts, right to left and fonts per script. Still to come: dates/numbers/money per language, PDFs, and the translation tools.
 
 **One set of files.** PHP (`__()`) and React (`t()`) both read `lang/{locale}.json`. The English text is the key, so `lang/en.json` only lists which texts exist. PHP needs the `intl` extension.
 
@@ -380,11 +380,22 @@ Phase 0.6 is delivered in steps. Done: the foundation below, all PHP texts and a
 ### Right to left
 
 - `<html dir>` comes from the language's `direction` in the config. Never test for a language code.
-- In new code use logical classes: `ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`/`text-end`, `border-s`/`border-e`.
+- Use logical classes: `ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`/`text-end`, `border-s`/`border-e`, `rounded-s`/`rounded-e`, `slide-in-from-start`. `tests/Feature/Localization/RightToLeftTest.php` fails on a physical one (`ml-`, `left-`, `text-right`…); its list says which few are allowed (centring with `left-1/2`, Radix's `data-[side=left]`).
+- For what has no logical class, add an `rtl:` variant: a coloured edge drawn with a shadow, a hover nudge with `translate-x`.
+- Arrows and chevrons that point the way text reads are mirrored in `app.css` by their Lucide class (`lucide-chevron-right`, `lucide-arrow-left`, `lucide-send`…). `ArrowRightLeft` (swap) and up/down arrows are not. Add a new directional icon to that list.
+- The sidebar's and sheets' `side` means start or end, so the menu opens from the right in Arabic. Charts keep their time axis as the browser lays it out.
+
+### Fonts
+
+- Instrument Sans/Serif stay first for Latin text. Each language's `font` key in `config/locales.php` names a stylesheet in `resources/css/fonts/` that loads a self-hosted Noto font (`@fontsource-variable/…`) and sets `--font-script`, the second font in the stack.
+- A page loads only its own script's stylesheet: the server adds it (`app.blade.php`, `<html data-font>`), and `LocaleProvider` loads another when someone changes language. Chinese, Japanese and Korean fonts are split by unicode-range, so a browser downloads only the characters on screen.
+- After `--font-script`, the stack lists fonts that are often installed for other scripts, so a name in another script still shows.
+- `app.css` sets line breaking per script: strict for Chinese and Japanese, whole words for Korean, the browser's dictionary for Thai, and taller lines for Urdu's Nastaliq.
+- To add a script: add `resources/css/fonts/{key}.css` like the others and use the key in the config. A test checks every language's font file exists.
 
 ### Test languages
 
-`lang:check --write` also generates `en-XA` (accented, a third longer) and `ar-XB` (the same, right to left). They show texts that are not translatable yet and layouts that break. They are git-ignored, and offered only when `LOCALES_PSEUDO` is true (by default only with `APP_ENV=local`).
+`lang:check --write` also generates `en-XA` (accented, a third longer, the extra length in word-sized pieces) and `ar-XB` (the same, right to left). They show texts that are not translatable yet and layouts that break. They are git-ignored, and offered only when `LOCALES_PSEUDO` is true (by default only with `APP_ENV=local`).
 
 ### Octane
 

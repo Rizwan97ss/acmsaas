@@ -281,7 +281,7 @@ export default function Books({
                 ) : (
                     <table className="w-full text-sm">
                         <caption className="sr-only">{t('Books')}</caption>
-                        <thead className="border-b text-left text-xs text-muted-foreground uppercase">
+                        <thead className="border-b text-start text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th
                                     scope="col"

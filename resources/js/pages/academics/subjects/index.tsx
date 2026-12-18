@@ -80,7 +80,7 @@ export default function SubjectsIndex({
         {
             key: 'actions',
             header: '',
-            className: 'text-right',
+            className: 'text-end',
             cell: (subject) => (
                 <div className="flex justify-end gap-1">
                     {subject.can.update && (

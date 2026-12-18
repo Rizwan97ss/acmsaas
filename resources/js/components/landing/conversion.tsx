@@ -134,7 +134,7 @@ export function Plans() {
                             )}
                         >
                             {plan.featured && (
-                                <span className="absolute -top-3 left-8 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-gold-300 to-gold-500 px-3 py-1 text-xs font-semibold text-navy-950 shadow">
+                                <span className="absolute start-8 -top-3 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-gold-300 to-gold-500 px-3 py-1 text-xs font-semibold text-navy-950 shadow">
                                     <Sparkles className="size-3" aria-hidden />
                                     {t('Most complete')}
                                 </span>
@@ -241,7 +241,7 @@ export function CtaBand({ title, text }: { title: string; text: string }) {
             <Container>
                 <Reveal className="relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-gold-300 via-gold-400 to-orange-400 p-8 shadow-xl shadow-gold-900/15 md:flex md:items-center md:justify-between md:p-12">
                     <div
-                        className="pointer-events-none absolute -bottom-20 -left-10 size-64 rounded-full bg-white/30 blur-2xl"
+                        className="pointer-events-none absolute -start-10 -bottom-20 size-64 rounded-full bg-white/30 blur-2xl"
                         aria-hidden
                     />
                     <div className="relative max-w-2xl text-navy-950">

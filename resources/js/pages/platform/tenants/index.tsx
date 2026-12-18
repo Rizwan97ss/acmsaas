@@ -96,7 +96,7 @@ export default function TenantsIndex({
                 <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                     <table className="w-full text-sm">
                         <caption className="sr-only">{t('Institutes')}</caption>
-                        <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
+                        <thead className="bg-muted text-start text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th scope="col" className="px-4 py-3">
                                     {t('Institute')}

@@ -162,7 +162,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                         {mark(result.max_score)}
                                     </p>
                                 </div>
-                                <dl className="ml-auto flex gap-6 text-sm">
+                                <dl className="ms-auto flex gap-6 text-sm">
                                     <div>
                                         <dt className="opacity-80">
                                             {t('Percentage')}
@@ -237,7 +237,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                     {t('No special instructions.')}
                                 </p>
                             )}
-                            <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                            <ul className="mt-4 list-disc space-y-1 ps-5 text-sm text-muted-foreground">
                                 <li>
                                     {t(
                                         '{durationMinutes, plural, one {You have # minute from when you start, and the exam closes at {date}.} other {You have # minutes from when you start, and the exam closes at {date}.}}',
@@ -390,7 +390,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                                     </p>
                                                 )}
                                                 {question.feedback && (
-                                                    <p className="rounded-lg border-l-4 border-gold-400 bg-gold-50 px-3 py-2 text-sm dark:bg-gold-500/10">
+                                                    <p className="rounded-lg border-s-4 border-gold-400 bg-gold-50 px-3 py-2 text-sm dark:bg-gold-500/10">
                                                         {question.feedback}
                                                     </p>
                                                 )}
@@ -441,7 +441,7 @@ export default function MyExam({ exam, student, isExaminee, result }: Props) {
                                 <dt className="text-muted-foreground">
                                     {label}
                                 </dt>
-                                <dd className="text-right font-medium">
+                                <dd className="text-end font-medium">
                                     {value}
                                 </dd>
                             </div>

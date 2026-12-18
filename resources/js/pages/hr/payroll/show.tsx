@@ -146,26 +146,26 @@ export default function PayrollRun({ run, payslips, can }: Props) {
             <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
                 <table className="w-full min-w-[640px] text-sm">
                     <caption className="sr-only">{t('Payslips')}</caption>
-                    <thead className="bg-gradient-to-r from-navy-50 to-crimson-50 text-left text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:to-crimson-500/10 dark:text-navy-100/80">
+                    <thead className="bg-gradient-to-r from-navy-50 to-crimson-50 text-start text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:to-crimson-500/10 dark:text-navy-100/80">
                         <tr>
                             <th scope="col" className="px-4 py-3 font-medium">
                                 {t('Employee')}
                             </th>
                             <th
                                 scope="col"
-                                className="px-4 py-3 text-right font-medium"
+                                className="px-4 py-3 text-end font-medium"
                             >
                                 {t('Gross')}
                             </th>
                             <th
                                 scope="col"
-                                className="px-4 py-3 text-right font-medium"
+                                className="px-4 py-3 text-end font-medium"
                             >
                                 {t('Deductions')}
                             </th>
                             <th
                                 scope="col"
-                                className="px-4 py-3 text-right font-medium"
+                                className="px-4 py-3 text-end font-medium"
                             >
                                 {t('Net')}
                             </th>
@@ -195,16 +195,16 @@ export default function PayrollRun({ run, payslips, can }: Props) {
                                             : `${slip.employee_no} · ${slip.designation}`}
                                     </p>
                                 </td>
-                                <td className="px-4 py-2.5 text-right tabular-nums">
+                                <td className="px-4 py-2.5 text-end tabular-nums">
                                     {money.format(slip.gross)}
                                 </td>
-                                <td className="px-4 py-2.5 text-right text-rose-700 tabular-nums dark:text-rose-400">
+                                <td className="px-4 py-2.5 text-end text-rose-700 tabular-nums dark:text-rose-400">
                                     {money.format(slip.deductions)}
                                 </td>
-                                <td className="px-4 py-2.5 text-right font-semibold tabular-nums">
+                                <td className="px-4 py-2.5 text-end font-semibold tabular-nums">
                                     {money.format(slip.net)}
                                 </td>
-                                <td className="px-4 py-2.5 text-right">
+                                <td className="px-4 py-2.5 text-end">
                                     <Button variant="ghost" size="sm" asChild>
                                         <Link
                                             href={payslip(slip.id)}

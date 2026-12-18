@@ -88,7 +88,7 @@ export default function Receipt({ payment }: Props) {
                         <span className="text-muted-foreground">
                             {t('Received from')}
                         </span>
-                        <span className="text-right">
+                        <span className="text-end">
                             {payment.student.name}
                             <span className="block text-xs text-muted-foreground">
                                 {payment.student.admission_no}
@@ -102,7 +102,7 @@ export default function Receipt({ payment }: Props) {
                         <span className="text-muted-foreground">
                             {t('For|payment')}
                         </span>
-                        <span className="text-right">
+                        <span className="text-end">
                             {payment.invoice.title}
                             <span className="block font-mono text-xs text-muted-foreground">
                                 {payment.invoice.number}

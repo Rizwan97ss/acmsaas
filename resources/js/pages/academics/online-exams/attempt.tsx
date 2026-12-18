@@ -398,7 +398,7 @@ export default function OnlineExamAttempt({
                                 }}
                             />
                             {unmarked > 0 && (
-                                <span className="ml-2 text-muted-foreground">
+                                <span className="ms-2 text-muted-foreground">
                                     {'· '}
                                     {t('{unmarked} still to mark', {
                                         unmarked,

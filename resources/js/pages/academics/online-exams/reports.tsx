@@ -302,7 +302,7 @@ export default function OnlineExamReports({
                                 <caption className="sr-only">
                                     {t('Results by exam')}
                                 </caption>
-                                <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
+                                <thead className="bg-muted text-start text-xs text-muted-foreground uppercase">
                                     <tr>
                                         <th scope="col" className="px-4 py-2">
                                             {t('Exam')}
@@ -312,25 +312,25 @@ export default function OnlineExamReports({
                                         </th>
                                         <th
                                             scope="col"
-                                            className="px-4 py-2 text-right"
+                                            className="px-4 py-2 text-end"
                                         >
                                             {t('Students')}
                                         </th>
                                         <th
                                             scope="col"
-                                            className="px-4 py-2 text-right"
+                                            className="px-4 py-2 text-end"
                                         >
                                             {t('Average')}
                                         </th>
                                         <th
                                             scope="col"
-                                            className="px-4 py-2 text-right"
+                                            className="px-4 py-2 text-end"
                                         >
                                             {t('Pass rate')}
                                         </th>
                                         <th
                                             scope="col"
-                                            className="px-4 py-2 text-right"
+                                            className="px-4 py-2 text-end"
                                         >
                                             {t('Highest')}
                                         </th>
@@ -354,20 +354,20 @@ export default function OnlineExamReports({
                                             <td className="px-4 py-2 whitespace-nowrap text-muted-foreground">
                                                 {date(exam.date)}
                                             </td>
-                                            <td className="px-4 py-2 text-right tabular-nums">
+                                            <td className="px-4 py-2 text-end tabular-nums">
                                                 {exam.attempts}
                                             </td>
-                                            <td className="px-4 py-2 text-right tabular-nums">
+                                            <td className="px-4 py-2 text-end tabular-nums">
                                                 {exam.average !== null
                                                     ? `${exam.average}%`
                                                     : '—'}
                                             </td>
-                                            <td className="px-4 py-2 text-right tabular-nums">
+                                            <td className="px-4 py-2 text-end tabular-nums">
                                                 {exam.pass_rate !== null
                                                     ? `${exam.pass_rate}%`
                                                     : '—'}
                                             </td>
-                                            <td className="px-4 py-2 text-right tabular-nums">
+                                            <td className="px-4 py-2 text-end tabular-nums">
                                                 {exam.highest !== null
                                                     ? `${exam.highest}%`
                                                     : '—'}
@@ -403,7 +403,7 @@ export default function OnlineExamReports({
                                     <caption className="sr-only">
                                         {t('Results by student')}
                                     </caption>
-                                    <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
+                                    <thead className="bg-muted text-start text-xs text-muted-foreground uppercase">
                                         <tr>
                                             <th
                                                 scope="col"
@@ -419,25 +419,25 @@ export default function OnlineExamReports({
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="px-4 py-2 text-right"
+                                                className="px-4 py-2 text-end"
                                             >
                                                 {t('Exams')}
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="px-4 py-2 text-right"
+                                                className="px-4 py-2 text-end"
                                             >
                                                 {t('Average')}
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="px-4 py-2 text-right"
+                                                className="px-4 py-2 text-end"
                                             >
                                                 {t('Passed')}
                                             </th>
                                             <th
                                                 scope="col"
-                                                className="px-4 py-2 text-right"
+                                                className="px-4 py-2 text-end"
                                             >
                                                 {t('Best / lowest')}
                                             </th>
@@ -457,17 +457,17 @@ export default function OnlineExamReports({
                                                         {student.admission_no}
                                                     </span>
                                                 </td>
-                                                <td className="px-4 py-2 text-right tabular-nums">
+                                                <td className="px-4 py-2 text-end tabular-nums">
                                                     {student.exams}
                                                 </td>
-                                                <td className="px-4 py-2 text-right tabular-nums">
+                                                <td className="px-4 py-2 text-end tabular-nums">
                                                     {mark(student.average)}%
                                                 </td>
-                                                <td className="px-4 py-2 text-right tabular-nums">
+                                                <td className="px-4 py-2 text-end tabular-nums">
                                                     {student.passed} /{' '}
                                                     {student.exams}
                                                 </td>
-                                                <td className="px-4 py-2 text-right tabular-nums">
+                                                <td className="px-4 py-2 text-end tabular-nums">
                                                     {mark(student.best)}% /{' '}
                                                     {mark(student.lowest)}%
                                                 </td>

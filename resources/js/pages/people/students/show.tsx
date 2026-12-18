@@ -528,23 +528,23 @@ export default function ShowStudent({
                             <caption className="sr-only">
                                 {t('Enrollment history')}
                             </caption>
-                            <thead className="text-left text-xs text-muted-foreground">
+                            <thead className="text-start text-xs text-muted-foreground">
                                 <tr>
                                     <th
                                         scope="col"
-                                        className="py-2 pr-4 font-medium"
+                                        className="py-2 pe-4 font-medium"
                                     >
                                         {t('Year')}
                                     </th>
                                     <th
                                         scope="col"
-                                        className="py-2 pr-4 font-medium"
+                                        className="py-2 pe-4 font-medium"
                                     >
                                         {t('Section')}
                                     </th>
                                     <th
                                         scope="col"
-                                        className="py-2 pr-4 font-medium"
+                                        className="py-2 pe-4 font-medium"
                                     >
                                         {t('Roll no.')}
                                     </th>
@@ -559,13 +559,13 @@ export default function ShowStudent({
                             <tbody className="divide-y">
                                 {enrollments.map((enrollment) => (
                                     <tr key={enrollment.id}>
-                                        <td className="py-2 pr-4">
+                                        <td className="py-2 pe-4">
                                             {enrollment.academic_year}
                                         </td>
-                                        <td className="py-2 pr-4">
+                                        <td className="py-2 pe-4">
                                             {enrollment.section}
                                         </td>
-                                        <td className="py-2 pr-4 tabular-nums">
+                                        <td className="py-2 pe-4 tabular-nums">
                                             {enrollment.roll_number ?? '—'}
                                         </td>
                                         <td className="py-2">

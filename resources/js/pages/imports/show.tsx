@@ -169,7 +169,7 @@ function ReviewStep({
                             <caption className="sr-only">
                                 {t('Rows with problems')}
                             </caption>
-                            <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground uppercase">
+                            <thead className="sticky top-0 bg-muted text-start text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="w-20 px-3 py-2">
                                         {t('Row')}
@@ -186,7 +186,7 @@ function ReviewStep({
                                             {error.line}
                                         </td>
                                         <td className="px-3 py-2">
-                                            <ul className="list-disc space-y-0.5 pl-4">
+                                            <ul className="list-disc space-y-0.5 ps-4">
                                                 {error.messages.map(
                                                     (message) => (
                                                         <li key={message}>
@@ -222,7 +222,7 @@ function ReviewStep({
                             <caption className="sr-only">
                                 {t('First rows of the uploaded file')}
                             </caption>
-                            <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
+                            <thead className="bg-muted text-start text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="px-3 py-2">
                                         {t('Row')}
@@ -392,7 +392,7 @@ export default function ImportShow({ importer, preview }: Props) {
                         <caption className="sr-only">
                             {t('Columns accepted in the file')}
                         </caption>
-                        <thead className="bg-gradient-to-r from-navy-50 via-royal-50 to-gold-50 text-left text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:via-royal-500/10 dark:to-gold-500/10 dark:text-navy-100/80">
+                        <thead className="bg-gradient-to-r from-navy-50 via-royal-50 to-gold-50 text-start text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:via-royal-500/10 dark:to-gold-500/10 dark:text-navy-100/80">
                             <tr>
                                 <th scope="col" className="px-4 py-2">
                                     {t('Column')}
@@ -412,7 +412,7 @@ export default function ImportShow({ importer, preview }: Props) {
                                         {column.label}
                                         {column.required && (
                                             <span
-                                                className="ml-1 text-rose-600 dark:text-rose-400"
+                                                className="ms-1 text-rose-600 dark:text-rose-400"
                                                 title={t('Required')}
                                             >
                                                 *

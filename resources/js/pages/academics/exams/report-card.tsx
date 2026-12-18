@@ -157,7 +157,7 @@ export default function ReportCard({
                                 <caption className="sr-only">
                                     {t('Subject results')}
                                 </caption>
-                                <thead className="border-b text-left text-xs text-muted-foreground uppercase">
+                                <thead className="border-b text-start text-xs text-muted-foreground uppercase">
                                     <tr>
                                         <th
                                             scope="col"
@@ -167,13 +167,13 @@ export default function ReportCard({
                                         </th>
                                         <th
                                             scope="col"
-                                            className="py-2 text-right font-medium"
+                                            className="py-2 text-end font-medium"
                                         >
                                             {t('Marks')}
                                         </th>
                                         <th
                                             scope="col"
-                                            className="py-2 text-right font-medium"
+                                            className="py-2 text-end font-medium"
                                         >
                                             {t('Out of')}
                                         </th>
@@ -201,13 +201,13 @@ export default function ReportCard({
                                                 <td className="py-2">
                                                     {paper.subject}
                                                 </td>
-                                                <td className="py-2 text-right tabular-nums">
+                                                <td className="py-2 text-end tabular-nums">
                                                     {subject?.is_absent
                                                         ? t('Absent')
                                                         : (subject?.marks ??
                                                           '—')}
                                                 </td>
-                                                <td className="py-2 text-right text-muted-foreground tabular-nums">
+                                                <td className="py-2 text-end text-muted-foreground tabular-nums">
                                                     {paper.max_marks}
                                                 </td>
                                                 <td className="py-2 text-center font-semibold">

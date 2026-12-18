@@ -105,7 +105,7 @@ export default function TenantCreate({
                                 className="border-0 focus-visible:ring-0"
                                 placeholder="greenfield"
                             />
-                            <span className="pr-3 text-sm whitespace-nowrap text-muted-foreground">
+                            <span className="pe-3 text-sm whitespace-nowrap text-muted-foreground">
                                 .{centralDomain}
                             </span>
                         </div>

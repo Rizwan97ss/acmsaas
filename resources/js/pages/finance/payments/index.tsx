@@ -86,14 +86,14 @@ export default function PaymentsIndex({
         {
             key: 'amount',
             header: t('Amount'),
-            className: 'text-right font-semibold tabular-nums',
-            headerClassName: 'text-right',
+            className: 'text-end font-semibold tabular-nums',
+            headerClassName: 'text-end',
             cell: (row) => money.format(row.amount, row.currency),
         },
         {
             key: 'print',
             header: '',
-            className: 'text-right',
+            className: 'text-end',
             cell: (row) => (
                 <Button variant="ghost" size="sm" asChild>
                     <Link

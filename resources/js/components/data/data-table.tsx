@@ -57,7 +57,7 @@ export function DataTable<T>({
             <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                     <caption className="sr-only">{caption}</caption>
-                    <thead className="border-b bg-gradient-to-r from-navy-50 via-royal-50 to-gold-50 text-left text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:via-royal-500/10 dark:to-gold-500/10 dark:text-navy-100/80">
+                    <thead className="border-b bg-gradient-to-r from-navy-50 via-royal-50 to-gold-50 text-start text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:via-royal-500/10 dark:to-gold-500/10 dark:text-navy-100/80">
                         <tr>
                             {columns.map((column) => {
                                 const active = sort?.column === column.sortKey;

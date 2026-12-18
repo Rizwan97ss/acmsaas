@@ -85,7 +85,7 @@ export default function RolesIndex({ roles, filters, can }: Props) {
         {
             key: 'actions',
             header: '',
-            className: 'text-right',
+            className: 'text-end',
             cell: (role) => (
                 <div className="flex justify-end gap-1">
                     {role.can.update && (

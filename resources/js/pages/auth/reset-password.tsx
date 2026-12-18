@@ -35,7 +35,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             <Label htmlFor="email">{t('Email')}</Label>
                             <div className="relative">
                                 <Mail
-                                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                                    className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                                     aria-hidden
                                 />
                                 <Input
@@ -44,7 +44,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                     name="email"
                                     autoComplete="email"
                                     value={email}
-                                    className="h-11 bg-muted pl-9"
+                                    className="h-11 bg-muted ps-9"
                                     readOnly
                                 />
                             </div>

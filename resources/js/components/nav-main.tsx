@@ -61,7 +61,7 @@ export function NavMain({
                                 asChild
                                 isActive={active}
                                 tooltip={{ children: item.title }}
-                                className="data-[active=true]:bg-gradient-to-r data-[active=true]:from-sidebar-accent data-[active=true]:to-sidebar-accent/40 data-[active=true]:font-medium data-[active=true]:shadow-[inset_3px_0_0_var(--sidebar-primary)]"
+                                className="data-[active=true]:bg-gradient-to-r data-[active=true]:from-sidebar-accent data-[active=true]:to-sidebar-accent/40 data-[active=true]:font-medium data-[active=true]:shadow-[inset_3px_0_0_var(--sidebar-primary)] rtl:data-[active=true]:shadow-[inset_-3px_0_0_var(--sidebar-primary)]"
                             >
                                 <Link href={item.href} prefetch>
                                     {item.icon && (

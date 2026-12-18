@@ -65,6 +65,14 @@ class Locales
     }
 
     /**
+     * The font key of a language's script: a stylesheet in resources/css/fonts.
+     */
+    public function font(string $code): string
+    {
+        return $this->all()[$code]['font'] ?? 'latin';
+    }
+
+    /**
      * The best available language for what a browser asks for, most wanted first.
      *
      * @param  list<string>  $wanted
@@ -95,7 +103,7 @@ class Locales
     /**
      * What every page needs to know about languages.
      *
-     * @return array{current: string, direction: string, chain: list<string>, available: list<array{code: string, name: string, native: string, direction: string, beta: bool}>}
+     * @return array{current: string, direction: string, font: string, chain: list<string>, available: list<array{code: string, name: string, native: string, direction: string, beta: bool}>}
      */
     public function forPage(string $current, ?string $schoolDefault): array
     {
@@ -104,6 +112,7 @@ class Locales
         return [
             'current' => $current,
             'direction' => $this->direction($current),
+            'font' => $this->font($current),
             'chain' => $this->chain($current, $schoolDefault),
             'available' => array_map(fn (string $code, array $locale): array => [
                 'code' => $code,

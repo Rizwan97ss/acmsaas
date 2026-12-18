@@ -1,0 +1,6 @@
+/* Font for the japanese script, loaded only while a language that uses it is shown. */
+@import '@fontsource-variable/noto-sans-jp/index.css';
+
+:root[data-font='japanese'] {
+    --font-script: 'Noto Sans JP Variable';
+}

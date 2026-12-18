@@ -180,12 +180,12 @@ function SingleCardFinder({ types }: { types: CardType[] }) {
                     <Label htmlFor="single-search">{t('Name or number')}</Label>
                     <div className="relative">
                         <Search
-                            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                             aria-hidden
                         />
                         <Input
                             id="single-search"
-                            className="pl-9"
+                            className="ps-9"
                             value={query}
                             placeholder={
                                 type === 'students'

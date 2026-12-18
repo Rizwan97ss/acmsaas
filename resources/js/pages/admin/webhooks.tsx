@@ -433,7 +433,7 @@ export default function Webhooks({
                     <caption className="sr-only">
                         {t('Recent deliveries')}
                     </caption>
-                    <thead className="border-y text-left text-xs text-muted-foreground uppercase">
+                    <thead className="border-y text-start text-xs text-muted-foreground uppercase">
                         <tr>
                             <th scope="col" className="px-4 py-3 font-medium">
                                 {t('Event')}

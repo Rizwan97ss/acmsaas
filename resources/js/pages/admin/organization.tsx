@@ -151,7 +151,7 @@ function MemberCard({
                 )}
             </div>
             {(canEdit || canDelete) && (
-                <div className="absolute top-2 right-2 flex gap-1">
+                <div className="absolute end-2 top-2 flex gap-1">
                     {canEdit && (
                         <Button
                             size="icon"

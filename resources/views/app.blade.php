@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 @inject('locales', 'App\Services\Localization\Locales')
-<html lang="{{ app()->getLocale() }}" dir="{{ $locales->direction(app()->getLocale()) }}" data-locales="{{ implode(' ', $locales->chain(app()->getLocale(), app(\App\Services\Localization\LocaleContext::class)->schoolDefault)) }}" @class(['dark' => ($appearance ?? 'system') == 'dark']) data-default-appearance="{{ $defaultAppearance ?? 'system' }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ $locales->direction(app()->getLocale()) }}" data-font="{{ $locales->font(app()->getLocale()) }}" data-locales="{{ implode(' ', $locales->chain(app()->getLocale(), app(\App\Services\Localization\LocaleContext::class)->schoolDefault)) }}" @class(['dark' => ($appearance ?? 'system') == 'dark']) data-default-appearance="{{ $defaultAppearance ?? 'system' }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -38,7 +38,7 @@
         @fonts
 
         @viteReactRefresh
-        @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        @vite(['resources/css/app.css', 'resources/css/fonts/'.$locales->font(app()->getLocale()).'.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
             <title>{{ config('app.name', 'Laravel') }}</title>
         </x-inertia::head>

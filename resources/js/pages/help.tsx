@@ -172,7 +172,7 @@ function TopicCard({ topic, tone }: { topic: GuideTopic; tone: GuideTone }) {
                 />
                 <h3 className="font-semibold">{t(topic.title)}</h3>
             </div>
-            <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground marker:font-medium marker:text-foreground">
+            <ol className="mt-3 list-decimal space-y-1.5 ps-5 text-sm text-muted-foreground marker:font-medium marker:text-foreground">
                 {topic.steps.map((step) => (
                     <li key={step}>{t(step)}</li>
                 ))}
@@ -185,7 +185,7 @@ function TopicCard({ topic, tone }: { topic: GuideTopic; tone: GuideTone }) {
             )}
             {topic.link && (
                 <div className="mt-auto pt-3">
-                    <Button asChild size="sm" variant="ghost" className="-ml-2">
+                    <Button asChild size="sm" variant="ghost" className="-ms-2">
                         <Link href={topic.link.href}>
                             {t(topic.link.label)}
                             <ArrowRight aria-hidden />

@@ -67,7 +67,7 @@ export default function Login({
                                 </Label>
                                 <div className="relative">
                                     <Mail
-                                        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                                        className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                                         aria-hidden
                                     />
                                     <Input
@@ -80,7 +80,7 @@ export default function Login({
                                         tabIndex={1}
                                         autoComplete="email"
                                         placeholder="you@school.edu"
-                                        className="h-11 pl-9"
+                                        className="h-11 ps-9"
                                         aria-invalid={!!errors.email}
                                     />
                                 </div>
@@ -95,7 +95,7 @@ export default function Login({
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
-                                            className="ml-auto text-sm"
+                                            className="ms-auto text-sm"
                                             tabIndex={5}
                                         >
                                             {t('Forgot password?')}
@@ -159,7 +159,7 @@ export default function Login({
                     <button
                         type="button"
                         onClick={() => setDemoOpen((open) => !open)}
-                        className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium text-amber-900 dark:text-amber-200"
+                        className="flex w-full items-center gap-2 px-4 py-3 text-start text-sm font-medium text-amber-900 dark:text-amber-200"
                         aria-expanded={demoOpen}
                     >
                         <FlaskConical className="size-4" />
@@ -171,7 +171,7 @@ export default function Login({
                             })}
                         </span>
                         <ChevronDown
-                            className={`ml-auto size-4 transition-transform ${demoOpen ? 'rotate-180' : ''}`}
+                            className={`ms-auto size-4 transition-transform ${demoOpen ? 'rotate-180' : ''}`}
                         />
                     </button>
                     {demoOpen && (
@@ -182,7 +182,7 @@ export default function Login({
                                     type="button"
                                     onClick={() => signInAs(account)}
                                     title={account.email}
-                                    className="rounded-lg border border-amber-200 bg-background px-3 py-2 text-left text-sm transition-colors hover:border-amber-400 hover:bg-amber-50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none dark:border-amber-900/60 dark:hover:bg-amber-950/40"
+                                    className="rounded-lg border border-amber-200 bg-background px-3 py-2 text-start text-sm transition-colors hover:border-amber-400 hover:bg-amber-50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none dark:border-amber-900/60 dark:hover:bg-amber-950/40"
                                 >
                                     <span className="block font-medium">
                                         {account.role}

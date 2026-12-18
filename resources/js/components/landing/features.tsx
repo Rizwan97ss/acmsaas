@@ -99,7 +99,7 @@ export function FeatureTour() {
                                     tabIndex={selected ? 0 : -1}
                                     onClick={() => setActive(index)}
                                     className={cn(
-                                        'flex shrink-0 items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                        'flex shrink-0 items-center gap-3 rounded-2xl border px-4 py-3 text-start text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                                         selected
                                             ? 'border-navy-200 bg-card shadow-md dark:border-white/15'
                                             : 'border-transparent text-muted-foreground hover:bg-muted',
@@ -132,7 +132,7 @@ export function FeatureTour() {
                     >
                         <div
                             className={cn(
-                                'pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-gradient-to-br opacity-15 blur-2xl',
+                                'pointer-events-none absolute -end-24 -top-24 size-72 rounded-full bg-gradient-to-br opacity-15 blur-2xl',
                                 toneTile[current.tone],
                             )}
                             aria-hidden
@@ -181,7 +181,7 @@ export function Security() {
             <Container>
                 <Reveal className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-navy-900 via-navy-800 to-royal-700 p-8 text-white shadow-2xl shadow-navy-900/25 md:p-14">
                     <div
-                        className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-gold-400/20 blur-3xl"
+                        className="pointer-events-none absolute -end-24 -top-24 size-96 rounded-full bg-gold-400/20 blur-3xl"
                         aria-hidden
                     />
                     <div className="relative grid gap-10 lg:grid-cols-2 lg:items-center">
@@ -330,7 +330,7 @@ export function Stats({ facts }: { facts: Facts }) {
                     {stats.map((stat) => (
                         <div
                             key={stat.label}
-                            className="border-b p-8 text-center last:border-b-0 sm:border-r lg:border-b-0 lg:last:border-r-0 sm:[&:nth-child(2n)]:border-r-0 lg:[&:nth-child(2n)]:border-r"
+                            className="border-b p-8 text-center last:border-b-0 sm:border-e lg:border-b-0 lg:last:border-e-0 sm:[&:nth-child(2n)]:border-e-0 lg:[&:nth-child(2n)]:border-e"
                         >
                             <p className="bg-gradient-to-br from-navy-700 to-royal-500 bg-clip-text text-5xl font-bold tracking-tight text-transparent dark:from-royal-200 dark:to-sky-300">
                                 <CountUp value={stat.value} />

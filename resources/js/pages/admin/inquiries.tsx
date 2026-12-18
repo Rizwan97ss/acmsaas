@@ -98,7 +98,7 @@ export default function Inquiries({ inquiries, filters, unread, can }: Props) {
                             key={inquiry.id}
                             className={cn(
                                 'rounded-2xl border bg-card p-5 shadow-sm',
-                                !inquiry.read && 'border-l-4 border-l-gold-500',
+                                !inquiry.read && 'border-s-4 border-s-gold-500',
                             )}
                         >
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

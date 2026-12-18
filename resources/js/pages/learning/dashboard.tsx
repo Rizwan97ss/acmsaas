@@ -232,7 +232,7 @@ export default function LearningDashboard({
                                             className="truncate font-medium hover:underline"
                                         >
                                             <span
-                                                className="mr-2 inline-block size-2 rounded-full"
+                                                className="me-2 inline-block size-2 rounded-full"
                                                 style={{
                                                     background:
                                                         course.color ??
@@ -347,7 +347,7 @@ export default function LearningDashboard({
                                                 })}
                                             </TonePill>
                                         )}
-                                        <span className="w-24 text-right text-muted-foreground tabular-nums">
+                                        <span className="w-24 text-end text-muted-foreground tabular-nums">
                                             {quiz.average !== null
                                                 ? t('avg {average}%', {
                                                       average: quiz.average,
@@ -529,7 +529,7 @@ export default function LearningDashboard({
                                     <caption className="sr-only">
                                         {t('Least engaged students')}
                                     </caption>
-                                    <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground uppercase">
+                                    <thead className="sticky top-0 bg-muted text-start text-xs text-muted-foreground uppercase">
                                         <tr>
                                             <th
                                                 scope="col"

@@ -127,15 +127,15 @@ export default function Dashboard({
             <Head title={t('Dashboard')} />
             <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-700 to-royal-600 p-6 text-white shadow-xl shadow-navy-900/25 md:p-8">
                 <div
-                    className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/10"
+                    className="pointer-events-none absolute -end-10 -top-16 size-56 rounded-full bg-white/10"
                     aria-hidden
                 />
                 <div
-                    className="pointer-events-none absolute right-24 -bottom-20 size-44 rounded-full bg-amber-300/25 blur-2xl"
+                    className="pointer-events-none absolute end-24 -bottom-20 size-44 rounded-full bg-amber-300/25 blur-2xl"
                     aria-hidden
                 />
                 <div
-                    className="pointer-events-none absolute top-6 right-1/3 size-24 rounded-full bg-sky-300/20 blur-xl"
+                    className="pointer-events-none absolute end-1/3 top-6 size-24 rounded-full bg-sky-300/20 blur-xl"
                     aria-hidden
                 />
                 <div className="relative space-y-2">

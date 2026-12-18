@@ -390,7 +390,7 @@ export default function QuizShow({
                             <caption className="sr-only">
                                 {t('Student attempts')}
                             </caption>
-                            <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
+                            <thead className="bg-muted text-start text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="px-4 py-2">
                                         {t('Student')}

@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import babel from '@rolldown/plugin-babel';
@@ -10,7 +11,14 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.tsx'],
+            input: [
+                'resources/css/app.css',
+                'resources/js/app.tsx',
+                // One stylesheet per script; a page loads only its language's.
+                ...readdirSync('resources/css/fonts').map(
+                    (file) => `resources/css/fonts/${file}`,
+                ),
+            ],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {

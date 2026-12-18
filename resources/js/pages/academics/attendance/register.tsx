@@ -81,7 +81,7 @@ export default function AttendanceRegister({
                         <tr>
                             <th
                                 scope="col"
-                                className="sticky left-0 z-10 bg-navy-50 px-3 py-2 text-left font-medium dark:bg-[oklch(0.21_0.03_278)]"
+                                className="sticky start-0 z-10 bg-navy-50 px-3 py-2 text-start font-medium dark:bg-[oklch(0.21_0.03_278)]"
                             >
                                 {t('Student')}
                             </th>
@@ -96,7 +96,7 @@ export default function AttendanceRegister({
                             ))}
                             <th
                                 scope="col"
-                                className="px-3 py-2 text-right font-medium"
+                                className="px-3 py-2 text-end font-medium"
                             >
                                 %
                             </th>
@@ -107,7 +107,7 @@ export default function AttendanceRegister({
                             <tr key={student.student_id}>
                                 <th
                                     scope="row"
-                                    className="sticky left-0 z-10 bg-card px-3 py-1.5 text-left font-normal whitespace-nowrap"
+                                    className="sticky start-0 z-10 bg-card px-3 py-1.5 text-start font-normal whitespace-nowrap"
                                 >
                                     <span className="text-muted-foreground tabular-nums">
                                         {student.roll_number ?? '–'}.
@@ -149,7 +149,7 @@ export default function AttendanceRegister({
                                 })}
                                 <td
                                     className={cn(
-                                        'px-3 py-1.5 text-right font-semibold tabular-nums',
+                                        'px-3 py-1.5 text-end font-semibold tabular-nums',
                                         student.percentage !== null &&
                                             student.percentage < 75
                                             ? 'text-rose-600'

@@ -264,7 +264,7 @@ export default function MyExams({
                             <caption className="sr-only">
                                 {t('Published exam results')}
                             </caption>
-                            <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
+                            <thead className="bg-muted text-start text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="px-4 py-2">
                                         {t('Exam')}
@@ -274,7 +274,7 @@ export default function MyExams({
                                     </th>
                                     <th
                                         scope="col"
-                                        className="px-4 py-2 text-right"
+                                        className="px-4 py-2 text-end"
                                     >
                                         {t('Score')}
                                     </th>
@@ -302,7 +302,7 @@ export default function MyExams({
                                         <td className="px-4 py-2 whitespace-nowrap text-muted-foreground">
                                             {date(row.date)}
                                         </td>
-                                        <td className="px-4 py-2 text-right tabular-nums">
+                                        <td className="px-4 py-2 text-end tabular-nums">
                                             {mark(row.percentage)}%
                                         </td>
                                         <td className="px-4 py-2">
@@ -310,7 +310,7 @@ export default function MyExams({
                                             {row.passed !== null && (
                                                 <span
                                                     className={cn(
-                                                        'ml-2 text-xs font-medium',
+                                                        'ms-2 text-xs font-medium',
                                                         row.passed
                                                             ? 'text-emerald-700 dark:text-emerald-300'
                                                             : 'text-rose-700 dark:text-rose-300',

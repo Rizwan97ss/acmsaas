@@ -210,10 +210,10 @@ export default function CertificatePrint({ certificate, school }: Props) {
                     className="absolute inset-[11.5mm] border border-navy-800/70"
                     aria-hidden
                 />
-                <Corner className="top-[9mm] left-[9mm]" />
-                <Corner className="top-[9mm] right-[9mm] rotate-90" />
-                <Corner className="right-[9mm] bottom-[9mm] rotate-180" />
-                <Corner className="bottom-[9mm] left-[9mm] -rotate-90" />
+                <Corner className="start-[9mm] top-[9mm]" />
+                <Corner className="end-[9mm] top-[9mm] rotate-90" />
+                <Corner className="end-[9mm] bottom-[9mm] rotate-180" />
+                <Corner className="start-[9mm] bottom-[9mm] -rotate-90" />
 
                 {watermark && (
                     <div
@@ -274,7 +274,7 @@ export default function CertificatePrint({ certificate, school }: Props) {
                     </p>
 
                     <footer className="mt-auto grid w-full grid-cols-[1fr_auto_1fr] items-end gap-[8mm]">
-                        <div className="flex items-end gap-[4mm] text-left">
+                        <div className="flex items-end gap-[4mm] text-start">
                             <div
                                 className="size-[24mm] shrink-0 rounded-[1.5mm] bg-white p-[1mm] shadow-sm [&>svg]:size-full"
                                 dangerouslySetInnerHTML={{

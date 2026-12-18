@@ -159,7 +159,7 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
             <Card className="overflow-x-auto p-0">
                 <table className="w-full text-sm">
                     <caption className="sr-only">{t('Riders')}</caption>
-                    <thead className="border-b text-left text-xs text-muted-foreground uppercase">
+                    <thead className="border-b text-start text-xs text-muted-foreground uppercase">
                         <tr>
                             <th scope="col" className="px-4 py-3 font-medium">
                                 {t('Student')}
@@ -197,7 +197,7 @@ export default function TransportRouteShow({ route, riders, can }: Props) {
                                     {rider.stop ?? '—'}
                                 </td>
                                 {can.edit && (
-                                    <td className="px-4 py-3 text-right">
+                                    <td className="px-4 py-3 text-end">
                                         <Button
                                             size="sm"
                                             variant="ghost"

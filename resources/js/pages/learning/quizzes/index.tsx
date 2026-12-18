@@ -61,7 +61,7 @@ export default function QuizzesIndex({
                         <caption className="sr-only">
                             {t('Quizzes and tests')}
                         </caption>
-                        <thead className="bg-gradient-to-r from-navy-50 via-royal-50 to-gold-50 text-left text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:via-royal-500/10 dark:to-gold-500/10 dark:text-navy-100/80">
+                        <thead className="bg-gradient-to-r from-navy-50 via-royal-50 to-gold-50 text-start text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:via-royal-500/10 dark:to-gold-500/10 dark:text-navy-100/80">
                             <tr>
                                 <th scope="col" className="px-4 py-3">
                                     {t('Quiz')}
@@ -72,16 +72,10 @@ export default function QuizzesIndex({
                                 <th scope="col" className="px-4 py-3">
                                     {t('Closes')}
                                 </th>
-                                <th
-                                    scope="col"
-                                    className="px-4 py-3 text-right"
-                                >
+                                <th scope="col" className="px-4 py-3 text-end">
                                     {t('Questions')}
                                 </th>
-                                <th
-                                    scope="col"
-                                    className="px-4 py-3 text-right"
-                                >
+                                <th scope="col" className="px-4 py-3 text-end">
                                     {t('Attempts')}
                                 </th>
                                 <th scope="col" className="px-4 py-3">
@@ -112,13 +106,13 @@ export default function QuizzesIndex({
                                             t('No deadline'),
                                         )}
                                     </td>
-                                    <td className="px-4 py-3 text-right tabular-nums">
+                                    <td className="px-4 py-3 text-end tabular-nums">
                                         {quiz.questions_count}
                                     </td>
-                                    <td className="px-4 py-3 text-right tabular-nums">
+                                    <td className="px-4 py-3 text-end tabular-nums">
                                         {quiz.attempts_count}
                                         {quiz.to_mark_count > 0 && (
-                                            <span className="ml-2">
+                                            <span className="ms-2">
                                                 <TonePill tone="warning">
                                                     {t('{count} to mark', {
                                                         count: quiz.to_mark_count,

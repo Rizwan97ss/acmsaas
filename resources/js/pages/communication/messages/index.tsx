@@ -209,7 +209,7 @@ function Thread({
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="-ml-2 md:hidden"
+                        className="-ms-2 md:hidden"
                         asChild
                     >
                         <Link href={index()}>
@@ -249,8 +249,8 @@ function Thread({
                             className={cn(
                                 'max-w-[85%] rounded-2xl px-3.5 py-2 text-sm whitespace-pre-line',
                                 message.mine
-                                    ? 'rounded-br-sm bg-gradient-to-br from-royal-600 to-navy-600 text-white'
-                                    : 'rounded-bl-sm bg-muted',
+                                    ? 'rounded-ee-sm bg-gradient-to-br from-royal-600 to-navy-600 text-white'
+                                    : 'rounded-es-sm bg-muted',
                             )}
                         >
                             {message.body}
@@ -325,7 +325,7 @@ export default function Messages({
                 <nav
                     aria-label={t('Conversations')}
                     className={cn(
-                        'border-b md:border-r md:border-b-0',
+                        'border-b md:border-e md:border-b-0',
                         selected && 'hidden md:block',
                     )}
                 >

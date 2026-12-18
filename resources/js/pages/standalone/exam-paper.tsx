@@ -137,7 +137,7 @@ function AnswerInput({
                                 onChange(selected ? null : option.id)
                             }
                             className={cn(
-                                'flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-left transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                'flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-start transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                                 selected
                                     ? 'border-primary bg-primary/10'
                                     : 'border-border bg-card hover:border-primary/40 hover:bg-muted/50',
@@ -236,7 +236,7 @@ function AnswerInput({
                 placeholder={t('Write your answer')}
                 className="text-base leading-relaxed"
             />
-            <p className="text-right text-xs text-muted-foreground">
+            <p className="text-end text-xs text-muted-foreground">
                 {t('{count, plural, one {# word} other {# words}}', {
                     count: words,
                 })}
@@ -478,7 +478,7 @@ export default function ExamPaper({
                         </p>
                     </div>
                     <p
-                        className="mr-auto flex items-center gap-1.5 text-xs text-muted-foreground sm:mr-0"
+                        className="me-auto flex items-center gap-1.5 text-xs text-muted-foreground sm:me-0"
                         aria-live="polite"
                     >
                         {saveState === 'saving' && (
@@ -736,7 +736,7 @@ export default function ExamPaper({
                                             {position + 1}
                                             {isFlagged && (
                                                 <span
-                                                    className="absolute -top-1 -right-1 size-2.5 rounded-full bg-gold-500 ring-2 ring-card"
+                                                    className="absolute -end-1 -top-1 size-2.5 rounded-full bg-gold-500 ring-2 ring-card"
                                                     aria-hidden
                                                 />
                                             )}

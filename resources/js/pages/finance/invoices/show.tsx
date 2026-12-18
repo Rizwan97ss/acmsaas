@@ -359,7 +359,7 @@ export default function ShowInvoice({ invoice, methods, can }: Props) {
                                         <td className="py-2">
                                             {line.description}
                                             {line.discount > 0 && (
-                                                <span className="ml-2 text-xs text-emerald-700 dark:text-emerald-400">
+                                                <span className="ms-2 text-xs text-emerald-700 dark:text-emerald-400">
                                                     {t('−{amount} concession', {
                                                         amount: money.format(
                                                             line.discount,
@@ -368,7 +368,7 @@ export default function ShowInvoice({ invoice, methods, can }: Props) {
                                                 </span>
                                             )}
                                         </td>
-                                        <td className="py-2 text-right tabular-nums">
+                                        <td className="py-2 text-end tabular-nums">
                                             {money.format(
                                                 line.amount - line.discount,
                                             )}
@@ -377,7 +377,7 @@ export default function ShowInvoice({ invoice, methods, can }: Props) {
                                 ))}
                                 <tr className="font-semibold">
                                     <td className="py-2">{t('Total')}</td>
-                                    <td className="py-2 text-right tabular-nums">
+                                    <td className="py-2 text-end tabular-nums">
                                         {money.format(invoice.total)}
                                     </td>
                                 </tr>

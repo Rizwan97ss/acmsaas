@@ -148,7 +148,7 @@ export function Modules({ count }: { count: number }) {
                             className="group relative overflow-hidden rounded-3xl border bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-navy-900/5"
                         >
                             <div
-                                className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-gradient-to-br from-royal-100 to-transparent opacity-0 transition group-hover:opacity-100 dark:from-royal-500/15"
+                                className="pointer-events-none absolute -end-16 -top-16 size-40 rounded-full bg-gradient-to-br from-royal-100 to-transparent opacity-0 transition group-hover:opacity-100 dark:from-royal-500/15"
                                 aria-hidden
                             />
                             <span
@@ -204,9 +204,9 @@ export function WhyUs() {
                         <Reveal
                             key={reason.title}
                             delay={(index % 3) * 90}
-                            className="relative pl-14"
+                            className="relative ps-14"
                         >
-                            <span className="absolute top-0 left-0 flex size-10 items-center justify-center rounded-xl bg-navy-50 text-navy-700 ring-1 ring-navy-100 dark:bg-navy-500/15 dark:text-navy-200 dark:ring-navy-500/20">
+                            <span className="absolute start-0 top-0 flex size-10 items-center justify-center rounded-xl bg-navy-50 text-navy-700 ring-1 ring-navy-100 dark:bg-navy-500/15 dark:text-navy-200 dark:ring-navy-500/20">
                                 <reason.icon className="size-5" aria-hidden />
                             </span>
                             <h3 className="font-semibold">{t(reason.title)}</h3>
@@ -231,8 +231,8 @@ export function HowItWorks() {
             className="relative scroll-mt-20 overflow-hidden bg-navy-950 py-20 text-white md:py-28"
         >
             <div aria-hidden className="pointer-events-none absolute inset-0">
-                <div className="absolute -top-40 left-1/4 size-[36rem] rounded-full bg-royal-600/30 blur-3xl" />
-                <div className="absolute -right-20 bottom-0 size-[28rem] rounded-full bg-gold-500/15 blur-3xl" />
+                <div className="absolute start-1/4 -top-40 size-[36rem] rounded-full bg-royal-600/30 blur-3xl" />
+                <div className="absolute -end-20 bottom-0 size-[28rem] rounded-full bg-gold-500/15 blur-3xl" />
             </div>
             <Container className="relative">
                 <Reveal className="mx-auto max-w-3xl text-center">
@@ -331,7 +331,7 @@ export function UseCases() {
                     ))}
                 </div>
                 <Reveal className="mt-8 overflow-hidden rounded-3xl border bg-card shadow-sm">
-                    <table className="w-full text-left text-sm">
+                    <table className="w-full text-start text-sm">
                         <caption className="sr-only">
                             {t('What each role gets')}
                         </caption>

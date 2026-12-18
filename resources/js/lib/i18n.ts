@@ -20,6 +20,8 @@ export type LocaleOption = {
 export type LocaleProps = {
     current: string;
     direction: 'ltr' | 'rtl';
+    /** The script's font: a stylesheet in resources/css/fonts. */
+    font: string;
     /** Where to look for a text, in order. Ends with English. */
     chain: string[];
     available: LocaleOption[];

@@ -19,7 +19,7 @@ export function AppSidebarHeader({
     return (
         <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:px-4">
             <div className="flex min-w-0 items-center gap-2">
-                <SidebarTrigger className="-ml-1" />
+                <SidebarTrigger className="-ms-1" />
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
             <Button variant="ghost" size="icon" className="relative" asChild>
@@ -34,7 +34,7 @@ export function AppSidebarHeader({
                     <Bell aria-hidden />
                     {unread > 0 && (
                         <span
-                            className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] leading-4 font-semibold text-white"
+                            className="absolute -end-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] leading-4 font-semibold text-white"
                             aria-hidden
                         >
                             {unread > 99 ? '99+' : unread}

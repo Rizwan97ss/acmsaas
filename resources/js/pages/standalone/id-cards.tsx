@@ -150,7 +150,7 @@ function Front({ card, school }: { card: Card; school: School }) {
         >
             <header className="relative flex h-[14mm] shrink-0 items-center overflow-hidden bg-gradient-to-br from-navy-950 via-navy-800 to-royal-700 px-[3mm]">
                 <div
-                    className="pointer-events-none absolute -top-[7mm] -right-[7mm] size-[16mm] rounded-full bg-gold-400/20"
+                    className="pointer-events-none absolute -end-[7mm] -top-[7mm] size-[16mm] rounded-full bg-gold-400/20"
                     aria-hidden
                 />
                 <div className="relative min-w-0">
@@ -183,7 +183,7 @@ function Front({ card, school }: { card: Card; school: School }) {
                     {card.number}
                 </p>
 
-                <dl className="mt-[1.8mm] min-h-0 space-y-[0.6mm] overflow-hidden text-left text-[5.8pt] leading-[1.25]">
+                <dl className="mt-[1.8mm] min-h-0 space-y-[0.6mm] overflow-hidden text-start text-[5.8pt] leading-[1.25]">
                     {Object.entries(card.fields)
                         .slice(0, 3)
                         .map(([label, value]) => (
@@ -194,7 +194,7 @@ function Front({ card, school }: { card: Card; school: School }) {
                                 <dt className="shrink-0 text-navy-500">
                                     {label}
                                 </dt>
-                                <dd className="min-w-0 truncate text-right font-medium">
+                                <dd className="min-w-0 truncate text-end font-medium">
                                     {value}
                                 </dd>
                             </div>

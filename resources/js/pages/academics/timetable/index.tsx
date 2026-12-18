@@ -203,7 +203,7 @@ export default function TimetableIndex({
                                 <tr>
                                     <th
                                         scope="col"
-                                        className="w-28 px-3 py-2 text-left font-medium"
+                                        className="w-28 px-3 py-2 text-start font-medium"
                                     >
                                         {t('Period|lesson')}
                                     </th>
@@ -211,7 +211,7 @@ export default function TimetableIndex({
                                         <th
                                             key={day.value}
                                             scope="col"
-                                            className="px-2 py-2 text-left font-medium"
+                                            className="px-2 py-2 text-start font-medium"
                                         >
                                             {day.label}
                                         </th>
@@ -228,7 +228,7 @@ export default function TimetableIndex({
                                     >
                                         <th
                                             scope="row"
-                                            className="px-3 py-2 text-left align-top font-normal"
+                                            className="px-3 py-2 text-start align-top font-normal"
                                         >
                                             <span className="block font-medium">
                                                 {period.name}
@@ -272,7 +272,7 @@ export default function TimetableIndex({
                                                                     !canEdit
                                                                 }
                                                                 onClick={open}
-                                                                className="block h-full min-h-14 w-full rounded-md border-l-4 bg-muted/40 px-2 py-1.5 text-left transition-colors enabled:hover:bg-muted disabled:cursor-default"
+                                                                className="block h-full min-h-14 w-full rounded-md border-s-4 bg-muted/40 px-2 py-1.5 text-start transition-colors enabled:hover:bg-muted disabled:cursor-default"
                                                                 style={{
                                                                     borderLeftColor:
                                                                         lesson

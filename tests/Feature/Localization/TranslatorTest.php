@@ -94,7 +94,7 @@ test('lang:check fails on a text missing in English, and --write adds it', funct
 
     expect(File::json(lang_path('en.json')))->toHaveKey('Language', 'Language')
         ->and(File::json(lang_path('en-XA.json'))['Language: {language}'])->toStartWith('[Láñgûágé: {language}~')
-        ->and(MessageFormatter::formatMessage('en', File::json(lang_path('en-XA.json'))['{count, plural, one {# child} other {# children}}'], ['count' => 2]))->toStartWith('[2 çhîldréñ~');
+        ->and(MessageFormatter::formatMessage('en', File::json(lang_path('en-XA.json'))['{count, plural, one {# child} other {# children}}'], ['count' => 2]))->toStartWith('[2 çhîldréñ ~~~~~~~~~~ ~');
 });
 
 test('lang:check reports broken translations, but missing ones do not fail', function () {

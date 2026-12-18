@@ -282,26 +282,26 @@ export default function AccountingOverview({
                         <caption className="sr-only">
                             {t('Trial balance')}
                         </caption>
-                        <thead className="text-left text-xs text-muted-foreground uppercase">
+                        <thead className="text-start text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th scope="col" className="py-2 font-medium">
                                     {t('Account')}
                                 </th>
                                 <th
                                     scope="col"
-                                    className="py-2 text-right font-medium"
+                                    className="py-2 text-end font-medium"
                                 >
                                     {t('Debit')}
                                 </th>
                                 <th
                                     scope="col"
-                                    className="py-2 text-right font-medium"
+                                    className="py-2 text-end font-medium"
                                 >
                                     {t('Credit')}
                                 </th>
                                 <th
                                     scope="col"
-                                    className="py-2 text-right font-medium"
+                                    className="py-2 text-end font-medium"
                                 >
                                     {t('Balance')}
                                 </th>
@@ -316,23 +316,23 @@ export default function AccountingOverview({
                                         </span>{' '}
                                         {row.name}
                                     </td>
-                                    <td className="py-2 text-right tabular-nums">
+                                    <td className="py-2 text-end tabular-nums">
                                         {money.format(row.debit)}
                                     </td>
-                                    <td className="py-2 text-right tabular-nums">
+                                    <td className="py-2 text-end tabular-nums">
                                         {money.format(row.credit)}
                                     </td>
-                                    <td className="py-2 text-right font-medium tabular-nums">
+                                    <td className="py-2 text-end font-medium tabular-nums">
                                         {money.format(row.balance)}
                                     </td>
                                 </tr>
                             ))}
                             <tr className="font-semibold">
                                 <td className="py-2">{t('Total')}</td>
-                                <td className="py-2 text-right tabular-nums">
+                                <td className="py-2 text-end tabular-nums">
                                     {money.format(debitTotal)}
                                 </td>
-                                <td className="py-2 text-right tabular-nums">
+                                <td className="py-2 text-end tabular-nums">
                                     {money.format(creditTotal)}
                                 </td>
                                 <td />

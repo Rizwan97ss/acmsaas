@@ -46,7 +46,7 @@ export default function SchoolSwitcher() {
                             <span className="truncate">
                                 {current?.name ?? t('All schools')}
                             </span>
-                            <ChevronsUpDown className="ml-auto" aria-hidden />
+                            <ChevronsUpDown className="ms-auto" aria-hidden />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
@@ -63,7 +63,7 @@ export default function SchoolSwitcher() {
                         >
                             {t('All schools')}
                             {!current && (
-                                <Check className="ml-auto" aria-hidden />
+                                <Check className="ms-auto" aria-hidden />
                             )}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
@@ -77,7 +77,7 @@ export default function SchoolSwitcher() {
                                 }
                             >
                                 <span className="truncate">{school.name}</span>
-                                <span className="ml-auto text-xs text-muted-foreground">
+                                <span className="ms-auto text-xs text-muted-foreground">
                                     {school.code}
                                 </span>
                                 {current?.id === school.id && (

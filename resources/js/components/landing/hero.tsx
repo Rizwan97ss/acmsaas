@@ -36,7 +36,7 @@ function MarkerUnderline() {
             viewBox="0 0 300 24"
             preserveAspectRatio="none"
             aria-hidden
-            className="absolute -bottom-2 left-0 -z-10 h-4 w-full text-gold-400 md:-bottom-3 md:h-5 dark:text-gold-500/80"
+            className="absolute start-0 -bottom-2 -z-10 h-4 w-full text-gold-400 md:-bottom-3 md:h-5 dark:text-gold-500/80"
         >
             <path
                 className="landing-draw"
@@ -123,7 +123,7 @@ function DeskCollage() {
             {/* Timetable sheet */}
             <Reveal
                 delay={120}
-                className="absolute top-16 left-0 w-[86%] sm:top-20 sm:w-[80%]"
+                className="absolute start-0 top-16 w-[86%] sm:top-20 sm:w-[80%]"
             >
                 <div className="-rotate-2 rounded-2xl border border-navy-900/10 bg-white p-4 shadow-[0_30px_60px_-25px_rgba(16,24,64,0.35)] transition duration-500 hover:rotate-0 sm:p-5 dark:border-white/10 dark:bg-navy-900">
                     <div className="mb-3 flex items-baseline justify-between">
@@ -146,7 +146,7 @@ function DeskCollage() {
                         ))}
                         {timetable.map((row) => (
                             <div key={row.time} className="contents">
-                                <span className="self-center text-left text-muted-foreground tabular-nums">
+                                <span className="self-center text-start text-muted-foreground tabular-nums">
                                     {row.time}
                                 </span>
                                 {row.lessons.map((lesson, index) => (
@@ -169,7 +169,7 @@ function DeskCollage() {
             {/* Sticky note */}
             <Reveal
                 delay={420}
-                className="absolute -top-4 right-0 w-36 sm:-top-6 sm:-right-4 sm:w-40"
+                className="absolute end-0 -top-4 w-36 sm:-end-4 sm:-top-6 sm:w-40"
             >
                 <div className="landing-sway relative rotate-[4deg] bg-gold-200 p-4 pt-5 shadow-[0_18px_30px_-15px_rgba(120,80,0,0.45)] dark:bg-gold-300">
                     <span
@@ -188,7 +188,7 @@ function DeskCollage() {
             {/* Register strip */}
             <Reveal
                 delay={300}
-                className="absolute right-0 bottom-36 w-52 sm:-right-4 sm:bottom-40 sm:w-56"
+                className="absolute end-0 bottom-36 w-52 sm:-end-4 sm:bottom-40 sm:w-56"
             >
                 <div className="rotate-3 rounded-xl border border-navy-900/10 bg-white p-3.5 shadow-[0_24px_40px_-20px_rgba(16,24,64,0.4)] transition duration-500 hover:rotate-0 dark:border-white/10 dark:bg-navy-900">
                     <div className="flex items-center justify-between">
@@ -225,10 +225,10 @@ function DeskCollage() {
             {/* Report card slip */}
             <Reveal
                 delay={520}
-                className="absolute bottom-0 left-0 w-52 sm:left-2 sm:w-56"
+                className="absolute start-0 bottom-0 w-52 sm:start-2 sm:w-56"
             >
                 <div className="relative -rotate-[5deg] rounded-xl border border-navy-900/10 bg-[oklch(0.99_0.012_88)] p-4 shadow-[0_24px_40px_-20px_rgba(16,24,64,0.4)] transition duration-500 hover:rotate-0 dark:border-white/10 dark:bg-navy-800">
-                    <StarSticker className="absolute -top-5 -right-4 size-12 rotate-12 drop-shadow-md" />
+                    <StarSticker className="absolute -end-4 -top-5 size-12 rotate-12 drop-shadow-md" />
                     <p className="font-display text-lg text-navy-950 dark:text-white">
                         {t('Term report')}
                     </p>
@@ -285,10 +285,10 @@ export default function Hero({ modules }: { modules: number }) {
             {/* Exercise-book paper (a chalkboard in dark mode) */}
             <div aria-hidden className="pointer-events-none absolute inset-0">
                 <div className="absolute inset-0 bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_39px,color-mix(in_oklch,var(--color-sky-500)_20%,transparent)_39px,color-mix(in_oklch,var(--color-sky-500)_20%,transparent)_40px)] [mask-image:linear-gradient(to_bottom,black_55%,transparent)] dark:bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_39px,rgb(255_255_255/0.05)_39px,rgb(255_255_255/0.05)_40px)]" />
-                <div className="absolute inset-y-0 left-10 w-px bg-crimson-400/45 sm:left-16 lg:left-24 dark:bg-crimson-300/25" />
-                <div className="absolute inset-y-0 left-11 w-px bg-crimson-400/25 sm:left-[4.25rem] lg:left-[6.25rem] dark:bg-crimson-300/15" />
+                <div className="absolute inset-y-0 start-10 w-px bg-crimson-400/45 sm:start-16 lg:start-24 dark:bg-crimson-300/25" />
+                <div className="absolute inset-y-0 start-11 w-px bg-crimson-400/25 sm:start-[4.25rem] lg:start-[6.25rem] dark:bg-crimson-300/15" />
                 <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-background" />
-                <div className="absolute top-40 left-3 hidden flex-col gap-28 sm:flex lg:left-7">
+                <div className="absolute start-3 top-40 hidden flex-col gap-28 sm:flex lg:start-7">
                     {[0, 1, 2].map((hole) => (
                         <span
                             key={hole}
@@ -298,7 +298,7 @@ export default function Hero({ modules }: { modules: number }) {
                 </div>
             </div>
 
-            <div className="relative mx-auto grid max-w-7xl items-center gap-16 pr-4 pl-14 sm:pr-6 sm:pl-24 lg:grid-cols-[1.15fr_1fr] lg:pr-8 lg:pl-36">
+            <div className="relative mx-auto grid max-w-7xl items-center gap-16 ps-14 pe-4 sm:ps-24 sm:pe-6 lg:grid-cols-[1.15fr_1fr] lg:ps-36 lg:pe-8">
                 <Reveal>
                     <p className="inline-flex items-center gap-2 text-sm font-semibold text-crimson-700 dark:text-crimson-300">
                         <span className="inline-block h-6 w-3 bg-crimson-600 [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)] dark:bg-crimson-400" />
@@ -347,7 +347,7 @@ export default function Hero({ modules }: { modules: number }) {
                         >
                             {t('Book a demo')}
                             <ArrowRight
-                                className="size-4 transition group-hover:translate-x-0.5"
+                                className="size-4 transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
                                 aria-hidden
                             />
                         </a>

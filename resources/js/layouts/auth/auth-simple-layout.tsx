@@ -79,11 +79,11 @@ export default function AuthSimpleLayout({
         <div className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <aside className="relative hidden overflow-hidden bg-gradient-to-br from-navy-950 via-navy-800 to-royal-700 p-10 text-white lg:flex lg:flex-col xl:p-14">
                 <div
-                    className="pointer-events-none absolute -top-32 -left-24 size-[26rem] rounded-full bg-gold-400/20 blur-3xl"
+                    className="pointer-events-none absolute -start-24 -top-32 size-[26rem] rounded-full bg-gold-400/20 blur-3xl"
                     aria-hidden
                 />
                 <div
-                    className="pointer-events-none absolute -right-32 -bottom-40 size-[30rem] rounded-full bg-sky-400/25 blur-3xl"
+                    className="pointer-events-none absolute -end-32 -bottom-40 size-[30rem] rounded-full bg-sky-400/25 blur-3xl"
                     aria-hidden
                 />
                 <div

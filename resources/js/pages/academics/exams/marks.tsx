@@ -109,7 +109,7 @@ export default function MarksEntry({
                         <caption className="sr-only">
                             {t('Marks entry')}
                         </caption>
-                        <thead className="bg-gradient-to-r from-navy-50 to-crimson-50 text-left text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:to-crimson-500/10 dark:text-navy-100/80">
+                        <thead className="bg-gradient-to-r from-navy-50 to-crimson-50 text-start text-xs text-navy-950/70 uppercase dark:from-navy-500/10 dark:to-crimson-500/10 dark:text-navy-100/80">
                             <tr>
                                 <th
                                     scope="col"
@@ -157,7 +157,7 @@ export default function MarksEntry({
                                             <span className="font-medium">
                                                 {row.name}
                                             </span>
-                                            <span className="ml-2 text-xs text-muted-foreground tabular-nums">
+                                            <span className="ms-2 text-xs text-muted-foreground tabular-nums">
                                                 #{row.roll_number ?? '–'}
                                             </span>
                                         </td>

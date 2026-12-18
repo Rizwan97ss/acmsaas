@@ -93,7 +93,7 @@ export default function ImportsIndex({ importers }: Props) {
                                 <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
                                     {t('Start import')}
                                     <ArrowRight
-                                        className="size-4 transition group-hover:translate-x-0.5"
+                                        className="size-4 transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
                                         aria-hidden
                                     />
                                 </span>

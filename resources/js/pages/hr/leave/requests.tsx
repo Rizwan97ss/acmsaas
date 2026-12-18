@@ -299,7 +299,7 @@ export default function LeaveRequests({
                                     <button
                                         type="button"
                                         onClick={() => setEditing(type)}
-                                        className="flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left hover:bg-muted"
+                                        className="flex w-full items-center justify-between rounded-lg border px-3 py-2 text-start hover:bg-muted"
                                     >
                                         <span
                                             className={cn(

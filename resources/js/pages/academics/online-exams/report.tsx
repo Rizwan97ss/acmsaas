@@ -301,14 +301,14 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
                             <caption className="sr-only">
                                 {t('Results by section')}
                             </caption>
-                            <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
+                            <thead className="bg-muted text-start text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="px-4 py-2">
                                         {t('Section')}
                                     </th>
                                     <th
                                         scope="col"
-                                        className="px-4 py-2 text-right"
+                                        className="px-4 py-2 text-end"
                                     >
                                         {t('Students')}
                                     </th>
@@ -326,7 +326,7 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
                                         <td className="px-4 py-2 font-medium">
                                             {section.section}
                                         </td>
-                                        <td className="px-4 py-2 text-right tabular-nums">
+                                        <td className="px-4 py-2 text-end tabular-nums">
                                             {section.students}
                                         </td>
                                         <td className="px-4 py-2">
@@ -363,7 +363,7 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
                         <caption className="sr-only">
                             {t('Question analysis')}
                         </caption>
-                        <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
+                        <thead className="bg-muted text-start text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th scope="col" className="px-4 py-2">
                                     #
@@ -371,10 +371,7 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
                                 <th scope="col" className="px-4 py-2">
                                     {t('Question')}
                                 </th>
-                                <th
-                                    scope="col"
-                                    className="px-4 py-2 text-right"
-                                >
+                                <th scope="col" className="px-4 py-2 text-end">
                                     {t('Answered')}
                                 </th>
                                 <th scope="col" className="px-4 py-2">
@@ -437,7 +434,7 @@ export default function OnlineExamReport({ exam, report, can }: Props) {
                                                 </div>
                                             )}
                                         </td>
-                                        <td className="px-4 py-2 text-right tabular-nums">
+                                        <td className="px-4 py-2 text-end tabular-nums">
                                             {question.answered}
                                         </td>
                                         <td className="px-4 py-2">

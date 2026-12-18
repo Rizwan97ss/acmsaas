@@ -117,7 +117,7 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
         {
             key: 'actions',
             header: '',
-            className: 'text-right',
+            className: 'text-end',
             cell: (user) => (
                 <div className="flex justify-end gap-1">
                     {user.can.update && (

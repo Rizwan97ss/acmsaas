@@ -147,7 +147,7 @@ export default function LearnIndex({
         <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
             <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-700 to-royal-600 p-6 text-white shadow-xl md:p-8">
                 <div
-                    className="pointer-events-none absolute -top-10 -right-10 size-48 rounded-full bg-gold-400/20 blur-2xl"
+                    className="pointer-events-none absolute -end-10 -top-10 size-48 rounded-full bg-gold-400/20 blur-2xl"
                     aria-hidden
                 />
                 <div className="relative flex flex-wrap items-end justify-between gap-4">
@@ -251,7 +251,7 @@ export default function LearnIndex({
                                                 <p className="font-medium">
                                                     {liveClass.title}
                                                     {live && (
-                                                        <span className="ml-2 align-middle">
+                                                        <span className="ms-2 align-middle">
                                                             <TonePill tone="danger">
                                                                 {t('Live now')}
                                                             </TonePill>

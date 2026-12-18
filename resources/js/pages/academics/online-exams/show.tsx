@@ -591,7 +591,7 @@ export default function OnlineExamShow({
                             <caption className="sr-only">
                                 {t('Students and their results')}
                             </caption>
-                            <thead className="bg-muted text-left text-xs text-muted-foreground uppercase">
+                            <thead className="bg-muted text-start text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th scope="col" className="px-4 py-2">
                                         {t('Rank')}
@@ -604,13 +604,13 @@ export default function OnlineExamShow({
                                     </th>
                                     <th
                                         scope="col"
-                                        className="px-4 py-2 text-right"
+                                        className="px-4 py-2 text-end"
                                     >
                                         {t('Score')}
                                     </th>
                                     <th
                                         scope="col"
-                                        className="px-4 py-2 text-right"
+                                        className="px-4 py-2 text-end"
                                     >
                                         %
                                     </th>
@@ -662,12 +662,12 @@ export default function OnlineExamShow({
                                                 </span>
                                             )}
                                         </td>
-                                        <td className="px-4 py-2 text-right tabular-nums">
+                                        <td className="px-4 py-2 text-end tabular-nums">
                                             {row.score !== null
                                                 ? `${mark(row.score)} / ${mark(exam.total_marks)}`
                                                 : '—'}
                                         </td>
-                                        <td className="px-4 py-2 text-right tabular-nums">
+                                        <td className="px-4 py-2 text-end tabular-nums">
                                             {row.percentage !== null
                                                 ? mark(row.percentage)
                                                 : '—'}
@@ -677,7 +677,7 @@ export default function OnlineExamShow({
                                             {row.passed !== null && (
                                                 <span
                                                     className={cn(
-                                                        'ml-2 text-xs font-medium',
+                                                        'ms-2 text-xs font-medium',
                                                         row.passed
                                                             ? 'text-emerald-700 dark:text-emerald-300'
                                                             : 'text-rose-700 dark:text-rose-300',

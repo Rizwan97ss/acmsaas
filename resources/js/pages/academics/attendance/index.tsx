@@ -180,7 +180,7 @@ export default function AttendanceIndex({
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                className="ml-auto"
+                                className="ms-auto"
                                 onClick={() =>
                                     form.setData(
                                         'entries',

@@ -292,11 +292,11 @@ export default function Journal({ entries, accounts, can }: Props) {
                                 {entry.lines.map((line, i) => (
                                     <tr key={i}>
                                         <td
-                                            className={`py-0.5 ${line.credit > 0 ? 'pl-6' : ''}`}
+                                            className={`py-0.5 ${line.credit > 0 ? 'ps-6' : ''}`}
                                         >
                                             {line.account}
                                         </td>
-                                        <td className="w-32 py-0.5 text-right tabular-nums">
+                                        <td className="w-32 py-0.5 text-end tabular-nums">
                                             {line.debit > 0
                                                 ? money.format(
                                                       line.debit,
@@ -304,7 +304,7 @@ export default function Journal({ entries, accounts, can }: Props) {
                                                   )
                                                 : ''}
                                         </td>
-                                        <td className="w-32 py-0.5 text-right tabular-nums">
+                                        <td className="w-32 py-0.5 text-end tabular-nums">
                                             {line.credit > 0
                                                 ? money.format(
                                                       line.credit,

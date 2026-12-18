@@ -70,7 +70,7 @@ export default function LandingNav({ brand }: { brand: string }) {
                     </span>
                 </a>
 
-                <ul className="ml-4 hidden items-center gap-1 text-sm font-medium lg:flex">
+                <ul className="ms-4 hidden items-center gap-1 text-sm font-medium lg:flex">
                     <li>
                         <DropdownMenu>
                             <DropdownMenuTrigger className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-foreground/75 transition hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
@@ -120,7 +120,7 @@ export default function LandingNav({ brand }: { brand: string }) {
                     ))}
                 </ul>
 
-                <div className="ml-auto hidden items-center gap-2 lg:flex">
+                <div className="ms-auto hidden items-center gap-2 lg:flex">
                     <LanguageMenu />
                     <Button asChild variant="ghost" className="rounded-full">
                         <Link href={account.href}>{account.label}</Link>
@@ -138,7 +138,7 @@ export default function LandingNav({ brand }: { brand: string }) {
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="ml-auto lg:hidden"
+                            className="ms-auto lg:hidden"
                             aria-label={t('Open menu')}
                         >
                             <Menu aria-hidden />

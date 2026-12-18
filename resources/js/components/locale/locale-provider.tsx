@@ -8,6 +8,9 @@ import type { LocaleProps } from '@/lib/i18n';
 
 export const LocaleContext = createContext<LocaleProps | null>(null);
 
+// Loaded only when a language that needs one is chosen; the first page gets its own from the server.
+const fonts = import.meta.glob('../../../css/fonts/*.css');
+
 const sameLanguage = (a: LocaleProps, b: LocaleProps): boolean =>
     a.chain.join() === b.chain.join();
 
@@ -54,6 +57,9 @@ export function LocaleProvider({
     useEffect(() => {
         document.documentElement.lang = locale.current;
         document.documentElement.dir = locale.direction;
+        void fonts[`../../../css/fonts/${locale.font}.css`]?.().then(() => {
+            document.documentElement.dataset.font = locale.font;
+        });
     }, [locale]);
 
     return (

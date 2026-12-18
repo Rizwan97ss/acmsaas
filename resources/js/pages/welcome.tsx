@@ -74,7 +74,7 @@ export default function Welcome({ facts, inquiryOptions }: Props) {
             <div className="landing-page min-h-screen bg-background text-foreground">
                 <a
                     href="#main"
-                    className="sr-only z-[60] rounded-full bg-navy-900 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+                    className="sr-only z-[60] rounded-full bg-navy-900 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
                 >
                     {t('Skip to content')}
                 </a>

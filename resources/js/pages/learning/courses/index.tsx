@@ -198,7 +198,7 @@ export default function CoursesIndex({ courses, filters, options }: Props) {
                                                 total: course.lessons_count,
                                             })}
                                         </span>
-                                        <span className="ml-auto">
+                                        <span className="ms-auto">
                                             {date(course.updated_at)}
                                         </span>
                                     </div>

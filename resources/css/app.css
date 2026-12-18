@@ -8,13 +8,24 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+    /*
+     * Latin first, then the active language's script (resources/css/fonts), then fonts
+     * that are often installed, so a name in another script (an Arabic name on an
+     * English page) still shows in a fitting face.
+     */
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Instrument Sans', var(--font-script), ui-sans-serif, system-ui,
+        'Noto Sans', 'Segoe UI', 'Noto Sans Arabic', 'Noto Sans Hebrew',
+        'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Tamil',
+        'Noto Sans Thai', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR',
+        'PingFang SC', 'Hiragino Sans', 'Apple SD Gothic Neo',
+        'Microsoft YaHei', 'Yu Gothic', 'Malgun Gothic', sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
     --font-display:
-        'Instrument Serif', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
+        'Instrument Serif', var(--font-script), ui-serif, Georgia, Cambria,
+        'Times New Roman', serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -184,7 +195,53 @@
     --sidebar-ring: oklch(0.82 0.16 80);
 }
 
+/* Replaced by the script font of the language on screen; see resources/css/fonts. */
+:root {
+    --font-script: ui-sans-serif;
+}
+
 @layer base {
+    /* Line breaking that suits each script. */
+    :lang(ja),
+    :lang(zh) {
+        line-break: strict;
+    }
+
+    :lang(ko) {
+        word-break: keep-all;
+    }
+
+    /* Thai has no spaces between words: let the browser's dictionary choose breaks. */
+    :lang(th) {
+        word-break: normal;
+        overflow-wrap: break-word;
+    }
+
+    /* Nastaliq is tall and needs room between lines. */
+    :root[data-font='nastaliq'] body {
+        line-height: 2;
+    }
+
+    /* Arrows and chevrons point the way text reads; arrows that mean swap do not. */
+    [dir='rtl']
+        :is(
+            .lucide-chevron-left,
+            .lucide-chevron-right,
+            .lucide-chevrons-left,
+            .lucide-chevrons-right,
+            .lucide-arrow-left,
+            .lucide-arrow-right,
+            .lucide-send,
+            .lucide-log-in,
+            .lucide-log-out,
+            .lucide-undo-2,
+            .lucide-reply,
+            .lucide-panel-left-open,
+            .lucide-panel-left-close
+        ) {
+        transform: scaleX(-1);
+    }
+
     * {
         @apply border-border outline-ring/50;
     }

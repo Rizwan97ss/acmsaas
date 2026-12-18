@@ -407,29 +407,29 @@ export default function ShowExam({
                             <caption className="sr-only">
                                 {t('Papers for {group}', { group: group.name })}
                             </caption>
-                            <thead className="text-left text-xs text-muted-foreground uppercase">
+                            <thead className="text-start text-xs text-muted-foreground uppercase">
                                 <tr>
                                     <th
                                         scope="col"
-                                        className="py-2 pr-3 font-medium"
+                                        className="py-2 pe-3 font-medium"
                                     >
                                         {t('Subject')}
                                     </th>
                                     <th
                                         scope="col"
-                                        className="py-2 pr-3 font-medium"
+                                        className="py-2 pe-3 font-medium"
                                     >
                                         {t('Date')}
                                     </th>
                                     <th
                                         scope="col"
-                                        className="py-2 pr-3 font-medium"
+                                        className="py-2 pe-3 font-medium"
                                     >
                                         {t('Max / pass')}
                                     </th>
                                     <th
                                         scope="col"
-                                        className="py-2 pr-3 font-medium"
+                                        className="py-2 pe-3 font-medium"
                                     >
                                         {t('Marks')}
                                     </th>
@@ -442,19 +442,19 @@ export default function ShowExam({
                             <tbody className="divide-y">
                                 {group.papers.map((paper) => (
                                     <tr key={paper.id}>
-                                        <td className="py-2.5 pr-3 font-medium">
+                                        <td className="py-2.5 pe-3 font-medium">
                                             {paper.subject}
                                         </td>
-                                        <td className="py-2.5 pr-3 text-muted-foreground">
+                                        <td className="py-2.5 pe-3 text-muted-foreground">
                                             {paper.held_on
                                                 ? day(paper.held_on)
                                                 : '—'}
                                         </td>
-                                        <td className="py-2.5 pr-3 tabular-nums">
+                                        <td className="py-2.5 pe-3 tabular-nums">
                                             {paper.max_marks} /{' '}
                                             {paper.pass_marks}
                                         </td>
-                                        <td className="py-2.5 pr-3">
+                                        <td className="py-2.5 pe-3">
                                             <div className="flex flex-wrap gap-1">
                                                 {can.enterMarks &&
                                                     group.sections
@@ -496,7 +496,7 @@ export default function ShowExam({
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="py-2.5 text-right whitespace-nowrap">
+                                        <td className="py-2.5 text-end whitespace-nowrap">
                                             {can.update && (
                                                 <>
                                                     <Button

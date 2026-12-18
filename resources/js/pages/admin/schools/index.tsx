@@ -94,7 +94,7 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
         {
             key: 'actions',
             header: '',
-            className: 'text-right',
+            className: 'text-end',
             cell: (school) => (
                 <div className="flex justify-end gap-1">
                     {school.can.switch && (

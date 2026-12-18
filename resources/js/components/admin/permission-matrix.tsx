@@ -76,7 +76,7 @@ export default function PermissionMatrix({
                     <tr>
                         <th
                             scope="col"
-                            className="px-4 py-3 text-left font-medium"
+                            className="px-4 py-3 text-start font-medium"
                         >
                             {t('Module')}
                         </th>
@@ -113,7 +113,7 @@ export default function PermissionMatrix({
                             <th
                                 colSpan={Object.keys(ACTIONS).length + 1}
                                 scope="colgroup"
-                                className="px-4 py-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                                className="px-4 py-2 text-start text-xs font-semibold tracking-wide text-muted-foreground uppercase"
                             >
                                 {group}
                             </th>
@@ -127,7 +127,7 @@ export default function PermissionMatrix({
                                 >
                                     <th
                                         scope="row"
-                                        className="px-4 py-2 text-left font-normal"
+                                        className="px-4 py-2 text-start font-normal"
                                     >
                                         <button
                                             type="button"
@@ -140,7 +140,7 @@ export default function PermissionMatrix({
                                                     ),
                                                 )
                                             }
-                                            className="text-left hover:underline disabled:cursor-default disabled:no-underline"
+                                            className="text-start hover:underline disabled:cursor-default disabled:no-underline"
                                             aria-label={t(
                                                 'Toggle every {module} permission',
                                                 { module: module.label },

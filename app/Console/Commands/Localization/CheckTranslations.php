@@ -131,7 +131,11 @@ class CheckTranslations extends Command
             $text,
         ));
 
-        return '['.$accented.str_repeat('~', (int) ceil(mb_strlen($english) * 0.3)).']';
+        // Long texts grow by whole words, as real translations do, not by one unbreakable run.
+        $padding = str_repeat('~', (int) ceil(mb_strlen($english) * 0.3));
+        $padding = strlen($padding) > 10 ? ' '.implode(' ', str_split($padding, 10)) : $padding;
+
+        return '['.$accented.$padding.']';
     }
 
     /**

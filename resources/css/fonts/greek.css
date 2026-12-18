@@ -1,0 +1,6 @@
+/* Font for the greek script, loaded only while a language that uses it is shown. */
+@import '@fontsource-variable/noto-sans/index.css';
+
+:root[data-font='greek'] {
+    --font-script: 'Noto Sans Variable';
+}

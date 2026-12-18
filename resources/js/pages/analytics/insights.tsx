@@ -289,7 +289,7 @@ function AtRiskTable({ atRisk }: { atRisk?: Insight<AtRisk> | null }) {
                         <caption className="sr-only">
                             {t('Students at risk')}
                         </caption>
-                        <thead className="text-left text-xs text-muted-foreground uppercase">
+                        <thead className="text-start text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th scope="col" className="py-2 font-medium">
                                     {t('Student')}
@@ -299,13 +299,13 @@ function AtRiskTable({ atRisk }: { atRisk?: Insight<AtRisk> | null }) {
                                 </th>
                                 <th
                                     scope="col"
-                                    className="py-2 text-right font-medium"
+                                    className="py-2 text-end font-medium"
                                 >
                                     {t('Rate')}
                                 </th>
                                 <th
                                     scope="col"
-                                    className="py-2 pl-4 font-medium"
+                                    className="py-2 ps-4 font-medium"
                                 >
                                     {t('Why')}
                                 </th>
@@ -325,12 +325,12 @@ function AtRiskTable({ atRisk }: { atRisk?: Insight<AtRisk> | null }) {
                                     <td className="py-2">
                                         {student.section ?? '—'}
                                     </td>
-                                    <td className="py-2 text-right tabular-nums">
+                                    <td className="py-2 text-end tabular-nums">
                                         {student.rate === null
                                             ? '—'
                                             : percent(student.rate)}
                                     </td>
-                                    <td className="py-2 pl-4">
+                                    <td className="py-2 ps-4">
                                         <div className="flex flex-wrap gap-1">
                                             {student.reasons.map((reason) => (
                                                 <TonePill
@@ -445,7 +445,7 @@ function PerformanceSection({
                         <caption className="sr-only">
                             {t('Subject statistics')}
                         </caption>
-                        <thead className="text-left text-xs text-muted-foreground uppercase">
+                        <thead className="text-start text-xs text-muted-foreground uppercase">
                             <tr>
                                 <th scope="col" className="py-2 font-medium">
                                     {t('Subject')}
@@ -455,19 +455,19 @@ function PerformanceSection({
                                 </th>
                                 <th
                                     scope="col"
-                                    className="py-2 text-right font-medium"
+                                    className="py-2 text-end font-medium"
                                 >
                                     {t('Median')}
                                 </th>
                                 <th
                                     scope="col"
-                                    className="py-2 text-right font-medium"
+                                    className="py-2 text-end font-medium"
                                 >
                                     {t('Std dev')}
                                 </th>
                                 <th
                                     scope="col"
-                                    className="py-2 text-right font-medium"
+                                    className="py-2 text-end font-medium"
                                 >
                                     {t('Pass rate')}
                                 </th>
@@ -497,13 +497,13 @@ function PerformanceSection({
                                             </span>
                                         </div>
                                     </td>
-                                    <td className="py-2 text-right tabular-nums">
+                                    <td className="py-2 text-end tabular-nums">
                                         {percent(subject.median)}
                                     </td>
-                                    <td className="py-2 text-right tabular-nums">
+                                    <td className="py-2 text-end tabular-nums">
                                         {subject.std.toFixed(1)}
                                     </td>
-                                    <td className="py-2 text-right">
+                                    <td className="py-2 text-end">
                                         <TonePill
                                             tone={
                                                 subject.pass_rate >= 80
