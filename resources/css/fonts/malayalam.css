@@ -1,6 +1,6 @@
 /* Font for the malayalam script, loaded only while a language that uses it is shown. */
 @import '@fontsource-variable/noto-sans-malayalam/index.css';
 
-:root[data-font='malayalam'] {
+[data-font='malayalam'] {
     --font-script: 'Noto Sans Malayalam Variable';
 }

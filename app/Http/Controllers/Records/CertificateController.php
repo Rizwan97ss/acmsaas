@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Records;
 use App\Enums\CertificateStatus;
 use App\Enums\CertificateType;
 use App\Http\Controllers\Controller;
+use App\Jobs\GenerateCertificatePdf;
 use App\Models\Certificate;
 use App\Models\Student;
+use App\Services\Localization\Locales;
 use App\Services\People\PortalScope;
 use App\Services\Records\CertificateService;
 use App\Services\Records\QrCodeRenderer;
@@ -15,10 +17,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Certificates: drafted by staff (certificates.create), issued or revoked by an approver,
@@ -161,7 +165,7 @@ class CertificateController extends Controller
         return back();
     }
 
-    public function print(Request $request, int $certificate, CurrentSchool $currentSchool, QrCodeRenderer $qr): Response
+    public function print(Request $request, int $certificate, CurrentSchool $currentSchool, QrCodeRenderer $qr, Locales $locales): Response
     {
         Gate::authorize('certificates.view');
 
@@ -169,8 +173,15 @@ class CertificateController extends Controller
         $verifyUrl = route('certificates.verify', $record->verification_code);
         $school = $currentSchool->get();
 
+        $locale = $record->locale ?? app()->getLocale();
+
         return Inertia::render('standalone/certificate', [
             'certificate' => [
+                'id' => $record->id,
+                // The text's own language, which may differ from the viewer's.
+                'locale' => $locale,
+                'direction' => $locales->direction($locale),
+                'font' => $locales->font($locale),
                 'serial_no' => $record->serial_no,
                 'type' => $record->type->value,
                 'title' => $record->title,
@@ -189,6 +200,33 @@ class CertificateController extends Controller
                 'email' => $school?->email,
             ],
         ]);
+    }
+
+    /**
+     * The PDF of an issued certificate. It is made in the background when the certificate
+     * is issued; until it is ready, this asks for it (again) and says to come back.
+     */
+    public function pdf(Request $request, int $certificate): StreamedResponse|RedirectResponse
+    {
+        Gate::authorize('certificates.view');
+
+        $record = $this->visibleQuery($request)->findOrFail($certificate);
+
+        if ($record->status !== CertificateStatus::Issued) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('Only issued certificates have a PDF.')]);
+
+            return back();
+        }
+
+        if ($record->pdf_path !== null && Storage::disk('local')->exists($record->pdf_path)) {
+            return Storage::disk('local')->download($record->pdf_path, "{$record->serial_no}.pdf");
+        }
+
+        GenerateCertificatePdf::dispatch($record->id);
+
+        Inertia::flash('toast', ['type' => 'info', 'message' => __('The PDF is being made. Try again in a minute.')]);
+
+        return back();
     }
 
     /**

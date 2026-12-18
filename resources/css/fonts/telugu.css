@@ -1,6 +1,6 @@
 /* Font for the telugu script, loaded only while a language that uses it is shown. */
 @import '@fontsource-variable/noto-sans-telugu/index.css';
 
-:root[data-font='telugu'] {
+[data-font='telugu'] {
     --font-script: 'Noto Sans Telugu Variable';
 }

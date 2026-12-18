@@ -6,6 +6,9 @@ use App\Models\User;
 use App\Services\Localization\LocaleContext;
 use App\Services\Localization\NameOrder;
 use App\Services\Localization\Translator;
+use App\Services\Pdf\BrowsershotPdfRenderer;
+use App\Services\Pdf\Contracts\PdfRenderer;
+use App\Services\Pdf\FakePdfRenderer;
 use App\Services\Rbac\PermissionResolver;
 use App\Services\Settings\SettingsService;
 use App\Services\Tenancy\CurrentSchool;
@@ -35,6 +38,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(PermissionResolver::class);
         $this->app->scoped(LocaleContext::class);
         $this->app->scoped(NameOrder::class);
+        $this->app->singleton(PdfRenderer::class, fn (): PdfRenderer => match (config('services.pdf.driver')) {
+            'fake' => new FakePdfRenderer,
+            default => new BrowsershotPdfRenderer,
+        });
 
         $this->app->extend('translator', function (BaseTranslator $translator, Application $app): Translator {
             $extended = new Translator($app->make('translation.loader'), $translator->getLocale());

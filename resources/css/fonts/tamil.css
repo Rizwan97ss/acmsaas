@@ -1,6 +1,6 @@
 /* Font for the tamil script, loaded only while a language that uses it is shown. */
 @import '@fontsource-variable/noto-sans-tamil/index.css';
 
-:root[data-font='tamil'] {
+[data-font='tamil'] {
     --font-script: 'Noto Sans Tamil Variable';
 }

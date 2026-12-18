@@ -24,17 +24,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $serial_no
  * @property string $title
  * @property string $body
+ * @property string|null $locale
  * @property CertificateStatus $status
  * @property CarbonImmutable|null $issued_on
  * @property int|null $issued_by
  * @property CarbonImmutable|null $revoked_at
  * @property string|null $revoke_reason
  * @property string $verification_code
+ * @property string|null $pdf_path
  * @property int|null $created_by
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['school_id', 'student_id', 'type', 'serial_no', 'title', 'body', 'verification_code', 'created_by'])]
+#[Fillable(['school_id', 'student_id', 'type', 'serial_no', 'title', 'body', 'locale', 'verification_code', 'created_by'])]
 class Certificate extends Model
 {
     /** @use HasFactory<CertificateFactory> */

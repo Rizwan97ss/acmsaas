@@ -62,5 +62,6 @@ Route::middleware(['auth', 'verified', RequireSchoolContext::class])->group(func
         Route::post('certificates/{certificate}/issue', [CertificateController::class, 'issue'])->name('certificates.issue');
         Route::post('certificates/{certificate}/revoke', [CertificateController::class, 'revoke'])->name('certificates.revoke');
         Route::get('certificates/{certificate}/print', [CertificateController::class, 'print'])->whereNumber('certificate')->name('certificates.print');
+        Route::get('certificates/{certificate}/pdf', [CertificateController::class, 'pdf'])->whereNumber('certificate')->name('certificates.pdf');
     });
 });

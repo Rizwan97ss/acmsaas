@@ -1,6 +1,6 @@
 /* Font for the bengali script, loaded only while a language that uses it is shown. */
 @import '@fontsource-variable/noto-sans-bengali/index.css';
 
-:root[data-font='bengali'] {
+[data-font='bengali'] {
     --font-script: 'Noto Sans Bengali Variable';
 }

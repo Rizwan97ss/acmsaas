@@ -1,15 +1,23 @@
 import { Head } from '@inertiajs/react';
-import { Printer } from 'lucide-react';
+import { FileDown, Printer } from 'lucide-react';
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import PhoneNumber from '@/components/phone';
 import RichText from '@/components/locale/rich-text';
 import { Button } from '@/components/ui/button';
 import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/hooks/use-translation';
+import { loadFont } from '@/components/locale/locale-provider';
 import { msg } from '@/lib/i18n';
+import { pdf } from '@/routes/records/certificates';
 
 type Props = {
     certificate: {
+        id: number;
+        /** The language the title and text are written in; the rest follows the viewer's. */
+        locale: string;
+        direction: 'ltr' | 'rtl';
+        font: string;
         serial_no: string;
         type: string;
         title: string;
@@ -172,6 +180,16 @@ function emphasise(body: string, name: string): ReactNode[] {
 export default function CertificatePrint({ certificate, school }: Props) {
     const { t } = useTranslation();
     const format = useFormat();
+    // The certificate's own language, direction and script font for its title and text.
+    const written = {
+        lang: certificate.locale,
+        dir: certificate.direction,
+        'data-font': certificate.font,
+    };
+
+    useEffect(() => {
+        void loadFont(certificate.font);
+    }, [certificate.font]);
 
     const watermark =
         certificate.status === 'draft'
@@ -204,9 +222,18 @@ export default function CertificatePrint({ certificate, school }: Props) {
                         'Print on A4, landscape, margins None, Background graphics on.',
                     )}
                 </p>
-                <Button onClick={() => window.print()}>
-                    <Printer aria-hidden /> {t('Print')}
-                </Button>
+                <div className="flex gap-2">
+                    {certificate.status === 'issued' && (
+                        <Button variant="outline" asChild>
+                            <a href={pdf.url(certificate.id)}>
+                                <FileDown aria-hidden /> {t('Download PDF')}
+                            </a>
+                        </Button>
+                    )}
+                    <Button onClick={() => window.print()}>
+                        <Printer aria-hidden /> {t('Print')}
+                    </Button>
+                </div>
             </div>
 
             <article className="relative mx-auto h-[210mm] w-[297mm] overflow-hidden bg-[radial-gradient(ellipse_at_center,#fffdf7_0%,#fbf5e6_70%,#f3e8cc_100%)] text-navy-950 shadow-2xl print:shadow-none">
@@ -260,7 +287,10 @@ export default function CertificatePrint({ certificate, school }: Props) {
                     <p className="mt-[7mm] text-[9pt] font-semibold tracking-[0.4em] text-gold-700 uppercase">
                         {t(eyebrow[certificate.type] ?? msg('Certificate'))}
                     </p>
-                    <h1 className="mt-[1.5mm] font-display text-[40pt] leading-none text-navy-950">
+                    <h1
+                        {...written}
+                        className="mt-[1.5mm] font-display text-[40pt] leading-none text-navy-950"
+                    >
                         {certificate.title}
                     </h1>
                     <div
@@ -279,7 +309,10 @@ export default function CertificatePrint({ certificate, school }: Props) {
                         {certificate.student}
                     </p>
 
-                    <p className="mt-[6mm] max-w-[205mm] font-display text-[14pt] leading-[1.55] text-navy-900/90">
+                    <p
+                        {...written}
+                        className="mt-[6mm] max-w-[205mm] font-display text-[14pt] leading-[1.55] text-navy-900/90"
+                    >
                         {emphasise(certificate.body, certificate.student)}
                     </p>
 

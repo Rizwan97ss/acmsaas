@@ -5,6 +5,7 @@ namespace App\Services\Records;
 use App\Enums\CertificateStatus;
 use App\Enums\CertificateType;
 use App\Enums\WebhookEvent;
+use App\Jobs\GenerateCertificatePdf;
 use App\Models\Certificate;
 use App\Models\Student;
 use App\Models\User;
@@ -13,6 +14,7 @@ use App\Services\Localization\LocaleResolver;
 use App\Services\People\ReferenceNumberGenerator;
 use App\Services\Tenancy\CurrentSchool;
 use App\Services\Webhooks\WebhookDispatcher;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -39,6 +41,8 @@ class CertificateService
             'serial_no' => $serial,
             'title' => $title,
             'body' => $body,
+            // The language the text is written in, for its direction, font and PDF.
+            'locale' => app(LocaleResolver::class)->schoolLocale($student->school_id),
             'verification_code' => Str::random(32),
             'created_by' => $actor->id,
         ]));
@@ -52,6 +56,7 @@ class CertificateService
 
         $certificate->forceFill(['status' => CertificateStatus::Issued, 'issued_on' => now()->toDateString(), 'issued_by' => $actor->id])->save();
         $this->audit->log('certificate.issued', $certificate);
+        GenerateCertificatePdf::dispatch($certificate->id)->afterCommit();
         $this->webhooks->dispatch($certificate->school_id, WebhookEvent::CertificateIssued, [
             'certificate_id' => $certificate->id,
             'serial_no' => $certificate->serial_no,
@@ -67,7 +72,11 @@ class CertificateService
             throw ValidationException::withMessages(['certificate' => __('Only issued certificates can be revoked.')]);
         }
 
-        $certificate->forceFill(['status' => CertificateStatus::Revoked, 'revoked_at' => now(), 'revoke_reason' => $reason])->save();
+        if ($certificate->pdf_path !== null) {
+            Storage::disk('local')->delete($certificate->pdf_path);
+        }
+
+        $certificate->forceFill(['status' => CertificateStatus::Revoked, 'revoked_at' => now(), 'revoke_reason' => $reason, 'pdf_path' => null])->save();
         $this->audit->log('certificate.revoked', $certificate, [], ['reason' => $reason]);
     }
 

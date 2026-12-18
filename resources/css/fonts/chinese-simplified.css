@@ -1,6 +1,6 @@
 /* Font for the chinese-simplified script, loaded only while a language that uses it is shown. */
 @import '@fontsource-variable/noto-sans-sc/index.css';
 
-:root[data-font='chinese-simplified'] {
+[data-font='chinese-simplified'] {
     --font-script: 'Noto Sans SC Variable';
 }

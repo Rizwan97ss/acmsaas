@@ -1,6 +1,6 @@
 /* Font for the korean script, loaded only while a language that uses it is shown. */
 @import '@fontsource-variable/noto-sans-kr/index.css';
 
-:root[data-font='korean'] {
+[data-font='korean'] {
     --font-script: 'Noto Sans KR Variable';
 }

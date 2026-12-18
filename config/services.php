@@ -33,6 +33,19 @@ return [
         'cache_minutes' => (int) env('ANALYTICS_CACHE_MINUTES', 10),
     ],
 
+    /*
+    | PDFs (App\Services\Pdf\Contracts\PdfRenderer), made in queued jobs. browsershot needs
+    | Node, the `puppeteer` package and a Chromium on the server; fake is for tests.
+    */
+    'pdf' => [
+        'driver' => env('PDF_DRIVER', 'browsershot'),
+        'node' => env('PDF_NODE_BINARY'),
+        'node_modules' => env('PDF_NODE_MODULES'),
+        'chrome' => env('PDF_CHROME_PATH'),
+        'no_sandbox' => (bool) env('PDF_NO_SANDBOX', false),
+        'timeout' => (int) env('PDF_TIMEOUT', 60),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

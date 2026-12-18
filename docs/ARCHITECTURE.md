@@ -324,7 +324,7 @@ A worker keeps the application in memory between requests, so request state must
 
 ## 11. Localization
 
-Phase 0.6 is delivered in steps. Done: the foundation below, all PHP texts, all React texts, right to left, fonts per script, and dates/numbers/money/phones per language. Still to come: PDFs and the translation tools.
+Phase 0.6 is delivered in steps. Done: the foundation below, all PHP texts, all React texts, right to left, fonts per script, dates/numbers/money/phones per language, and PDFs. Still to come: the translation tools.
 
 **One set of files.** PHP (`__()`) and React (`t()`) both read `lang/{locale}.json`. The English text is the key, so `lang/en.json` only lists which texts exist. PHP needs the `intl` extension.
 
@@ -397,11 +397,11 @@ Phase 0.6 is delivered in steps. Done: the foundation below, all PHP texts, all 
 
 Settings in the localization group (global → school, some also per user): time zone, date format (`Y-m-d`, `d/m/Y`, `m/d/Y`, `d M Y`, or `locale` = as the language writes it), 12/24-hour clock, digits (`latn` 0123, `arab` ٠١٢٣, `arabext` ۰۱۲۳), calendar (`gregory`, `islamic-umalqura`, `persian`, `buddhist`, `japanese`), week start, name order, currency and country. Time zone and country start as the tenant's own, like currency and language.
 
-| In                     | Use                                                                                                                                                                                                                                                                                       |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| React                  | `useFormat()`: `date`, `dateTime`, `time`, `month`, `number`, `percent`, `phone`, `compare` (for `sort`), `today()`, `thisMonth()`, `weekStartsOn`, `locale` (for another `Intl` formatter). `useMoney()` for amounts. Never `toLocaleString()` without a locale, `toISOString().slice(0, 10)` for "today", or `localeCompare`. |
-| PHP (emails, PDFs)     | `App\Services\Localization\Formatter`: `date`, `dateTime`, `number`, `money`, with the school's id when there is no request (queued mail).                                                                                                                                              |
-| Numbers inside texts   | ICU (`{count, plural, …}`) uses the school's digits too (`locale.digits` page prop).                                                                                                                                                                                                      |
+| In                   | Use                                                                                                                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React                | `useFormat()`: `date`, `dateTime`, `time`, `month`, `number`, `percent`, `phone`, `compare` (for `sort`), `today()`, `thisMonth()`, `weekStartsOn`, `locale` (for another `Intl` formatter). `useMoney()` for amounts. Never `toLocaleString()` without a locale, `toISOString().slice(0, 10)` for "today", or `localeCompare`. |
+| PHP (emails, PDFs)   | `App\Services\Localization\Formatter`: `date`, `dateTime`, `number`, `money`, with the school's id when there is no request (queued mail).                                                                                                                                                                                      |
+| Numbers inside texts | ICU (`{count, plural, …}`) uses the school's digits too (`locale.digits` page prop).                                                                                                                                                                                                                                            |
 
 - **Dates are stored Gregorian.** A date without a time (`2026-01-31`) is a day on the calendar and is never shifted by a time zone. Date fields default to today in the school's time zone. Other calendars change only what is shown; with one, dates use the language's own style whatever the date format.
 - **Money** is stored in whole minor units: cents, or whole yen/won (`Money::decimals()`: 0 for ISO currencies without minor units, else 2). Convert typed amounts with `Money::toMinor($amount, $currency)` and back with `toMajor`/`toMajorString` (files), passing the record's currency. Currencies with three decimals (KWD, BHD, OMR…) are refused by `SupportedCurrency` until they are supported. A school with yen or won records from before this change would need its amounts divided by 100.
@@ -409,6 +409,15 @@ Settings in the localization group (global → school, some also per user): time
 - **Names** are built by `full_name` (`HasFullName`), in the school's order (`NameOrder`, scoped). Do not join `first_name` and `last_name` yourself.
 - **Typing in Chinese, Japanese or Korean:** `SearchInput` waits until the input method has finished a word before searching.
 - **Sorting:** in React with `useFormat().compare` (`Intl.Collator`). In MySQL by the column collation: `php artisan db:collation` reports tables that are not on `utf8mb4_0900_ai_ci`; `--convert` rewrites them (backup and maintenance window first), then set `DB_COLLATION=utf8mb4_0900_ai_ci` so new tables and tenant databases match.
+
+### PDFs
+
+- `App\Services\Pdf\Contracts\PdfRenderer` turns an HTML document into a PDF. Drivers (`PDF_DRIVER`): `browsershot` (headless Chromium through Puppeteer, the default), `fake` (tests). A Gotenberg driver can be added behind the same interface. Render only in queued jobs.
+- Templates are Blade views in `resources/views/pdf/` extending `pdf.layout`, which sets `lang`/`dir` and embeds the script fonts: `PdfFonts` reads the built `resources/css/fonts/*.css` from the Vite manifest and points them at the files on disk, so run `npm run build` before rendering. Give each text that may be in another language `dir="auto"`.
+- **Certificates** are written in the school's language (`certificates.locale`, set when drafted). Issuing one queues `GenerateCertificatePdf`, which renders it in that language and stores it on the private `local` disk (`certificates.pdf_path`); revoking deletes it. The print page shows the title and text in the certificate's language, direction and font, and the rest of the page in the viewer's. `GET records/certificates/{id}/pdf` downloads it, or asks for it again if it is not ready.
+- Other printable pages (payslips, receipts, report cards, ID cards, exam papers) are still printed from the browser.
+- `php artisan pdf:sample` renders one line in every supported language to `storage/app/private/pdf-sample.pdf`: open it after setting up a server; every line must show letters, not boxes.
+- Server setup: Node, `npm install puppeteer` (or set `PDF_NODE_MODULES` to where it is installed), and either Puppeteer's Chromium or `PDF_CHROME_PATH`. In a container without user namespaces set `PDF_NO_SANDBOX=true`. Also `PDF_NODE_BINARY`, `PDF_TIMEOUT` (seconds, default 60).
 
 ### Test languages
 

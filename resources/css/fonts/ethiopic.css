@@ -1,6 +1,6 @@
 /* Font for the ethiopic script, loaded only while a language that uses it is shown. */
 @import '@fontsource-variable/noto-sans-ethiopic/index.css';
 
-:root[data-font='ethiopic'] {
+[data-font='ethiopic'] {
     --font-script: 'Noto Sans Ethiopic Variable';
 }

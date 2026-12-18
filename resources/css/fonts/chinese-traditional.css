@@ -1,6 +1,6 @@
 /* Font for the chinese-traditional script, loaded only while a language that uses it is shown. */
 @import '@fontsource-variable/noto-sans-tc/index.css';
 
-:root[data-font='chinese-traditional'] {
+[data-font='chinese-traditional'] {
     --font-script: 'Noto Sans TC Variable';
 }

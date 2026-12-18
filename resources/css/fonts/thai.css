@@ -1,6 +1,6 @@
 /* Font for the thai script, loaded only while a language that uses it is shown. */
 @import '@fontsource-variable/noto-sans-thai/index.css';
 
-:root[data-font='thai'] {
+[data-font='thai'] {
     --font-script: 'Noto Sans Thai Variable';
 }

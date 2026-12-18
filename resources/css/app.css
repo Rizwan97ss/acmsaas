@@ -7,7 +7,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
+/*
+ * Inline: font-sans and font-display resolve --font-script on the element that uses
+ * them, so a part of the page in another language (a certificate's text, with
+ * data-font) gets its own script's font.
+ */
+@theme inline {
     /*
      * Latin first, then the active language's script (resources/css/fonts), then fonts
      * that are often installed, so a name in another script (an Arabic name on an
@@ -26,7 +31,9 @@
     --font-display:
         'Instrument Serif', var(--font-script), ui-serif, Georgia, Cambria,
         'Times New Roman', serif;
+}
 
+@theme {
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -221,6 +228,11 @@
     [dir='rtl'] :is(input[type='tel'], input[type='email'], input[type='url']) {
         direction: ltr;
         text-align: right;
+    }
+
+    /* Spaced-out letters (tracking-*) break the joins of Arabic script. */
+    :is(:lang(ar), :lang(fa), :lang(ur)) [class*='tracking-'] {
+        letter-spacing: normal;
     }
 
     /* Nastaliq is tall and needs room between lines. */
