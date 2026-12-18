@@ -22,6 +22,8 @@ export type LocaleProps = {
     direction: 'ltr' | 'rtl';
     /** The script's font: a stylesheet in resources/css/fonts. */
     font: string;
+    /** Intl numbering system for numbers inside texts: latn, arab or arabext. */
+    digits?: string;
     /** Where to look for a text, in order. Ends with English. */
     chain: string[];
     available: LocaleOption[];
@@ -60,10 +62,14 @@ export const loadEveryLocale = (): Promise<void> =>
  * A new instance per language rather than a shared one that changes: the server renders
  * pages for many people at once.
  */
-export function createI18n(chain: string[]): I18n {
+export function createI18n(chain: string[], digits = 'latn'): I18n {
     const instance = createInstance();
 
     void instance.use(new ICU()).init({
+        // "{count, number}" and plural "#" use the school's digits.
+        i18nFormat: {
+            parseLngForICU: (lng: string) => `${lng}-u-nu-${digits}`,
+        },
         lng: chain[0],
         fallbackLng: chain.slice(1),
         load: 'currentOnly',

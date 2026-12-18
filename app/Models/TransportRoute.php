@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\BelongsToSchool;
+use App\Concerns\StoresPhoneNumbers;
 use Carbon\CarbonImmutable;
 use Database\Factories\TransportRouteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class TransportRoute extends Model
 {
     /** @use HasFactory<TransportRouteFactory> */
-    use Auditable, BelongsToSchool, HasFactory;
+    use Auditable, BelongsToSchool, HasFactory, StoresPhoneNumbers;
 
     /**
      * @return array<string, string>
@@ -53,5 +54,13 @@ class TransportRoute extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(TransportAssignment::class);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function phoneAttributes(): array
+    {
+        return ['driver_phone'];
     }
 }

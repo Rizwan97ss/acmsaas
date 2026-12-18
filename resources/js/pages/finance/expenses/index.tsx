@@ -75,13 +75,14 @@ function ExpenseDialog({
     const { t } = useTranslation();
 
     const money = useMoney(expense?.currency);
+    const format = useFormat();
     const form = useForm({
         expense_category_id:
             expense?.expense_category_id ?? categories[0]?.id ?? '',
         payee: expense?.payee ?? '',
         description: expense?.description ?? '',
         amount: expense ? money.toMajor(expense.amount) : '',
-        spent_on: expense?.spent_on ?? new Date().toISOString().slice(0, 10),
+        spent_on: expense?.spent_on ?? format.today(),
         method: expense?.method ?? 'bank_transfer',
         reference: expense?.reference ?? '',
     });
@@ -176,7 +177,7 @@ function ExpenseDialog({
                             id="exp-amount"
                             type="number"
                             min={0.01}
-                            step="0.01"
+                            step={money.decimals ? '0.01' : '1'}
                             value={form.data.amount}
                             onChange={(e) =>
                                 form.setData('amount', e.target.value)

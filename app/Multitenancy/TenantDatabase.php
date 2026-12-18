@@ -57,7 +57,13 @@ class TenantDatabase
             throw new InvalidArgumentException("Database {$tenant->database} already exists.");
         }
 
-        $central->statement("CREATE DATABASE `{$tenant->database}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        $collation = (string) config('database.connections.tenant.collation', 'utf8mb4_unicode_ci');
+
+        if (preg_match('/^utf8mb4_\w+$/', $collation) !== 1) {
+            throw new InvalidArgumentException("Collation {$collation} is not a utf8mb4 collation.");
+        }
+
+        $central->statement("CREATE DATABASE `{$tenant->database}` CHARACTER SET utf8mb4 COLLATE {$collation}");
 
         if (! config('multitenancy.database.separate_users')) {
             return;

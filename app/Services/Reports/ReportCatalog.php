@@ -94,7 +94,7 @@ class ReportCatalog
             ->lazyById(1000);
 
         foreach ($records as $record) {
-            yield [$record->date, $record->student?->admission_no, trim("{$record->student?->first_name} {$record->student?->last_name}"), $record->section?->schoolClass?->name, $record->section?->name, $record->status, $record->remarks];
+            yield [$record->date, $record->student?->admission_no, (string) $record->student?->full_name, $record->section?->schoolClass?->name, $record->section?->name, $record->status, $record->remarks];
         }
     }
 
@@ -110,7 +110,7 @@ class ReportCatalog
             ->lazyById(500);
 
         foreach ($invoices as $invoice) {
-            yield [$invoice->number, $invoice->student?->admission_no, trim("{$invoice->student?->first_name} {$invoice->student?->last_name}"), $invoice->title, $invoice->issued_on, $invoice->due_on, $this->money($invoice->total), $this->money($invoice->paid), $this->money($invoice->balance()), $invoice->status];
+            yield [$invoice->number, $invoice->student?->admission_no, (string) $invoice->student?->full_name, $invoice->title, $invoice->issued_on, $invoice->due_on, $this->money($invoice->total, $invoice->currency), $this->money($invoice->paid, $invoice->currency), $this->money($invoice->balance(), $invoice->currency), $invoice->status];
         }
     }
 
@@ -126,7 +126,7 @@ class ReportCatalog
             ->lazyById(500);
 
         foreach ($payments as $payment) {
-            yield [$payment->receipt_no, $payment->paid_on, $payment->student?->admission_no, trim("{$payment->student?->first_name} {$payment->student?->last_name}"), $payment->invoice?->number, $this->money($payment->amount), $payment->method, $payment->reference, $payment->reversed_at !== null];
+            yield [$payment->receipt_no, $payment->paid_on, $payment->student?->admission_no, (string) $payment->student?->full_name, $payment->invoice?->number, $this->money($payment->amount, $payment->currency), $payment->method, $payment->reference, $payment->reversed_at !== null];
         }
     }
 
@@ -142,12 +142,12 @@ class ReportCatalog
             ->lazyById(500);
 
         foreach ($expenses as $expense) {
-            yield [$expense->number, $expense->spent_on, $expense->category?->name, $expense->payee, $expense->description, $this->money($expense->amount), $expense->method, $expense->status];
+            yield [$expense->number, $expense->spent_on, $expense->category?->name, $expense->payee, $expense->description, $this->money($expense->amount, $expense->currency), $expense->method, $expense->status];
         }
     }
 
-    private function money(int $cents): string
+    private function money(int $minor, ?string $currency): string
     {
-        return number_format(Money::toMajor($cents), 2, '.', '');
+        return Money::toMajorString($minor, $currency);
     }
 }

@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { useFormat } from '@/hooks/use-format';
 import { cn } from '@/lib/utils';
 
 export type StatTone = 'violet' | 'emerald' | 'orange' | 'sky' | 'pink';
@@ -30,6 +31,8 @@ export default function StatCard({
     icon: Icon,
     tone = 'violet',
 }: StatCardProps) {
+    const format = useFormat();
+
     return (
         <div
             className={cn(
@@ -54,7 +57,7 @@ export default function StatCard({
                 )}
             </div>
             <p className="relative mt-2 text-3xl font-bold tracking-tight tabular-nums">
-                {typeof value === 'number' ? value.toLocaleString() : value}
+                {typeof value === 'number' ? format.number(value) : value}
             </p>
             {hint && (
                 <p className="relative mt-1 text-xs text-white/80">{hint}</p>

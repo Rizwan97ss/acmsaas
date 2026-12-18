@@ -1,10 +1,13 @@
-export function fileSize(bytes: number): string {
-    if (bytes < 1024) {
-        return `${bytes} B`;
-    }
+/** The language on screen (LocaleProvider keeps <html lang> current). */
+const pageLanguage = (): string | undefined =>
+    typeof document === 'undefined'
+        ? undefined
+        : document.documentElement.lang || undefined;
 
-    const units = ['KB', 'MB', 'GB'];
-    let value = bytes / 1024;
+/** "1.2 MB", in the language's own units and digits. */
+export function fileSize(bytes: number, locale?: string): string {
+    const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte'];
+    let value = bytes;
     let unit = 0;
 
     while (value >= 1024 && unit < units.length - 1) {
@@ -12,14 +15,23 @@ export function fileSize(bytes: number): string {
         unit++;
     }
 
-    return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unit]}`;
+    return new Intl.NumberFormat(locale ?? pageLanguage(), {
+        style: 'unit',
+        unit: units[unit],
+        unitDisplay: 'short',
+        maximumFractionDigits: unit === 0 || value >= 10 ? 0 : 1,
+    }).format(value);
 }
 
 /** "in 3 days", "2 hours ago", for upcoming classes and deadlines. */
-export function relativeTime(iso: string, now = Date.now()): string {
+export function relativeTime(
+    iso: string,
+    locale?: string,
+    now = Date.now(),
+): string {
     const diff = new Date(iso).getTime() - now;
     const abs = Math.abs(diff);
-    const formatter = new Intl.RelativeTimeFormat(undefined, {
+    const formatter = new Intl.RelativeTimeFormat(locale ?? pageLanguage(), {
         numeric: 'auto',
     });
     const units: [Intl.RelativeTimeFormatUnit, number][] = [

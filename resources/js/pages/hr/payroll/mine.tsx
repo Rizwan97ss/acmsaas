@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { FileText } from 'lucide-react';
 import PageHeader from '@/components/page-header';
 import { useMoney } from '@/hooks/use-money';
+import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/hooks/use-translation';
 import { msg } from '@/lib/i18n';
 import { mine, payslip } from '@/routes/hr/payroll';
@@ -18,6 +19,7 @@ export default function MyPayslips({
     }[];
 }) {
     const { t } = useTranslation();
+    const format = useFormat();
 
     const money = useMoney();
 
@@ -39,12 +41,7 @@ export default function MyPayslips({
                         </span>
                         <span className="min-w-0 flex-1">
                             <span className="block font-semibold group-hover:underline">
-                                {new Date(
-                                    `${slip.period}-01T12:00:00Z`,
-                                ).toLocaleDateString(undefined, {
-                                    month: 'long',
-                                    year: 'numeric',
-                                })}
+                                {format.month(slip.period)}
                             </span>
                             <span className="text-xs text-muted-foreground">
                                 {slip.status_label}

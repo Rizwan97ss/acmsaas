@@ -6,9 +6,11 @@ use App\Concerns\Auditable;
 use App\Concerns\BelongsToSchool;
 use App\Concerns\HasBlindIndexes;
 use App\Concerns\HasFullName;
+use App\Concerns\StoresPhoneNumbers;
 use App\Enums\EmployeeStatus;
 use App\Enums\EmploymentType;
 use App\Enums\Gender;
+use App\Services\Localization\PhoneNumbers;
 use Carbon\CarbonImmutable;
 use Database\Factories\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -59,7 +61,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Employee extends Model
 {
     /** @use HasFactory<EmployeeFactory> */
-    use Auditable, BelongsToSchool, HasBlindIndexes, HasFactory, HasFullName, SoftDeletes;
+    use Auditable, BelongsToSchool, HasBlindIndexes, HasFactory, HasFullName, SoftDeletes, StoresPhoneNumbers;
 
     /**
      * @var array<string, mixed>
@@ -106,7 +108,7 @@ class Employee extends Model
     protected function normalizeForBlindIndex(string $attribute, string $value): string
     {
         return $attribute === 'phone'
-            ? (string) preg_replace('/\D+/', '', $value)
+            ? app(PhoneNumbers::class)->indexDigits($value)
             : (string) preg_replace('/[^A-Z0-9]/', '', mb_strtoupper($value));
     }
 

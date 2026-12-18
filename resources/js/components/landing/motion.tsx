@@ -136,7 +136,7 @@ export function CountUp({
 
     return (
         <span ref={ref} className={cn('tabular-nums', className)}>
-            {shown.toLocaleString()}
+            {shown.toLocaleString(document.documentElement.lang || undefined)}
         </span>
     );
 }

@@ -1,8 +1,10 @@
 import { Head } from '@inertiajs/react';
 import { Printer } from 'lucide-react';
 import { useState } from 'react';
+import PhoneNumber from '@/components/phone';
 import RichText from '@/components/locale/rich-text';
 import { Button } from '@/components/ui/button';
+import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
@@ -52,11 +54,12 @@ const accent: Record<
     },
 };
 
-const formatDate = (iso: string): string =>
-    new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, {
+const formatDate = (locale: string, iso: string): string =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
+        timeZone: 'UTC',
     });
 
 function SchoolMark({
@@ -140,6 +143,7 @@ const faceClass =
 
 function Front({ card, school }: { card: Card; school: School }) {
     const { t } = useTranslation();
+    const { locale } = useFormat();
 
     const style = accent[card.kind];
 
@@ -205,7 +209,7 @@ function Front({ card, school }: { card: Card; school: School }) {
             <footer className="flex shrink-0 items-center justify-between px-[3.5mm] pt-[1mm] pb-[2mm] text-[5.5pt] text-navy-600">
                 <span>{t('Valid until')}</span>
                 <span className="font-semibold text-navy-950">
-                    {formatDate(card.valid_until)}
+                    {formatDate(locale, card.valid_until)}
                 </span>
             </footer>
             <div className={cn('h-[1.6mm] shrink-0', style.bar)} aria-hidden />
@@ -281,7 +285,7 @@ function Back({ card, school }: { card: Card; school: School }) {
                             </p>
                             {card.emergency.phone && (
                                 <p className="truncate font-mono">
-                                    {card.emergency.phone}
+                                    <PhoneNumber value={card.emergency.phone} />
                                 </p>
                             )}
                         </div>
@@ -311,7 +315,11 @@ function Back({ card, school }: { card: Card; school: School }) {
                             {school.address}
                         </p>
                     )}
-                    {school.phone && <p className="truncate">{school.phone}</p>}
+                    {school.phone && (
+                        <p className="truncate">
+                            <PhoneNumber value={school.phone} />
+                        </p>
+                    )}
                 </div>
             </div>
             <div className="flex shrink-0 items-end justify-between gap-[2mm] px-[3.5mm] pt-[1.6mm] pb-[2.2mm]">

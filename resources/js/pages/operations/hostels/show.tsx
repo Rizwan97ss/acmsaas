@@ -137,7 +137,8 @@ export default function HostelShow({
     const [editing, setEditing] = useState(false);
     const [moving, setMoving] = useState<Resident | null>(null);
     const roomForm = useForm({ name: '', floor: '', capacity: 4 });
-    const billForm = useForm({ month: new Date().toISOString().slice(0, 7) });
+    const format = useFormat();
+    const billForm = useForm({ month: format.thisMonth() });
     const moveForm = useForm({
         hostel_room_id: '' as number | '',
         bed_label: '',

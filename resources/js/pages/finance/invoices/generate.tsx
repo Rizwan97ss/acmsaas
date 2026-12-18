@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { useFormat } from '@/hooks/use-format';
 import { useMoney } from '@/hooks/use-money';
 import { useTranslation } from '@/hooks/use-translation';
 import { msg } from '@/lib/i18n';
@@ -39,7 +40,8 @@ export default function GenerateInvoices({ year, classes, feeItems }: Props) {
     const { t } = useTranslation();
 
     const money = useMoney();
-    const today = new Date().toISOString().slice(0, 10);
+    const format = useFormat();
+    const today = format.today();
     const form = useForm({
         title: '',
         issued_on: today,

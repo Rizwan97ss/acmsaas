@@ -2,6 +2,7 @@ import { Head, usePage } from '@inertiajs/react';
 import { Printer } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
+import { useFormat } from '@/hooks/use-format';
 import { useMoney } from '@/hooks/use-money';
 import { useTranslation } from '@/hooks/use-translation';
 import type { MoneyLine } from '@/types';
@@ -32,12 +33,10 @@ type Props = {
 export default function Payslip({ payslip }: Props) {
     const { t } = useTranslation();
 
+    const format = useFormat();
     const { tenant, branding } = usePage().props;
     const money = useMoney(payslip.currency);
-    const month = new Date(`${payslip.period}-01T12:00:00Z`).toLocaleDateString(
-        undefined,
-        { month: 'long', year: 'numeric' },
-    );
+    const month = format.month(payslip.period);
 
     return (
         <div className="flex flex-1 flex-col items-center gap-4 p-4 md:p-6 print:p-0">

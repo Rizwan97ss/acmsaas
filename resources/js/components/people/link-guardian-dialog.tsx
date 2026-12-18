@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { Search, UserPlus } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
+import PhoneNumber from '@/components/phone';
 import FormField from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -207,8 +208,11 @@ export default function LinkGuardianDialog({
                                                 {guardian.full_name}
                                             </span>
                                             <span className="truncate text-xs text-muted-foreground">
-                                                {guardian.email ??
-                                                    guardian.phone}
+                                                {guardian.email ?? (
+                                                    <PhoneNumber
+                                                        value={guardian.phone}
+                                                    />
+                                                )}
                                             </span>
                                         </button>
                                     </li>

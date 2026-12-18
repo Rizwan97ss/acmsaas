@@ -6,8 +6,10 @@ use App\Concerns\Auditable;
 use App\Concerns\BelongsToSchool;
 use App\Concerns\HasBlindIndexes;
 use App\Concerns\HasFullName;
+use App\Concerns\StoresPhoneNumbers;
 use App\Services\Localization\LocaleResolver;
 use App\Services\Localization\Locales;
+use App\Services\Localization\PhoneNumbers;
 use Carbon\CarbonImmutable;
 use Database\Factories\GuardianFactory;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -51,7 +53,7 @@ use Illuminate\Support\Facades\DB;
 class Guardian extends Model implements HasLocalePreference
 {
     /** @use HasFactory<GuardianFactory> */
-    use Auditable, BelongsToSchool, HasBlindIndexes, HasFactory, HasFullName, Notifiable, SoftDeletes;
+    use Auditable, BelongsToSchool, HasBlindIndexes, HasFactory, HasFullName, Notifiable, SoftDeletes, StoresPhoneNumbers;
 
     /**
      * @var list<string>
@@ -108,7 +110,7 @@ class Guardian extends Model implements HasLocalePreference
 
     protected function normalizeForBlindIndex(string $attribute, string $value): string
     {
-        return (string) preg_replace('/\D+/', '', $value);
+        return app(PhoneNumbers::class)->indexDigits($value);
     }
 
     /**

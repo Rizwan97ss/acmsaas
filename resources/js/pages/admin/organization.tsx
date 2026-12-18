@@ -2,6 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import { CalendarRange, Mail, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
+import PhoneNumber from '@/components/phone';
 import FormField from '@/components/form-field';
 import PageHeader from '@/components/page-header';
 import PhotoUploader from '@/components/people/photo-uploader';
@@ -146,7 +147,7 @@ function MemberCard({
                         className="inline-flex items-center gap-1 hover:text-foreground"
                     >
                         <Phone className="size-3.5" aria-hidden />{' '}
-                        {member.phone}
+                        <PhoneNumber value={member.phone} />
                     </a>
                 )}
             </div>

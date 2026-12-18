@@ -51,7 +51,7 @@ class TransportController extends Controller
                 ->with(['student:id,first_name,last_name', 'route', 'stop'])
                 ->get()
                 ->map(fn (TransportAssignment $assignment): array => [
-                    'student' => "{$assignment->student->first_name} {$assignment->student->last_name}",
+                    'student' => $assignment->student->full_name,
                     'route' => $assignment->route->name,
                     'vehicle_no' => $assignment->route->vehicle_no,
                     'driver_name' => $assignment->route->driver_name,
@@ -84,7 +84,7 @@ class TransportController extends Controller
                 ->sortBy(fn (TransportAssignment $assignment): string => "{$assignment->stop?->position}-{$assignment->student->last_name}")
                 ->map(fn (TransportAssignment $assignment): array => [
                     'id' => $assignment->id,
-                    'student' => "{$assignment->student->first_name} {$assignment->student->last_name}",
+                    'student' => $assignment->student->full_name,
                     'admission_no' => $assignment->student->admission_no,
                     'class' => trim("{$assignment->student->currentEnrollment?->section?->schoolClass?->name} {$assignment->student->currentEnrollment?->section?->name}") ?: null,
                     'stop' => $assignment->stop?->name,

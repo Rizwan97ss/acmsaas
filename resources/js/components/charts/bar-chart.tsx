@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useFormat } from '@/hooks/use-format';
 import { cn } from '@/lib/utils';
 
 export type BarDatum = {
@@ -28,11 +29,14 @@ export default function BarChart({
     labelEvery = 1,
 }: BarChartProps) {
     const id = useId();
+    const format = useFormat();
     const [active, setActive] = useState<number | null>(null);
     const max = Math.max(1, ...data.map((datum) => datum.value));
     // "Students: 5" rather than "5 students", which would need a plural for each label.
-    const valued = (value: number | string): string =>
-        valueLabel === '%' ? `${value}%` : `${valueLabel}: ${value}`;
+    const valued = (value: number): string =>
+        valueLabel === '%'
+            ? format.percent(value, 1)
+            : `${valueLabel}: ${format.number(value)}`;
 
     return (
         <figure className="relative" aria-labelledby={`${id}-caption`}>
@@ -90,9 +94,7 @@ export default function BarChart({
                     aria-hidden
                 >
                     <p className="font-medium">{data[active].label}</p>
-                    <p className="tabular-nums">
-                        {valued(data[active].value.toLocaleString())}
-                    </p>
+                    <p className="tabular-nums">{valued(data[active].value)}</p>
                     {data[active].detail && (
                         <p className="text-muted-foreground">
                             {data[active].detail}

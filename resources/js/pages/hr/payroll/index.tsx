@@ -12,6 +12,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useFormat } from '@/hooks/use-format';
 import { useMoney } from '@/hooks/use-money';
 import { useTranslation } from '@/hooks/use-translation';
 import { msg } from '@/lib/i18n';
@@ -40,13 +41,10 @@ export default function PayrollIndex({
 }) {
     const { t } = useTranslation();
 
+    const format = useFormat();
     const money = useMoney();
-    const form = useForm({ period: new Date().toISOString().slice(0, 7) });
-    const monthName = (period: string): string =>
-        new Date(`${period}-01T12:00:00Z`).toLocaleDateString(undefined, {
-            month: 'long',
-            year: 'numeric',
-        });
+    const form = useForm({ period: format.thisMonth() });
+    const monthName = (period: string): string => format.month(period);
 
     const submit = (event: FormEvent): void => {
         event.preventDefault();

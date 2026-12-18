@@ -125,4 +125,11 @@ export type Preferences = {
     dateFormat?: string;
     timeFormat?: string;
     currency?: string;
+    /** Intl numbering system: latn, arab or arabext. */
+    digits?: string;
+    /** Intl calendar used to show dates: gregory, islamic-umalqura, persian, buddhist, japanese. */
+    calendar?: string;
+    weekStartsOn?: 'sunday' | 'monday' | 'saturday';
+    /** ISO country whose phone numbers are shown in national form. */
+    country?: string | null;
 };

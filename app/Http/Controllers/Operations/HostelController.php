@@ -222,7 +222,7 @@ class HostelController extends Controller
             'is_active' => ['boolean'],
         ]);
 
-        return [...$validated, 'monthly_fee' => Money::toCents($validated['monthly_fee'])];
+        return [...$validated, 'monthly_fee' => Money::toMinor($validated['monthly_fee'])];
     }
 
     /**

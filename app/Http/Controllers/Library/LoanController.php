@@ -64,8 +64,8 @@ class LoanController extends Controller
                     'book' => $loan->book->title,
                     'author' => $loan->book->author,
                     'borrower' => $loan->student
-                        ? "{$loan->student->first_name} {$loan->student->last_name}"
-                        : trim("{$loan->employee?->first_name} {$loan->employee?->last_name}"),
+                        ? $loan->student->full_name
+                        : (string) $loan->employee?->full_name,
                     'borrower_code' => $loan->student->admission_no ?? $loan->employee?->employee_no,
                     'borrower_type' => $loan->student_id ? 'student' : 'staff',
                     'issued_on' => $loan->issued_on->toDateString(),

@@ -24,7 +24,7 @@ test('administrators manage the governing body, shown by body and order', functi
             ->component('admin/organization')
             ->where('bodies.0.value', 'trustees')
             ->where('bodies.0.members.0.position', 'Chairperson')
-            ->where('bodies.0.members.0.phone', '+92 300 1112233')
+            ->where('bodies.0.members.0.phone', '+923001112233') // stored in international form
             ->has('bodies.0.members', 2));
 
     $member = OrganizationMember::query()->where('name', 'Ayesha Malik')->sole();

@@ -164,6 +164,6 @@ class ExpenseController extends Controller
             'reference' => ['nullable', 'string', 'max:100'],
         ]);
 
-        return [...$validated, 'amount' => Money::toCents($validated['amount'])];
+        return [...$validated, 'amount' => Money::toMinor($validated['amount'])];
     }
 }

@@ -11,6 +11,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/people/staff';
 import type { Employee, EnumOption } from '@/types';
@@ -42,7 +43,8 @@ export default function EmployeeForm({
 }: Props) {
     const { t } = useTranslation();
 
-    const today = new Date().toISOString().slice(0, 10);
+    const format = useFormat();
+    const today = format.today();
 
     return (
         <Form

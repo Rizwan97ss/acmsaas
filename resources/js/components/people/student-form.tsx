@@ -11,6 +11,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/people/students';
 import type { EnumOption, SectionOption, Student, YearOption } from '@/types';
@@ -43,7 +44,8 @@ export default function StudentForm({
     const { t } = useTranslation();
 
     const currentYear = years.find((year) => year.is_current) ?? years[0];
-    const today = new Date().toISOString().slice(0, 10);
+    const format = useFormat();
+    const today = format.today();
 
     return (
         <Form

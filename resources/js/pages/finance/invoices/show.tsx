@@ -70,10 +70,11 @@ function PaymentDialog({
     const { t } = useTranslation();
 
     const money = useMoney(invoice.currency);
+    const format = useFormat();
     const form = useForm({
         amount: money.toMajor(invoice.balance),
         method: 'cash',
-        paid_on: new Date().toISOString().slice(0, 10),
+        paid_on: format.today(),
         reference: '',
         notes: '',
         // One key per open dialog: a double click or a resent request records the
@@ -114,7 +115,7 @@ function PaymentDialog({
                             id="pay-amount"
                             type="number"
                             min={0.01}
-                            step="0.01"
+                            step={money.decimals ? '0.01' : '1'}
                             value={form.data.amount}
                             onChange={(e) =>
                                 form.setData('amount', e.target.value)

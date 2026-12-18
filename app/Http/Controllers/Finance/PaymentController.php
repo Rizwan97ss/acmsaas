@@ -115,7 +115,7 @@ class PaymentController extends Controller
             $payment = $this->billing->recordPayment(
                 $request->user(),
                 $invoice,
-                Money::toCents($validated['amount']),
+                Money::toMinor($validated['amount'], $invoice->currency),
                 PaymentMethod::from($validated['method']),
                 CarbonImmutable::parse($validated['paid_on']),
                 $validated['reference'] ?? null,

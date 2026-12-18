@@ -6,6 +6,7 @@ import StatCard from '@/components/stat-card';
 import { TonePill } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useFormat } from '@/hooks/use-format';
 import { useMoney } from '@/hooks/use-money';
 import { useTranslation } from '@/hooks/use-translation';
 import { msg } from '@/lib/i18n';
@@ -40,12 +41,10 @@ type Props = {
 export default function PayrollRun({ run, payslips, can }: Props) {
     const { t } = useTranslation();
 
+    const format = useFormat();
     const money = useMoney(run.currency);
-    const payForm = useForm({ paid_on: new Date().toISOString().slice(0, 10) });
-    const month = new Date(`${run.period}-01T12:00:00Z`).toLocaleDateString(
-        undefined,
-        { month: 'long', year: 'numeric' },
-    );
+    const payForm = useForm({ paid_on: format.today() });
+    const month = format.month(run.period);
 
     const markPaid = (event: FormEvent): void => {
         event.preventDefault();

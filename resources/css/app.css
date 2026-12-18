@@ -217,6 +217,12 @@
         overflow-wrap: break-word;
     }
 
+    /* Phone numbers, emails and links read left to right on any page, aligned with the form. */
+    [dir='rtl'] :is(input[type='tel'], input[type='email'], input[type='url']) {
+        direction: ltr;
+        text-align: right;
+    }
+
     /* Nastaliq is tall and needs room between lines. */
     :root[data-font='nastaliq'] body {
         line-height: 2;

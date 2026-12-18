@@ -65,7 +65,7 @@ class SettingsService
     }
 
     /**
-     * The value when nothing is stored. Currency and language start as the tenant's own.
+     * The value when nothing is stored. Currency, language, time zone and country start as the tenant's own.
      *
      * @param  array<string, mixed>  $definition
      */
@@ -76,6 +76,8 @@ class SettingsService
         return match ($key) {
             'localization.currency' => app(TenantManager::class)->current()->currency ?? $default,
             'localization.locale' => app(TenantManager::class)->current()->locale ?? $default,
+            'localization.timezone' => app(TenantManager::class)->current()->timezone ?? $default,
+            'localization.country' => app(TenantManager::class)->current()->country ?? $default,
             default => $default,
         };
     }
@@ -202,6 +204,9 @@ class SettingsService
                 'select' => [($definition['optional'] ?? false) ? 'nullable' : 'required', Rule::in(array_map('strval', array_keys($this->optionsOf($definition) ?? [])))],
                 default => ['nullable', 'string', 'max:255'],
             };
+
+            // A rule class named in the config (it cannot hold objects once cached).
+            $fieldRules = array_map(fn (mixed $rule): mixed => is_string($rule) && class_exists($rule) ? app($rule) : $rule, $fieldRules);
 
             if ($scope !== SettingScope::Global) {
                 $fieldRules = ['nullable', ...array_filter($fieldRules, fn (mixed $rule): bool => ! in_array($rule, ['required', 'nullable'], true))];

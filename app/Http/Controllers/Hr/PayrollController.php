@@ -208,10 +208,10 @@ class PayrollController extends Controller
 
         $lines = fn (array $items): array => array_values(array_map(fn (array $item): array => [
             'name' => (string) $item['name'],
-            'amount' => Money::toCents($item['amount']),
+            'amount' => Money::toMinor($item['amount']),
         ], $items));
 
-        $this->payroll->saveProfile($employee, Money::toCents($validated['basic']), $lines($validated['allowances']), $lines($validated['deductions']));
+        $this->payroll->saveProfile($employee, Money::toMinor($validated['basic']), $lines($validated['allowances']), $lines($validated['deductions']));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Salary saved for {name}.', ['name' => $employee->full_name])]);
 

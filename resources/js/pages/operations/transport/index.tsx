@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
+import PhoneNumber from '@/components/phone';
 import FormField from '@/components/form-field';
 import PageHeader from '@/components/page-header';
 import { TonePill } from '@/components/status-badge';
@@ -397,7 +398,14 @@ function MySeats({ mine }: { mine: Seat[] }) {
                                     aria-hidden
                                 />{' '}
                                 {seat.driver_name}
-                                {seat.driver_phone && ` · ${seat.driver_phone}`}
+                                {seat.driver_phone && (
+                                    <>
+                                        {' · '}
+                                        <PhoneNumber
+                                            value={seat.driver_phone}
+                                        />
+                                    </>
+                                )}
                             </p>
                         )}
                     </CardContent>

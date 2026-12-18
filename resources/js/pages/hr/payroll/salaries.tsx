@@ -44,6 +44,7 @@ function LinesEditor({
     lines: Line[];
     onChange: (lines: Line[]) => void;
 }) {
+    const money = useMoney();
     const { t } = useTranslation();
 
     return (
@@ -70,7 +71,7 @@ function LinesEditor({
                         aria-label={t('{label} amount', { label })}
                         type="number"
                         min={0}
-                        step="0.01"
+                        step={money.decimals ? '0.01' : '1'}
                         value={line.amount}
                         onChange={(e) =>
                             onChange(
@@ -163,7 +164,7 @@ function SalaryDialog({
                             id="basic"
                             type="number"
                             min={0}
-                            step="0.01"
+                            step={money.decimals ? '0.01' : '1'}
                             value={form.data.basic}
                             onChange={(e) =>
                                 form.setData('basic', e.target.value)

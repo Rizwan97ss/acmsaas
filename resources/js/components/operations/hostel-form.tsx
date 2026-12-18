@@ -9,6 +9,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/hooks/use-translation';
+import { useMoney } from '@/hooks/use-money';
 import { store, update } from '@/routes/operations/hostels';
 
 export type HostelValues = {
@@ -33,6 +34,7 @@ export default function HostelForm({
     wardens: { id: number; name: string }[];
     onDone: () => void;
 }) {
+    const money = useMoney();
     const { t } = useTranslation();
 
     const form = useForm({
@@ -134,7 +136,7 @@ export default function HostelForm({
                     id="h-fee"
                     type="number"
                     min={0}
-                    step="0.01"
+                    step={money.decimals ? '0.01' : '1'}
                     value={form.data.monthly_fee}
                     onChange={(event) =>
                         form.setData('monthly_fee', Number(event.target.value))

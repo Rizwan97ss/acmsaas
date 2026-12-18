@@ -58,7 +58,11 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'locale' => fn (): array => app(Locales::class)->forPage(app()->getLocale(), app(LocaleContext::class)->schoolDefault),
+            // Digits too: numbers inside texts ("3 books") are written with the school's.
+            'locale' => fn (): array => [
+                ...app(Locales::class)->forPage(app()->getLocale(), app(LocaleContext::class)->schoolDefault),
+                'digits' => (string) $this->settings->current('localization.digits'),
+            ],
             'auth' => [
                 'user' => $user,
                 'permissions' => fn (): array => $user?->permissionNames() ?? [],
@@ -94,6 +98,10 @@ class HandleInertiaRequests extends Middleware
                 'dateFormat' => $this->settings->current('localization.date_format'),
                 'timeFormat' => $this->settings->current('localization.time_format'),
                 'currency' => $this->settings->current('localization.currency'),
+                'digits' => $this->settings->current('localization.digits'),
+                'calendar' => $this->settings->current('localization.calendar'),
+                'weekStartsOn' => $this->settings->current('localization.week_starts_on'),
+                'country' => $this->settings->current('localization.country'),
             ],
             'features' => fn (): array => $user === null ? [] : [
                 'learning' => (bool) $this->settings->current('lms.enabled'),

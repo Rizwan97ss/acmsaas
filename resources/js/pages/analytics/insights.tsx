@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMoney } from '@/hooks/use-money';
+import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/hooks/use-translation';
 import { msg } from '@/lib/i18n';
 import { insights, report } from '@/routes/analytics';
@@ -46,16 +47,23 @@ type Props = {
     finance?: Insight<FinanceInsight> | null;
 };
 
-const percent = (value: number): string => `${value.toFixed(1)}%`;
-const shortDate = (date: string): string =>
-    new Date(`${date}T12:00:00Z`).toLocaleDateString(undefined, {
+const percent = (locale: string, value: number): string =>
+    new Intl.NumberFormat(locale, {
+        style: 'percent',
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+    }).format(value / 100);
+const shortDate = (locale: string, date: string): string =>
+    new Date(`${date}T12:00:00Z`).toLocaleDateString(locale, {
         day: 'numeric',
         month: 'short',
+        timeZone: 'UTC',
     });
-const shortMonth = (month: string): string =>
-    new Date(`${month}-01T12:00:00Z`).toLocaleDateString(undefined, {
+const shortMonth = (locale: string, month: string): string =>
+    new Date(`${month}-01T12:00:00Z`).toLocaleDateString(locale, {
         month: 'short',
         year: '2-digit',
+        timeZone: 'UTC',
     });
 
 function SectionSkeleton() {
@@ -120,6 +128,7 @@ function AttendanceSection({
     attendance?: Insight<AttendanceTrends> | null;
     atRisk?: Insight<AtRisk> | null;
 }) {
+    const { locale } = useFormat();
     const { t } = useTranslation();
 
     if (!attendance?.available) {
@@ -147,7 +156,7 @@ function AttendanceSection({
                     value={
                         summary.overall_rate === null
                             ? '—'
-                            : percent(summary.overall_rate)
+                            : percent(locale, summary.overall_rate)
                     }
                     hint={t(
                         '{schoolDays, plural, one {# school day} other {# school days}}',
@@ -186,12 +195,12 @@ function AttendanceSection({
                     label={t('Lowest day')}
                     value={
                         summary.worst_day
-                            ? percent(summary.worst_day.rate)
+                            ? percent(locale, summary.worst_day.rate)
                             : '—'
                     }
                     hint={
                         summary.worst_day
-                            ? shortDate(summary.worst_day.date)
+                            ? shortDate(locale, summary.worst_day.date)
                             : null
                     }
                     tone="violet"
@@ -210,7 +219,9 @@ function AttendanceSection({
                     <CardContent>
                         <LineChart
                             title={t('Daily attendance rate and 7-day average')}
-                            labels={trends.daily.map((d) => shortDate(d.date))}
+                            labels={trends.daily.map((d) =>
+                                shortDate(locale, d.date),
+                            )}
                             series={[
                                 {
                                     name: t('Daily rate'),
@@ -226,7 +237,7 @@ function AttendanceSection({
                                     colorClass: 'text-primary',
                                 },
                             ]}
-                            format={percent}
+                            format={(value) => percent(locale, value)}
                             domain={[0, 100]}
                             labelEvery={Math.ceil(trends.daily.length / 8)}
                         />
@@ -257,6 +268,7 @@ function AttendanceSection({
 }
 
 function AtRiskTable({ atRisk }: { atRisk?: Insight<AtRisk> | null }) {
+    const { locale } = useFormat();
     const { t } = useTranslation();
 
     if (!atRisk?.available) {
@@ -328,7 +340,7 @@ function AtRiskTable({ atRisk }: { atRisk?: Insight<AtRisk> | null }) {
                                     <td className="py-2 text-end tabular-nums">
                                         {student.rate === null
                                             ? '—'
-                                            : percent(student.rate)}
+                                            : percent(locale, student.rate)}
                                     </td>
                                     <td className="py-2 ps-4">
                                         <div className="flex flex-wrap gap-1">
@@ -404,6 +416,7 @@ function PerformanceSection({
 }: {
     performance?: Insight<Performance> | null;
 }) {
+    const { locale } = useFormat();
     const { t } = useTranslation();
 
     if (!performance?.available) {
@@ -493,12 +506,12 @@ function PerformanceSection({
                                                 />
                                             </div>
                                             <span className="tabular-nums">
-                                                {percent(subject.mean)}
+                                                {percent(locale, subject.mean)}
                                             </span>
                                         </div>
                                     </td>
                                     <td className="py-2 text-end tabular-nums">
-                                        {percent(subject.median)}
+                                        {percent(locale, subject.median)}
                                     </td>
                                     <td className="py-2 text-end tabular-nums">
                                         {subject.std.toFixed(1)}
@@ -513,7 +526,7 @@ function PerformanceSection({
                                                       : 'danger'
                                             }
                                         >
-                                            {percent(subject.pass_rate)}
+                                            {percent(locale, subject.pass_rate)}
                                         </TonePill>
                                     </td>
                                 </tr>
@@ -572,6 +585,7 @@ function FinanceSection({
 }: {
     finance?: Insight<FinanceInsight> | null;
 }) {
+    const { locale } = useFormat();
     const { t } = useTranslation();
 
     const money = useMoney();
@@ -630,7 +644,9 @@ function FinanceSection({
             <div className="grid gap-4 sm:grid-cols-3">
                 <StatCard
                     label={t('Collection rate (3 months)')}
-                    value={recentRate === null ? '—' : percent(recentRate)}
+                    value={
+                        recentRate === null ? '—' : percent(locale, recentRate)
+                    }
                     tone="emerald"
                 />
                 <StatCard
@@ -678,7 +694,9 @@ function FinanceSection({
                     <CardContent>
                         <LineChart
                             title={t('Monthly fee collections with forecast')}
-                            labels={labels.map(shortMonth)}
+                            labels={labels.map((month) =>
+                                shortMonth(locale, month),
+                            )}
                             series={[
                                 {
                                     name: t('Collected'),

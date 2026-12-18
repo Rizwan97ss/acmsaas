@@ -5,8 +5,10 @@ namespace App\Models;
 use App\Concerns\Auditable;
 use App\Concerns\HasBlindIndexes;
 use App\Concerns\HasRoles;
+use App\Concerns\StoresPhoneNumbers;
 use App\Enums\UserScope;
 use App\Services\Localization\LocaleResolver;
+use App\Services\Localization\PhoneNumbers;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -49,7 +51,7 @@ use LogicException;
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use Auditable, HasApiTokens, HasBlindIndexes, HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use Auditable, HasApiTokens, HasBlindIndexes, HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, StoresPhoneNumbers, TwoFactorAuthenticatable;
 
     /**
      * Attributes that change on every login and would only add noise to the audit trail.
@@ -170,7 +172,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     protected function normalizeForBlindIndex(string $attribute, string $value): string
     {
         return $attribute === 'phone'
-            ? (string) preg_replace('/\D+/', '', $value)
+            ? app(PhoneNumbers::class)->indexDigits($value)
             : mb_strtolower(trim($value));
     }
 

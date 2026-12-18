@@ -77,7 +77,7 @@ class CertificateService
     private function template(Student $student, CertificateType $type): array
     {
         $enrollment = $student->currentEnrollment()->with(['section.schoolClass', 'academicYear'])->first();
-        $name = "{$student->first_name} {$student->last_name}";
+        $name = $student->full_name;
         $school = (string) ($this->currentSchool->get()->name ?? config('app.name'));
         $class = $enrollment !== null ? (trim("{$enrollment->section?->schoolClass?->name} {$enrollment->section?->name}") ?: null) : null;
         $year = $enrollment?->academicYear?->name;

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\Auditable;
+use App\Concerns\StoresPhoneNumbers;
 use Carbon\CarbonImmutable;
 use Database\Factories\SchoolFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -35,7 +36,7 @@ use LogicException;
 class School extends Model
 {
     /** @use HasFactory<SchoolFactory> */
-    use Auditable, HasFactory, SoftDeletes;
+    use Auditable, HasFactory, SoftDeletes, StoresPhoneNumbers;
 
     /**
      * @return array<string, string>

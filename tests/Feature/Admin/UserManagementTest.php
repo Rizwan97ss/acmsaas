@@ -56,7 +56,7 @@ test('an admin creates a user in their own school with an encrypted phone number
     $response->assertSessionHasNoErrors()->assertRedirect(route('admin.users.index'));
     $user = User::query()->where('email', 'jane@example.com')->firstOrFail();
     expect($user->school_id)->toBe($school->id)
-        ->and($user->phone)->toBe('+1 (555) 123-4567')
+        ->and($user->phone)->toBe('+15551234567') // stored in international form
         ->and($user->roles->pluck('id')->all())->toBe([$role->id]);
     expect(DB::table('users')->where('id', $user->id)->value('phone'))->not->toContain('555');
 });

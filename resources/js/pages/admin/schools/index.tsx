@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { ArrowRightLeft, Building2, Pencil, Plus } from 'lucide-react';
 import SchoolSwitchController from '@/actions/App/Http/Controllers/Admin/SchoolSwitchController';
+import PhoneNumber from '@/components/phone';
 import ConfirmDelete from '@/components/confirm-delete';
 import type { Column } from '@/components/data/data-table';
 import { DataTable } from '@/components/data/data-table';
@@ -68,7 +69,7 @@ export default function SchoolsIndex({ schools, filters, can }: Props) {
             header: t('Contact'),
             cell: (school) => (
                 <span className="text-muted-foreground">
-                    {school.email ?? school.phone ?? '—'}
+                    {school.email ?? <PhoneNumber value={school.phone} />}
                 </span>
             ),
         },

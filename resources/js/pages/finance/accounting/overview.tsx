@@ -11,6 +11,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useFormat } from '@/hooks/use-format';
 import { useMoney } from '@/hooks/use-money';
 import { useTranslation } from '@/hooks/use-translation';
 import { msg } from '@/lib/i18n';
@@ -48,13 +49,15 @@ function MonthlyChart({ monthly }: { monthly: Props['monthly'] }) {
     const { t } = useTranslation();
 
     const money = useMoney();
+    const format = useFormat();
     const max = Math.max(
         1,
         ...monthly.flatMap((month) => [month.income, month.expenses]),
     );
     const label = (month: string): string =>
-        new Date(`${month}-01T12:00:00Z`).toLocaleDateString(undefined, {
+        new Date(`${month}-01T12:00:00Z`).toLocaleDateString(format.locale, {
             month: 'short',
+            timeZone: 'UTC',
         });
 
     return (

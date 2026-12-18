@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\BelongsToSchool;
+use App\Concerns\StoresPhoneNumbers;
 use App\Enums\GoverningBody;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -33,7 +34,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Hidden(['photo_path'])]
 class OrganizationMember extends Model
 {
-    use Auditable, BelongsToSchool;
+    use Auditable, BelongsToSchool, StoresPhoneNumbers;
 
     /**
      * @return array<string, string>

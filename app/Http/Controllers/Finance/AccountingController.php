@@ -130,8 +130,8 @@ class AccountingController extends Controller
 
         foreach ($validated['lines'] as $index => $line) {
             $code = $accounts[(int) $line['account_id']] ?? throw ValidationException::withMessages(["lines.{$index}.account_id" => __('Unknown account.')]);
-            $debit = Money::toCents($line['debit'] ?? 0);
-            $credit = Money::toCents($line['credit'] ?? 0);
+            $debit = Money::toMinor($line['debit'] ?? 0);
+            $credit = Money::toMinor($line['credit'] ?? 0);
 
             if (($debit > 0) === ($credit > 0)) {
                 throw ValidationException::withMessages(["lines.{$index}.debit" => __('Each line needs either a debit or a credit.')]);

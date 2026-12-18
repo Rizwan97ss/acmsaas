@@ -1,8 +1,10 @@
 import { Head } from '@inertiajs/react';
 import { Printer } from 'lucide-react';
 import type { ReactNode } from 'react';
+import PhoneNumber from '@/components/phone';
 import RichText from '@/components/locale/rich-text';
 import { Button } from '@/components/ui/button';
+import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/hooks/use-translation';
 import { msg } from '@/lib/i18n';
 
@@ -169,6 +171,7 @@ function emphasise(body: string, name: string): ReactNode[] {
  */
 export default function CertificatePrint({ certificate, school }: Props) {
     const { t } = useTranslation();
+    const format = useFormat();
 
     const watermark =
         certificate.status === 'draft'
@@ -178,8 +181,13 @@ export default function CertificatePrint({ certificate, school }: Props) {
               : null;
     const issued = certificate.issued_on
         ? new Date(`${certificate.issued_on}T12:00:00Z`).toLocaleDateString(
-              undefined,
-              { day: 'numeric', month: 'long', year: 'numeric' },
+              format.locale,
+              {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                  timeZone: 'UTC',
+              },
           )
         : '—';
 
@@ -240,9 +248,11 @@ export default function CertificatePrint({ certificate, school }: Props) {
                         </p>
                         {(school.address || school.phone) && (
                             <p className="mt-[0.6mm] text-[8.5pt] text-navy-700/80">
-                                {[school.address, school.phone]
-                                    .filter(Boolean)
-                                    .join(' · ')}
+                                {school.address}
+                                {school.address && school.phone && ' · '}
+                                {school.phone && (
+                                    <PhoneNumber value={school.phone} />
+                                )}
                             </p>
                         )}
                     </header>

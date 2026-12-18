@@ -1,5 +1,7 @@
 <?php
 
+use App\Rules\CountryCode;
+use App\Rules\SupportedCurrency;
 use App\Services\Localization\Locales;
 use App\Services\Localization\Text;
 
@@ -79,8 +81,9 @@ return [
                     'label' => Text::mark('Date format'),
                     'type' => 'select',
                     'default' => 'Y-m-d',
-                    'options' => ['Y-m-d' => '2026-01-31', 'd/m/Y' => '31/01/2026', 'm/d/Y' => '01/31/2026', 'd M Y' => '31 Jan 2026'],
+                    'options' => ['Y-m-d' => '2026-01-31', 'd/m/Y' => '31/01/2026', 'm/d/Y' => '01/31/2026', 'd M Y' => '31 Jan 2026', 'locale' => Text::mark('As the language writes it')],
                     'scopes' => ['global', 'school', 'user'],
+                    'description' => Text::mark('Month names follow the language. Other calendars than the Gregorian always show dates as the language writes them.'),
                 ],
                 'localization.time_format' => [
                     'label' => Text::mark('Time format'),
@@ -93,7 +96,37 @@ return [
                     'label' => Text::mark('Currency code'),
                     'type' => 'string',
                     'default' => 'USD',
-                    'rules' => ['required', 'string', 'size:3', 'alpha'],
+                    'rules' => ['required', 'string', 'size:3', 'alpha', SupportedCurrency::class],
+                    'scopes' => ['global', 'school'],
+                ],
+                'localization.country' => [
+                    'label' => Text::mark('Country'),
+                    'type' => 'string',
+                    'default' => null,
+                    'rules' => ['nullable', 'string', 'size:2', 'alpha', CountryCode::class],
+                    'scopes' => ['global', 'school'],
+                    'description' => Text::mark('Two-letter code, such as PK or GB. Phone numbers typed without a country code are read as numbers of this country.'),
+                ],
+                'localization.digits' => [
+                    'label' => Text::mark('Digits'),
+                    'type' => 'select',
+                    'default' => 'latn',
+                    'options' => ['latn' => '0123456789', 'arab' => '٠١٢٣٤٥٦٧٨٩', 'arabext' => '۰۱۲۳۴۵۶۷۸۹'],
+                    'scopes' => ['global', 'school', 'user'],
+                ],
+                'localization.calendar' => [
+                    'label' => Text::mark('Calendar'),
+                    'type' => 'select',
+                    'default' => 'gregory',
+                    'options' => ['gregory' => Text::mark('Gregorian'), 'islamic-umalqura' => Text::mark('Hijri (Umm al-Qura)'), 'persian' => Text::mark('Persian (Solar Hijri)'), 'buddhist' => Text::mark('Buddhist'), 'japanese' => Text::mark('Japanese')],
+                    'scopes' => ['global', 'school', 'user'],
+                    'description' => Text::mark('How dates are shown. They are always stored and typed in the Gregorian calendar.'),
+                ],
+                'localization.name_order' => [
+                    'label' => Text::mark('Name order'),
+                    'type' => 'select',
+                    'default' => 'given_first',
+                    'options' => ['given_first' => Text::mark('Given name first (Sara Khan)'), 'family_first' => Text::mark('Family name first (Khan Sara)')],
                     'scopes' => ['global', 'school'],
                 ],
                 'localization.week_starts_on' => [

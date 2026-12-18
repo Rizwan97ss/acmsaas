@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Concerns\Auditable;
 use App\Concerns\BelongsToSchool;
 use App\Concerns\HasFullName;
+use App\Concerns\StoresPhoneNumbers;
 use App\Enums\AdmissionStatus;
 use App\Enums\Gender;
 use App\Enums\GuardianRelationship;
@@ -45,7 +46,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AdmissionApplication extends Model
 {
     /** @use HasFactory<AdmissionApplicationFactory> */
-    use Auditable, BelongsToSchool, HasFactory, HasFullName;
+    use Auditable, BelongsToSchool, HasFactory, HasFullName, StoresPhoneNumbers;
 
     /**
      * @var array<string, mixed>
@@ -99,5 +100,13 @@ class AdmissionApplication extends Model
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function phoneAttributes(): array
+    {
+        return ['guardian_phone'];
     }
 }

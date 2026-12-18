@@ -42,7 +42,7 @@ class FeeItemRequest extends FormRequest
             'academic_year_id' => $this->integer('academic_year_id'),
             'school_class_id' => $this->filled('school_class_id') ? $this->integer('school_class_id') : null,
             'name' => $this->string('name')->toString(),
-            'amount' => Money::toCents($this->string('amount')->toString()),
+            'amount' => Money::toMinor($this->string('amount')->toString()),
             'frequency' => $this->string('frequency')->toString(),
             'is_active' => $this->boolean('is_active'),
         ];

@@ -140,7 +140,8 @@ export default function Dashboard({
                 />
                 <div className="relative space-y-2">
                     <p className="text-sm font-medium text-white/80">
-                        {new Date().toLocaleDateString(undefined, {
+                        {new Date().toLocaleDateString(format.locale, {
+                            timeZone: format.timeZone,
                             weekday: 'long',
                             day: 'numeric',
                             month: 'long',

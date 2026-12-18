@@ -168,7 +168,7 @@ class InsightsService
         return array_values(array_filter(array_map(function (mixed $row) use ($students): ?array {
             $student = is_array($row) && is_int($row['student_id'] ?? null) ? $students->get($row['student_id']) : null;
 
-            return $student === null ? null : [...$row, 'name' => "{$student->first_name} {$student->last_name}", 'admission_no' => $student->admission_no];
+            return $student === null ? null : [...$row, 'name' => $student->full_name, 'admission_no' => $student->admission_no];
         }, $rows)));
     }
 }

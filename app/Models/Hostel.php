@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\Auditable;
 use App\Concerns\BelongsToSchool;
+use App\Concerns\StoresPhoneNumbers;
 use App\Enums\HostelType;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['school_id', 'name', 'type', 'warden_id', 'phone', 'address', 'monthly_fee', 'is_active'])]
 class Hostel extends Model
 {
-    use Auditable, BelongsToSchool;
+    use Auditable, BelongsToSchool, StoresPhoneNumbers;
 
     /**
      * @return array<string, string>

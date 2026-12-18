@@ -213,7 +213,7 @@ test('admission applications are added to the pending queue', function () {
 
     expect($application->status)->toBe(AdmissionStatus::Pending)
         ->and($application->academic_year_id)->toBe($setup['year']->id)
-        ->and($application->guardian_phone)->toBe('+92 321 5550101');
+        ->and($application->guardian_phone)->toBe('+923215550101'); // stored in international form
 });
 
 test('books are imported with ISBNs normalised and duplicates in the file flagged', function () {

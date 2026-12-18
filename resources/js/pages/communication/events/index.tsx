@@ -25,6 +25,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/hooks/use-translation';
 import { msg } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -42,15 +43,6 @@ type Props = {
     can: { create: boolean; edit: boolean; delete: boolean };
 };
 
-const WEEKDAYS = [
-    msg('Mon|weekday'),
-    msg('Tue|weekday'),
-    msg('Wed|weekday'),
-    msg('Thu|weekday'),
-    msg('Fri|weekday'),
-    msg('Sat|weekday'),
-    msg('Sun|weekday'),
-];
 const chip: Record<string, string> = {
     everyone:
         'bg-royal-100 text-royal-800 dark:bg-royal-500/20 dark:text-royal-200',
@@ -70,17 +62,12 @@ const shiftMonth = (month: string, by: number): string => {
 
     return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
 };
-const monthLabel = (month: string): string =>
-    new Date(`${month}-01T12:00:00Z`).toLocaleDateString(undefined, {
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC',
-    });
 
-function buildGrid(month: string): string[] {
+/** The days shown for a month, in weeks that start on the school's first day of the week (0 = Sunday). */
+function buildGrid(month: string, weekStartsOn: number): string[] {
     const [year, m] = month.split('-').map(Number);
     const first = new Date(Date.UTC(year, m - 1, 1));
-    const offset = (first.getUTCDay() + 6) % 7;
+    const offset = (first.getUTCDay() - weekStartsOn + 7) % 7;
     const days = new Date(Date.UTC(year, m, 0)).getUTCDate();
     const cells = Math.ceil((offset + days) / 7) * 7;
 
@@ -343,13 +330,23 @@ export default function Events({
     can,
 }: Props) {
     const { t } = useTranslation();
+    const format = useFormat();
+    const weekdays = Array.from({ length: 7 }, (_, i) =>
+        new Intl.DateTimeFormat(format.locale, {
+            weekday: 'short',
+            timeZone: 'UTC',
+        }).format(
+            // 1 January 2023 was a Sunday.
+            new Date(Date.UTC(2023, 0, 1 + ((format.weekStartsOn + i) % 7))),
+        ),
+    );
 
     const [editing, setEditing] = useState<SchoolEventItem | null | 'new'>(
         null,
     );
     const [selectedDay, setSelectedDay] = useState<string | null>(null);
-    const today = new Date().toISOString().slice(0, 10);
-    const grid = buildGrid(month);
+    const today = format.today();
+    const grid = buildGrid(month, format.weekStartsOn);
     const on = (date: string): SchoolEventItem[] =>
         events.filter(
             (event) =>
@@ -373,7 +370,7 @@ export default function Events({
             <div className="grid gap-4 lg:grid-cols-3">
                 <Card className="lg:col-span-2">
                     <CardHeader className="flex flex-row items-center justify-between gap-2">
-                        <CardTitle>{monthLabel(month)}</CardTitle>
+                        <CardTitle>{format.month(month)}</CardTitle>
                         <div className="flex gap-1">
                             <Button variant="outline" size="icon" asChild>
                                 <Link
@@ -406,12 +403,12 @@ export default function Events({
                     </CardHeader>
                     <CardContent>
                         <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border bg-border text-xs">
-                            {WEEKDAYS.map((weekday) => (
+                            {weekdays.map((weekday) => (
                                 <div
                                     key={weekday}
                                     className="bg-muted px-2 py-1.5 text-center font-medium text-muted-foreground"
                                 >
-                                    {t(weekday)}
+                                    {weekday}
                                 </div>
                             ))}
                             {grid.map((date) => {

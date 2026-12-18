@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { KeyRound, Pencil, Plus } from 'lucide-react';
+import PhoneNumber from '@/components/phone';
 import ConfirmDelete from '@/components/confirm-delete';
 import type { Column } from '@/components/data/data-table';
 import { DataTable } from '@/components/data/data-table';
@@ -44,7 +45,9 @@ export default function GuardiansIndex({ guardians, filters, can }: Props) {
             header: t('Contact'),
             cell: (guardian) => (
                 <div className="text-sm">
-                    <p className="tabular-nums">{guardian.phone ?? '—'}</p>
+                    <p>
+                        <PhoneNumber value={guardian.phone} />
+                    </p>
                     <p className="text-xs text-muted-foreground">
                         {guardian.email ?? ''}
                     </p>

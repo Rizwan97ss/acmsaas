@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { useFormat } from '@/hooks/use-format';
 import { useTranslation } from '@/hooks/use-translation';
 import { index } from '@/routes/people/admissions';
 import type {
@@ -40,7 +41,8 @@ export default function AdmissionForm({
     const { t } = useTranslation();
 
     const defaultYear = years.find((year) => year.is_current) ?? years[0];
-    const today = new Date().toISOString().slice(0, 10);
+    const format = useFormat();
+    const today = format.today();
 
     return (
         <Form

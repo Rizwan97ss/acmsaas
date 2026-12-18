@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Services\Localization\LocaleContext;
+use App\Services\Localization\NameOrder;
 use App\Services\Localization\Translator;
 use App\Services\Rbac\PermissionResolver;
 use App\Services\Settings\SettingsService;
@@ -33,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Tenancy::class);
         $this->app->scoped(PermissionResolver::class);
         $this->app->scoped(LocaleContext::class);
+        $this->app->scoped(NameOrder::class);
 
         $this->app->extend('translator', function (BaseTranslator $translator, Application $app): Translator {
             $extended = new Translator($app->make('translation.loader'), $translator->getLocale());

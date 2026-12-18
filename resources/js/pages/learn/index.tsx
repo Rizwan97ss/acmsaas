@@ -267,6 +267,7 @@ export default function LearnIndex({
                                                     (
                                                     {relativeTime(
                                                         liveClass.starts_at,
+                                                        undefined,
                                                         now,
                                                     )}
                                                     )
@@ -300,6 +301,7 @@ export default function LearnIndex({
                                                                 joinableFrom:
                                                                     relativeTime(
                                                                         liveClass.joinable_from,
+                                                                        undefined,
                                                                         now,
                                                                     ),
                                                             },

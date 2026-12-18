@@ -116,7 +116,7 @@ function FeeDialog({
                             id="fee-amount"
                             type="number"
                             min={0}
-                            step="0.01"
+                            step={money.decimals ? '0.01' : '1'}
                             value={form.data.amount}
                             onChange={(e) =>
                                 form.setData('amount', e.target.value)

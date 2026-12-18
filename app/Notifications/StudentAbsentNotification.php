@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Student;
+use App\Services\Localization\Formatter;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -36,7 +37,7 @@ class StudentAbsentNotification extends Notification implements ShouldQueue
             ->greeting(__('Hello,'))
             ->line(__('{name} was marked absent on {date}.', [
                 'name' => $this->student->full_name,
-                'date' => $this->date->isoFormat('ll'),
+                'date' => app(Formatter::class)->date($this->date->toDateString(), $this->student->school_id),
             ]))
             ->line(__('If you were not expecting this, please contact the school office.'));
     }

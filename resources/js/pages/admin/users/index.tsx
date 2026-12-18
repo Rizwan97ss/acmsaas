@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Pencil, Plus, ShieldCheck } from 'lucide-react';
+import PhoneNumber from '@/components/phone';
 import ConfirmDelete from '@/components/confirm-delete';
 import type { Column } from '@/components/data/data-table';
 import { DataTable } from '@/components/data/data-table';
@@ -61,9 +62,7 @@ export default function UsersIndex({ users, filters, roles, can }: Props) {
         {
             key: 'phone',
             header: t('Phone'),
-            cell: (user) => (
-                <span className="tabular-nums">{user.phone ?? '—'}</span>
-            ),
+            cell: (user) => <PhoneNumber value={user.phone} />,
         },
         {
             key: 'roles',

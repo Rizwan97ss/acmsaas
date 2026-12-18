@@ -1,6 +1,7 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { KeyRound, Mail, Pencil, Star, Unlink } from 'lucide-react';
 import type { FormEvent } from 'react';
+import PhoneNumber from '@/components/phone';
 import ConfirmDelete from '@/components/confirm-delete';
 import FormField from '@/components/form-field';
 import PageHeader from '@/components/page-header';
@@ -460,9 +461,15 @@ export default function ShowStudent({
                                                 .join(' · ')}
                                         </p>
                                         <p className="truncate text-xs text-muted-foreground">
-                                            {[guardian.phone, guardian.email]
-                                                .filter(Boolean)
-                                                .join(' · ')}
+                                            {guardian.phone && (
+                                                <PhoneNumber
+                                                    value={guardian.phone}
+                                                />
+                                            )}
+                                            {guardian.phone &&
+                                                guardian.email &&
+                                                ' · '}
+                                            {guardian.email}
                                         </p>
                                     </div>
                                     {can.linkGuardians && (

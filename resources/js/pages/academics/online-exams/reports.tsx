@@ -88,7 +88,7 @@ export default function OnlineExamReports({
 }: Props) {
     const { t } = useTranslation();
 
-    const { date } = useFormat();
+    const { date, compare } = useFormat();
     const { values, update } = useTableFilters(reportsIndex.url(), {
         class_id: filters.class_id ?? '',
         section_id: filters.section_id ?? '',
@@ -106,7 +106,7 @@ export default function OnlineExamReports({
                       all.findIndex((other) => other.id === subject.id) ===
                       position,
               )
-              .sort((a, b) => a.name.localeCompare(b.name));
+              .sort((a, b) => compare(a.name, b.name));
     const query = Object.fromEntries(
         Object.entries(values)
             .filter(([, value]) => value !== '' && value !== null)

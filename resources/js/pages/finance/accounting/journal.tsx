@@ -47,10 +47,12 @@ function JournalDialog({
     accounts: Props['accounts'];
     onClose: () => void;
 }) {
+    const money = useMoney();
     const { t } = useTranslation();
 
+    const format = useFormat();
     const form = useForm({
-        entry_date: new Date().toISOString().slice(0, 10),
+        entry_date: format.today(),
         memo: '',
         lines: [
             { account_id: accounts[0]?.id ?? 0, debit: '', credit: '' },
@@ -152,7 +154,7 @@ function JournalDialog({
                                     aria-label={t('Debit')}
                                     type="number"
                                     min={0}
-                                    step="0.01"
+                                    step={money.decimals ? '0.01' : '1'}
                                     placeholder={t('Debit')}
                                     value={line.debit}
                                     onChange={(e) =>
@@ -172,7 +174,7 @@ function JournalDialog({
                                 aria-label={t('Credit')}
                                 type="number"
                                 min={0}
-                                step="0.01"
+                                step={money.decimals ? '0.01' : '1'}
                                 placeholder={t('Credit')}
                                 value={line.credit}
                                 onChange={(e) =>
