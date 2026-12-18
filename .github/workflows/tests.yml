@@ -38,3 +38,74 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+  browser:
+    # Every test language on a phone and a desktop screen (tests/Browser/README.md).
+    runs-on: ubuntu-latest
+    env:
+      CENTRAL_DB_DRIVER: sqlite
+      TENANT_DB_DRIVER: sqlite
+      TENANCY_CENTRAL_DOMAIN: localhost
+      APP_URL: http://localhost:8000
+      QUEUE_CONNECTION: sync
+      TRANSLATION_DRIVER: fake
+      SMOKE_URL: http://demo.localhost:8000
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Install
+        run: |
+          composer install --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          npm ci
+
+      # Fake translations, so every script is on screen; never committed.
+      - name: Test languages
+        run: |
+          php artisan lang:check --write
+          php artisan lang:translate ar hi zh-Hans th de --budget=100000000
+
+      - name: Build
+        run: npm run build
+
+      - name: Demo institute
+        run: |
+          php artisan central:migrate
+          php artisan tenants:create demo "Demo School" --demo
+
+      - name: Serve
+        run: |
+          php artisan serve --port=8000 > storage/logs/serve.log 2>&1 &
+          for attempt in $(seq 1 30); do curl -sf -o /dev/null --resolve demo.localhost:8000:127.0.0.1 http://demo.localhost:8000/login && break; sleep 1; done
+
+      - name: Browser tests
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - name: Keep screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-report
+          path: |
+            test-results/
+            storage/logs/
+          retention-days: 14

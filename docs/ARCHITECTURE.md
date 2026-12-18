@@ -324,7 +324,7 @@ A worker keeps the application in memory between requests, so request state must
 
 ## 11. Localization
 
-Phase 0.6 is delivered in steps. Done: the foundation below, all PHP texts, all React texts, right to left, fonts per script, dates/numbers/money/phones per language, PDFs and the translation tools. Still to come: browser smoke tests per script.
+Phase 0.6: the foundation below, all PHP and React texts, right to left, fonts per script, dates/numbers/money/phones per language, PDFs, translation tools and browser tests per script.
 
 **One set of files.** PHP (`__()`) and React (`t()`) both read `lang/{locale}.json`. The English text is the key, so `lang/en.json` only lists which texts exist. PHP needs the `intl` extension.
 
@@ -422,6 +422,7 @@ Settings in the localization group (global → school, some also per user): time
 ### Translation tools
 
 **An institute's own wording.** Administration → Wording (`admin/translations`, permissions `translations.view` and `translations.edit`) replaces any text in any language for the whole institute: "Pupils" instead of "Students". The new wording must keep the original's placeholders.
+
 - Stored in the tenant table `translation_overrides`, one row per language and text (`key_hash` is the SHA-256 of the English key, so long keys can be unique).
 - `App\Services\Localization\TranslationOverrides` (scoped) loads them per language from the tenant's cache (`translation-overrides:{locale}`, prefixed per tenant) and returns nothing outside a tenant. `Translator` checks it before the files.
 - The browser gets them in the `locale.overrides` page prop, keyed by language, and lays them over the files.
@@ -429,17 +430,20 @@ Settings in the localization group (global → school, some also per user): time
 - New permissions: run `php artisan rbac:sync` (or `tenants:run rbac:sync`). School admins get them through `*`; edit other roles in Roles.
 
 **Suggestions.** A language with `tier` `machine` shows "Beta translation — suggest a fix" in the sidebar. Anyone signed in can send a better wording for a text they see (`POST translation-suggestions`, 10 an hour per person).
+
 - Suggestions go to the central table `translation_suggestions`, with the tenant, language, the text as shown, its key when it matches one, and the page's path (never the query string).
 - They never reach the screen directly. The platform console's Translations page shows each language's completion (texts its file has) and review (100% for `reviewed` languages; for machine ones, the share of texts with an approved fix), and approves or rejects suggestions (logged in the platform audit log).
 - `php artisan lang:apply-suggestions [--dry-run]` writes approved suggestions into `lang/{locale}.json` and marks them applied. Commit the files to ship them.
 
 **Machine translation**, once, never while serving a page: `php artisan lang:translate es fr ar [--limit=] [--budget=] [--dry-run]` fills only the texts a language's file is missing.
+
 - `App\Services\Localization\Contracts\MachineTranslator` has two drivers (`TRANSLATION_DRIVER`): `deepl` (`DEEPL_API_KEY`, `DEEPL_API_URL`, free or pro endpoint) and `fake` (tests, CI). Another service can be added behind the same interface.
 - Only the words of a message are sent; ICU syntax stays as it is. `:placeholders` and HTML entities travel as `<x>` tags that the service leaves alone. A result that drops a placeholder or breaks the message is not written.
 - `TRANSLATION_BUDGET` (characters per run, default 200,000) or `--budget` stops a run before the limit; run again to continue. `--dry-run` shows how many characters a language would need. Machine-translated languages keep `tier` `machine` until a native speaker has reviewed them.
 - The fake writes English in the target script's letters, a third longer. It is meaningless, but it shows missing fonts and layouts too narrow for a script.
 
 **A translation platform.** For human translators, use a self-hosted [Weblate](https://weblate.org) connected to the GitHub repository:
+
 1. Create a project with one component: file format "JSON nested structure file" off, "JSON file" on; file mask `lang/*.json`; monolingual base file `lang/en.json`; source language English; exclude `en-XA` and `ar-XB`.
 2. Give Weblate a deploy key with write access, or push to a `translations` branch and merge it by pull request. Add the repository's webhook to Weblate so new texts arrive after every push to `main`.
 3. Add Weblate's checks "Placeholders" (`\{[^}]+\}` and `:\w+`) and "ICU MessageFormat". `lang:check` in CI still rejects a file whose placeholders differ.
@@ -449,9 +453,17 @@ Settings in the localization group (global → school, some also per user): time
 
 `lang:check --write` also generates `en-XA` (accented, a third longer, the extra length in word-sized pieces) and `ar-XB` (the same, right to left). They show texts that are not translatable yet and layouts that break. They are git-ignored, and offered only when `LOCALES_PSEUDO` is true (by default only with `APP_ENV=local`).
 
+### Browser tests
+
+`tests/Browser/smoke.spec.ts` (Playwright, `playwright.config.ts`) opens the main pages in `en`, `ar`, `hi`, `zh-Hans`, `th`, `de`, `en-XA` and `ar-XB`, at 375 px and 1280 px. A page fails on a script error, the wrong `dir` or font, being wider than the screen, or a visible text still in English. Every page's screenshot is attached to the report.
+
+- Languages without a real translation get fake ones first: `TRANSLATION_DRIVER=fake php artisan lang:translate ar hi zh-Hans th de`, then `npm run build` (the build bundles `lang/*.json`). Never commit them.
+- CI's `browser` job does this on a fresh SQLite demo institute (`tenants:create demo --demo`, `*.localhost`) and keeps `test-results/` (report with screenshots, traces of failures) as the `browser-report` artifact for 14 days.
+- Run locally: `tests/Browser/README.md`. Add a page to `PAGES` when a module gets a new main screen. `NOT_TEXTS` lists demo data that happens to match a text of the app.
+
 ### Octane
 
-`SetLocale` sets the language on every request, also when it is English, and the school's fallback language lives in the scoped `LocaleContext`. Never call PHP's `setlocale()`, and never keep a language in a static property or singleton. `tests/Tenancy/LocalizationTest.php` proves one request's language does not reach the next.
+`SetLocale` sets the language on every request, also when it is English, and the school's fallback language lives in the scoped `LocaleContext`. Never call PHP's `setlocale()`, and never keep a language in a static property or singleton. `tests/Tenancy/LocalizationTest.php` proves one request's language does not reach the next, and `tests/Tenancy/TranslationToolsTest.php` that an institute's wording does not either. Overrides are cached per tenant, never in worker memory past the request (`TranslationOverrides` is scoped).
 
 ## 12. Adding a module (checklist)
 

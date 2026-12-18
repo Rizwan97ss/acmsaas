@@ -114,20 +114,22 @@ Sign in as **Super Admin** or **School Admin**. Each step depends on the ones be
 
 **Administration → Settings**
 
-| Group         | What to set                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| Branding      | App name, primary colour, default light/dark theme                                               |
-| Localization  | Time zone, date and time format, currency, first day of the week                                 |
-| Academic      | School week (which days), year start month, pass percentage, attendance mode and alert threshold |
-| Library       | Loan period, books per borrower, fine per day (in cents), whether to bill student fines          |
-| Notifications | Email and SMS switches                                                                           |
-| Security      | Password rules, idle sign-out time, **require two-factor login**                                 |
+| Group         | What to set                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Branding      | App name, primary colour, default light/dark theme                                                                |
+| Localization  | Language, time zone, date and time format, digits, calendar, currency, country, name order, first day of the week |
+| Academic      | School week (which days), year start month, pass percentage, attendance mode and alert threshold                  |
+| Library       | Loan period, books per borrower, fine per day (in cents), whether to bill student fines                           |
+| Notifications | Email and SMS switches                                                                                            |
+| Security      | Password rules, idle sign-out time, **require two-factor login**                                                  |
 
 Set the currency before you start: once a school has invoices, expenses, payroll or journal entries it can no longer be changed.
 
 Each user can override some of these for themselves under **Settings → Preferences** (their avatar menu).
 
-**Language:** set the school's language under the **Localization** settings. Everyone can choose their own from the avatar menu → **Language**, and visitors from the language button on the sign-in page. With no preference set, the app follows the browser. Emails and notifications use the reader's own language; for a guardian without an account, choose it on the guardian's page. Only languages that have a translation are listed. For now that is English: more languages appear as they are translated, and parts of a page stay in English until then.
+**Language:** set the school's language under the **Localization** settings. Everyone can choose their own from the avatar menu → **Language**, and visitors from the language button on the sign-in page. With no preference set, the app follows the browser. Emails and notifications use the reader's own language; for a guardian without an account, choose it on the guardian's page. Only languages that have a translation are listed. Languages marked **Beta** were translated by machine and may read oddly: anyone can use **Suggest a fix** at the bottom of the menu to send a better wording (see "Languages and wording" in section 4).
+
+**Dates, numbers, money and phone numbers** follow the language and the Localization settings: the date format (or "as the language writes it"), Western or Arabic digits, a calendar (Gregorian, Hijri Umm al-Qura, Persian, Buddhist, Japanese), and the order of names. Set the **country** so phone numbers typed without a country code are read as local ones; they are saved in international form (`+923001234567`). Arabic, Urdu and other right-to-left languages turn the whole page around.
 
 ### Step 2 — Academic year and terms
 
@@ -288,6 +290,12 @@ You're set up. Everything after this is day-to-day work.
 - People are signed out automatically after the idle time set in Security settings.
 - Sensitive details (phone numbers, national IDs, medical notes, addresses, messages) are encrypted in the database and masked in logs.
 
+### Languages and wording
+
+- **Administration → Wording** changes any text of the app for your whole institute, in any language: for example "Pupils" instead of "Students", or a better Arabic word. Choose the language, search for the text, and **Change**. Keep words in braces, such as `{name}`, exactly as they are. **Use the shared one** goes back. Needs `translations.view` to look and `translations.edit` to change; school admins have both. Run `php artisan rbac:sync` after deploying.
+- **Suggest a fix** (only in Beta languages) sends a better wording to the people who run the platform. It is reviewed before anyone else sees it; up to 10 suggestions an hour per person.
+- **Certificates** are written in the school's language when they are drafted, whoever prints them. Issuing one makes its PDF in the background; **Download PDF** on the certificate gets it.
+
 ### Landing page and website enquiries
 
 - The public home page (`/`) presents the product. Its figures (modules, roles, permissions, API endpoints) are counted live from the app.
@@ -383,6 +391,8 @@ curl -H "Accept: application/json" -H "Authorization: Bearer <token>" https://<y
 - [ ] Host the analytics service privately (not public), with the shared secret set
 - [ ] Daily database backups, and a copy of `storage/app` (uploaded documents and logos)
 - [ ] Decide whether to keep public registration open (most schools turn it off)
+- [ ] PDFs: Node, `npm install puppeteer` and Chromium on the server (see `PDF_*` in `.env.example`), then `php artisan pdf:sample` and open `storage/app/private/pdf-sample.pdf`: every line must show letters, not boxes
+- [ ] Phone numbers saved before the upgrade: `php artisan phones:normalize --dry-run`, then without `--dry-run`
 
 ---
 
@@ -398,4 +408,10 @@ curl -H "Accept: application/json" -H "Authorization: Bearer <token>" https://<y
 | `php artisan queue:work`                                              | Process webhooks, notifications and emails                            |
 | `php artisan test --compact`                                          | Run the test suite                                                    |
 | `npm run build`                                                       | Build the frontend                                                    |
+| `php artisan lang:check [--write]`                                    | Check the translation files (`--write` after adding texts)            |
+| `php artisan lang:translate <codes> [--dry-run]`                      | Machine-translate the missing texts of languages, once                |
+| `php artisan lang:apply-suggestions`                                  | Write approved wording suggestions into the translation files         |
+| `php artisan pdf:sample`                                              | Check that PDFs show every script                                     |
+| `php artisan phones:normalize [--dry-run]`                            | Store old phone numbers in international form                         |
+| `php artisan db:collation [--convert]`                                | Report (or convert) tables not sorted by the modern MySQL collation   |
 | `uvicorn app.main:create_app --factory --port 8100` (in `analytics/`) | Start the analytics service                                           |

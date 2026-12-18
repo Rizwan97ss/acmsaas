@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Localization\Contracts\MachineTranslator;
 use App\Services\Localization\DeepLTranslator;
 use App\Services\Localization\FakeMachineTranslator;
+use App\Services\Localization\Locales;
 use App\Services\Localization\TranslationOverrides;
 use App\Services\Settings\SettingsService;
 use Illuminate\Support\Facades\File;
@@ -225,4 +226,18 @@ test('the DeepL driver needs a key', function () {
     config(['services.translation.deepl.key' => null]);
 
     expect(fn () => (new DeepLTranslator)->translate(['Hello'], 'fr'))->toThrow(RuntimeException::class, 'DEEPL_API_KEY');
+});
+
+test('the fake translator writes every script in the config', function () {
+    $fake = new FakeMachineTranslator;
+
+    foreach (array_keys(app(Locales::class)->all()) as $code) {
+        $text = $fake->translate(['Students and <x>:name</x>'], $code)[0];
+
+        expect($text)->toContain('<x>:name</x>')->not->toContain('Students');
+    }
+
+    // Chinese, Japanese and Korean come out shorter than English, others longer.
+    expect(mb_strlen($fake->translate(['Sign in with a passkey'], 'zh-Hans')[0]))->toBeLessThan(mb_strlen('Sign in with a passkey'))
+        ->and(mb_strlen($fake->translate(['Sign in with a passkey'], 'de')[0]))->toBeGreaterThan(mb_strlen('Sign in with a passkey'));
 });
